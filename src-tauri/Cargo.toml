@@ -1,0 +1,10 @@
+[package]
+name = "insane-fx"
+version = "0.0.0"
+edition = "2021"
+
+[build-tauri]
+indent-less = true
+
+[dependencies]
+tauri = { version = "2", default-features = true , features = [] }

@@ -1,0 +1,8 @@
+{
+  "productName": "INSANE-FX",
+  "version": "0.0.0",
+  "identifier": "com.insane-fx.app",
+  "build": {
+    "beforeBuildCommand": "npm run build"
+  }
+}
