@@ -1,0 +1,450 @@
+[
+  {
+    "id": "glow_standard",
+    "name": "Glow",
+    "category": "light_glow",
+    "description": "Standard glow effect with adjustable radius and intensity.",
+    "nle_usage": "Add halo around bright objects; set blend mode to Screen for composite overlays.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "radius",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 20,
+        "description": "Glow radius"
+      },
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Glow intensity"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_edge",
+    "name": "Edge Glow",
+    "category": "light_glow",
+    "description": "Glow only on detected edges of the image.",
+    "nle_usage": "Outline emphasis for stylized edges; great for comic book look.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "radius",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 15,
+        "description": "Glow radius"
+      },
+      {
+        "name": "edge_threshold",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 50,
+        "description": "Edge detection threshold"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_echo",
+    "name": "Echo Glow",
+    "category": "light_glow",
+    "description": "Repeating echo trails behind moving objects.",
+    "nle_usage": "Motion trails and ghosting effects; animate parameter for trailing edges.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "echo_count",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Number of echo trails"
+      },
+      {
+        "name": "decay",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Echo decay factor"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_neon",
+    "name": "Neon Glow",
+    "category": "light_glow",
+    "description": "Bright neon-style glow, often with color tint.",
+    "nle_usage": "Neon sign simulation; set colors and animate for pulsing signs.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "radius",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 20,
+        "description": "Glow radius"
+      },
+      {
+        "name": "color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16711680,
+        "description": "Glow color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_lens_flare",
+    "name": "Lens Flare",
+    "category": "light_glow",
+    "description": "simulated lens artifact from bright light sources.",
+    "nle_usage": "Realistic lens flare from bright areas.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Flare intensity"
+      },
+      {
+        "name": "mode",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "default": 0,
+        "description": "Flare mode (0=50%, 1=Classic, 2=Prime, 3=Analytic)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_light_leak",
+    "name": "Light Leak",
+    "category": "light_glow",
+    "description": "Simulated light leak from camera exposure.",
+    "nle_usage": "Cinematic light leaks, vintage feel.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Light leak intensity"
+      },
+      {
+        "name": "color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Light leak color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_glint",
+    "name": "Glint",
+    "category": "light_glow",
+    "description": "Small bright specular highlight glint.",
+    "nle_usage": "Specular highlights on reflective surfaces.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Glint intensity"
+      },
+      {
+        "name": "size",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Glint size"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_volumetric",
+    "name": "Volumetric Rays",
+    "category": "light_glow",
+    "description": "3D volumetric light rays God rays effect.",
+    "nle_usage": "Volumetric light beams; set density and animate for god rays.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "strength",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Ray strength"
+      },
+      {
+        "name": "density",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Ray density"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_god_rays",
+    "name": "God Rays",
+    "category": "light_glow",
+    "description": "Volumetric light beams through fog/atmosphere.",
+    "nle_usage": "God rays streaming through windows; animate for moving light sources.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Ray intensity"
+      },
+      {
+        "name": "density",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Ray density"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_halo",
+    "name": "Halo",
+    "category": "light_glow",
+    "description": "Circular halo around light sources.",
+    "nle_usage": "Halo effect around heads/objects; set size and feather for portrait glows.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "radius",
+        "min": 1,
+        "max": 200,
+        "step": 1,
+        "default": 30,
+        "description": "Halo radius"
+      },
+      {
+        "name": "thickness",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Halo thickness"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_light_sweep",
+    "name": "Light Sweep",
+    "category": "light_glow",
+    "description": "Animated light sweeping across the frame.",
+    "nle_usage": "Dynamic light movement, energy effects.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "speed",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Sweep speed"
+      },
+      {
+        "name": "width",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 20,
+        "description": "Sweep width"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_light_burst",
+    "name": "Light Burst",
+    "category": "light_glow",
+    "description": "Explosive radiance from a center point.",
+    "nle_usage": "Light burst from center; set size and animate for flare effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "radius",
+        "min": 1,
+        "max": 200,
+        "step": 1,
+        "default": 30,
+        "description": "Burst radius"
+      },
+      {
+        "name": "expansion",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Expansion rate"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_aperture",
+    "name": "Aperture Diffraction",
+    "category": "light_glow",
+    "description": "Simulated lens aperture diffraction pattern.",
+    "nle_usage": "Lens diffraction spikes, realistic optics.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "spikes",
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "default": 6,
+        "description": "Number of diffraction spikes"
+      },
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Diffraction intensity"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glow_lens_reflections",
+    "name": "Lens Reflections",
+    "category": "light_glow",
+    "description": "Simulated internal lens reflections.",
+    "nle_usage": "Realistic lens flare artifacts.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Reflection intensity"
+      },
+      {
+        "name": "count",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Number of reflections"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  }
+]

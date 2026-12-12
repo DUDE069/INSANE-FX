@@ -1,0 +1,339 @@
+[
+  {
+    "id": "shadow_drop",
+    "name": "Drop Shadow",
+    "category": "shadow_outline",
+    "description": "Add a shadow that drops down and to the right (or chosen direction).",
+    "nle_usage": "Add shadow dropping down and right; depth addition, object isolation.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "distance",
+        "min": 0,
+        "max": 200,
+        "step": 1,
+        "default": 10,
+        "description": "Shadow distance"
+      },
+      {
+        "name": "angle",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 135,
+        "description": "Shadow angle in degrees"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Shadow opacity"
+      },
+      {
+        "name": "blur",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Shadow blur radius"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_long",
+    "name": "Long Shadow",
+    "category": "shadow_outline",
+    "description": "Extend shadow far off the image for a stylized look.",
+    "nle_usage": "Extend shadow far off image for stylized look; modern UI look.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "length",
+        "min": 10,
+        "max": 500,
+        "step": 1,
+        "default": 100,
+        "description": "Long shadow length"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Shadow opacity"
+      },
+      {
+        "name": "angle",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 135,
+        "description": "Shadow angle"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_inner",
+    "name": "Inner Shadow",
+    "category": "shadow_outline",
+    "description": "Add shadow inside the image boundaries.",
+    "nle_usage": "Add shadow inside image boundaries; internal depth, inset effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "distance",
+        "min": 0,
+        "max": 200,
+        "step": 1,
+        "default": 10,
+        "description": "Inner shadow distance"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Shadow opacity"
+      },
+      {
+        "name": "blur",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Shadow blur radius"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_outer",
+    "name": "Outer Glow",
+    "category": "shadow_outline",
+    "description": "Glow effect outside the image boundaries.",
+    "nle_usage": "Glow effect outside image boundaries; external glow, halo effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Glow opacity"
+      },
+      {
+        "name": "blur",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Glow blur radius"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_outline",
+    "name": "Outline",
+    "category": "shadow_outline",
+    "description": "Vector-like outline around image edges.",
+    "nle_usage": "Vector-like outline around image edges; graphic outline, vector look.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "width",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 2,
+        "description": "Outline width"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 1,
+        "description": "Outline opacity"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_stroke",
+    "name": "Stroke",
+    "category": "shadow_outline",
+    "description": "Solid colored border/stroke around image.",
+    "nle_usage": "Solid colored border/stroke around image; colored emphasis border.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "width",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 2,
+        "description": "Stroke width"
+      },
+      {
+        "name": "color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Stroke color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "shadow_edge_feather",
+    "name": "Edge Feather",
+    "category": "shadow_outline",
+    "description": "Softened edge transition with feather effect.",
+    "nle_usage": "Softened edge transition with feather effect; graduated opacity transition.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "feather_amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Feather amount"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "shadow_bevel",
+    "name": "Bevel",
+    "category": "shadow_outline",
+    "description": "Beveled edge effect simulating 3D chamfer.",
+    "nle_usage": "Beveled edge effect simulating 3D chamfer; edge highlighting.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "shadow_extrude",
+    "name": "Extrude",
+    "category": "shadow_outline",
+    "description": "Extrude image as if 3D planar object.",
+    "nle_usage": "Extrude image as if 3D planar object; 3D extrusion, depth effect.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "shadow_3d_shadow",
+    "name": "3D Shadow",
+    "category": "shadow_outline",
+    "description": "Simulate three-dimensional shadow casting.",
+    "nle_usage": "Simulate three-dimensional shadow casting; realistic depth shadow.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "distance",
+        "min": 0,
+        "max": 200,
+        "step": 1,
+        "default": 10,
+        "description": "3D shadow distance"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Shadow opacity"
+      },
+      {
+        "name": "blur",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Shadow blur radius"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_reflection",
+    "name": "Reflection",
+    "category": "shadow_outline",
+    "description": "Mirrored reflection below the image.",
+    "nle_usage": "Mirrored reflection below image; water mirror effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Reflection opacity"
+      },
+      {
+        "name": "distance",
+        "min": 1,
+        "max": 200,
+        "step": 1,
+        "default": 50,
+        "description": "Reflection distance"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_mirror",
+    "name": "Mirror",
+    "category": "shadow_outline",
+    "description": "Create a mirrored duplicate.",
+    "nle_usage": "Create mirrored duplicate; symmetry effect.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "shadow_alpha_glow",
+    "name": "Alpha Glow",
+    "category": "shadow_outline",
+    "description": "Glow effect based on alpha channel transparency.",
+    "nle_usage": "Glow effect based on alpha channel transparency; transparency-based glow, light edges.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  }
+]

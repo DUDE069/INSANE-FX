@@ -1,0 +1,358 @@
+[
+  {
+    "id": "glitch_digital",
+    "name": "Digital Glitch",
+    "category": "glitch_digital",
+    "description": "Digital glitch effect with pixel disruption.",
+    "nle_usage": "Digital glitch effect with pixel disruption; set intensity for strength of corruption.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "glitch_strength",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Glitch intensity"
+      },
+      {
+        "name": "frequency",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Glitch frequency"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_rgb",
+    "name": "RGB Glitch",
+    "category": "glitch_digital",
+    "description": "RGB channel separation glitch.",
+    "nle_usage": "RGB channel separation glitch; offset channels for digital artifact look.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "offset",
+        "min": -50,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Channel offset"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_vhs",
+    "name": "VHS Glitch",
+    "category": "glitch_digital",
+    "description": "VHS-style tracking distortion and noise.",
+    "nle_usage": "VHS-style tracking distortion and noise; great for retro aesthetic.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "tracking_error",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Tracking error amount"
+      },
+      {
+        "name": "noise_level",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Noise level"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_datamosh",
+    "name": "Datamosh",
+    "category": "glitch_digital",
+    "description": "I-frame compression artifacts and motion prediction glitches.",
+    "nle_usage": "I-frame compression artifacts and motion prediction glitches; pure datamosh effect.",
+    "delivery_tier": "blend_mp4",
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_pixel_sort",
+    "name": "Pixel Sort",
+    "category": "glitch_digital",
+    "description": "Sort pixels by brightness or color channels.",
+    "nle_usage": "Sort pixels by brightness or color channels; generative visual art effect.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "sort_axis",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0,
+        "description": "Sort axis (0=horizontal, 1=vertical)"
+      },
+      {
+        "name": "threshold",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 128,
+        "description": "Sort threshold"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_scanlines",
+    "name": "Scanlines",
+    "category": "glitch_digital",
+    "description": "Analog scanline overlay effect.",
+    "nle_usage": "Analog scanline overlay effect; retro CRT monitor look.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "line_height",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Scanline height"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Overlay opacity"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_noise",
+    "name": "Digital Noise",
+    "category": "glitch_digital",
+    "description": "Add digital noise grain.",
+    "nle_usage": "Add digital noise grain; film grain simulation or artistic noise.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Noise amount"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_signal",
+    "name": "Signal Interference",
+    "category": "glitch_digital",
+    "description": "TV signal interference and broadcast artifacts.",
+    "nle_usage": "TV signal interference and broadcast artifacts; analog noise simulation.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Interference intensity"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_screen_tear",
+    "name": "Screen Tear",
+    "category": "glitch_digital",
+    "description": "Horizontal screen tear artifact.",
+    "nle_usage": "Horizontal screen tear artifact; vertical synchronization glitch effect.",
+    "delivery_tier": "blend_mp4",
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_frame_skip",
+    "name": "Frame Skip",
+    "category": "glitch_digital",
+    "description": "Simulate skipped frames in animation.",
+    "nle_usage": "Simulate skipped frames in animation; jumping, stuttering movement.",
+    "delivery_tier": "blend_mp4",
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_mosaic",
+    "name": "Digital Mosaic",
+    "category": "glitch_digital",
+    "description": "Blocky pixel mosaic distortion.",
+    "nle_usage": "Blocky pixel mosaic distortion; pixelation art effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "block_size",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Mosaic block size"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "glitch_hologram",
+    "name": "Hologram",
+    "category": "glitch_digital",
+    "description": "Holographic interference pattern.",
+    "nle_usage": "Holographic interference pattern; sci-fi hologram effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "complexity",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Pattern complexity"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "glitch_crt_effect",
+    "name": "CRT Effect",
+    "category": "glitch_digital",
+    "description": "Emulate CRT monitor characteristics.",
+    "nle_usage": "Retro CRT monitor emulation.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "curvature",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Screen curvature"
+      },
+      {
+        "name": "lining",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "CRT lining intensity"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_cyberpunk",
+    "name": "Cyberpunk",
+    "category": "glitch_digital",
+    "description": "Cyberpunk-inspired neon grid distortion.",
+    "nle_usage": "Cyberpunk aesthetic, neon grids.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "grid_density",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Grid density"
+      },
+      {
+        "name": "glow_intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Neon glow intensity"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "glitch_pixelate",
+    "name": "Pixelate",
+    "category": "glitch_digital",
+    "description": "Reduce image to large pixels.",
+    "nle_usage": "Reduce image to large pixels; pixelation, retro art effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "block_size",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Pixel block size"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "glitch_distortion",
+    "name": "Digital Distortion",
+    "category": "glitch_digital",
+    "description": "Abstract digital distortion effect.",
+    "nle_usage": "Abstract digital distortion effect; warp pixels for artistic distortion.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "distortion",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Distortion amount"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  }
+]

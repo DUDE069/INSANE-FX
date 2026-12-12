@@ -1,0 +1,448 @@
+[
+  {
+    "id": "transform_transform",
+    "name": "Transform",
+    "category": "transform_motion",
+    "description": "General transform with position, rotation, and scale.",
+    "nle_usage": "General transform with position, rotation, and scale; basic adjustment effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "scale",
+        "min": 0,
+        "max": 200,
+        "step": 1,
+        "default": 100,
+        "description": "Scale percentage"
+      },
+      {
+        "name": "rotation",
+        "min": -720,
+        "max": 720,
+        "step": 1,
+        "default": 0,
+        "description": "Rotation in degrees"
+      },
+      {
+        "name": "position_x",
+        "min": -1920,
+        "max": 1920,
+        "step": 1,
+        "default": 0,
+        "description": "Position X"
+      },
+      {
+        "name": "position_y",
+        "min": -1080,
+        "max": 1080,
+        "step": 1,
+        "default": 0,
+        "description": "Position Y"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "transform_3d_rotate",
+    "name": "3D Rotate",
+    "category": "transform_motion",
+    "description": "Three-dimensional rotation effect.",
+    "nle_usage": "Three-dimensional rotation effect; 3D space rotation with perspective.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "rotation_x",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "description": "X-axis rotation"
+      },
+      {
+        "name": "rotation_y",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "description": "Y-axis rotation"
+      },
+      {
+        "name": "rotation_z",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "description": "Z-axis rotation"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_spin",
+    "name": "Spin",
+    "category": "transform_motion",
+    "description": "Continuous rotation effect.",
+    "nle_usage": "Continuous rotation effect; spinning logo or icon.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "speed",
+        "min": -10,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Spin speed (negative=counterclockwise)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_grow",
+    "name": "Grow",
+    "category": "transform_motion",
+    "description": "Scale up effect.",
+    "nle_usage": "Scale up effect; zoom in, emphasis tool.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "scale_factor",
+        "min": 1,
+        "max": 500,
+        "step": 1,
+        "default": 150,
+        "description": "Grow factor (100=original)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_shrink",
+    "name": "Shrink",
+    "category": "transform_motion",
+    "description": "Scale down effect.",
+    "nle_usage": "Scale down effect; zoom out, receding effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "scale_factor",
+        "min": 0.1,
+        "max": 100,
+        "step": 1,
+        "default": 50,
+        "description": "Shrink factor"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_move",
+    "name": "Move",
+    "category": "transform_motion",
+    "description": "Translate image position.",
+    "nle_usage": "Translate image position; reposition clip or effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "pos_x",
+        "min": -1920,
+        "max": 1920,
+        "step": 1,
+        "default": 0,
+        "description": "X position"
+      },
+      {
+        "name": "pos_y",
+        "min": -1080,
+        "max": 1080,
+        "step": 1,
+        "default": 0,
+        "description": "Y position"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_wiggle",
+    "name": "Wiggle",
+    "category": "transform_motion",
+    "description": "Automatic back-and-forth motion oscillation.",
+    "nle_usage": "Automatic back-and-forth motion oscillation; rhythmic effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "frequency",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Oscillation frequency"
+      },
+      {
+        "name": "amplitude",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Oscillation amplitude in pixels"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_camera_shake",
+    "name": "Camera Shake",
+    "category": "transform_motion",
+    "description": "Simulate handheld camera shake.",
+    "nle_usage": "Simulate handheld camera shake; realistic camera shake for action scenes.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "frequency",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Shake frequency"
+      },
+      {
+        "name": "magnitude",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Shake magnitude in pixels"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "transform_zoom_in",
+    "name": "Zoom In",
+    "category": "transform_motion",
+    "description": "Quick zoom-in effect.",
+    "nle_usage": "Quick zoom-in effect; emphasis, transition zoom.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "zoom_level",
+        "min": 1,
+        "max": 500,
+        "step": 1,
+        "default": 200,
+        "description": "Zoom level (100=original)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_zoom_out",
+    "name": "Zoom Out",
+    "category": "transform_motion",
+    "description": "Quick zoom-out effect.",
+    "nle_usage": "Quick zoom-out effect; recession, transition zoom.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "zoom_level",
+        "min": 1,
+        "max": 500,
+        "step": 1,
+        "default": 50,
+        "description": "Zoom level (100=original)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_flip_horizontal",
+    "name": "Flip Horizontal",
+    "category": "transform_motion",
+    "description": "Mirror the image horizontally.",
+    "nle_usage": "Mirror the image horizontally; reversed text/images.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_flip_vertical",
+    "name": "Flip Vertical",
+    "category": "transform_motion",
+    "description": "Mirror the image vertically.",
+    "nle_usage": "Mirror the image vertically; upside-down effect.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_auto_reframe",
+    "name": "Auto Reframe",
+    "category": "transform_motion",
+    "description": "Automatically reframe for different aspect ratios.",
+    "nle_usage": "Automatically reframe for different aspect ratios; resize for vertical/horizontal formats.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_offset",
+    "name": "Offset",
+    "category": "transform_motion",
+    "description": "Add offset to position.",
+    "nle_usage": "Add offset to position; subtle position adjustment.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "offset_x",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "X offset"
+      },
+      {
+        "name": "offset_y",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Y offset"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_motion_tracking",
+    "name": "Motion Tracking",
+    "category": "transform_motion",
+    "description": "Track a point or object through the clip.",
+    "nle_usage": "Track a point or object through the clip; object tracking, stabilization.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_stabilization",
+    "name": "Stabilization",
+    "category": "transform_motion",
+    "description": "Remove camera shake and stabilize footage.",
+    "nle_usage": "Remove camera shake and stabilize footage; smooth viewing.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_motion_tile",
+    "name": "Motion Tile",
+    "category": "transform_motion",
+    "description": "Tile the image to fill larger area.",
+    "nle_usage": "Tile the image to fill larger area; fill larger canvas with repeated clip.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "tile_width",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 2,
+        "description": "Tile width multiplier"
+      },
+      {
+        "name": "tile_height",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 2,
+        "description": "Tile height multiplier"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_replicate",
+    "name": "Replicate",
+    "category": "transform_motion",
+    "description": "Duplicate the image multiple times in a grid.",
+    "nle_usage": "Duplicate the image multiple times in a grid; grid replication, split-screen effects.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "replicates_x",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 2,
+        "description": "Horizontal replications"
+      },
+      {
+        "name": "replicates_y",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 2,
+        "description": "Vertical replications"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "transform_echo",
+    "name": "Echo",
+    "category": "transform_motion",
+    "description": "Create echo trails following moving objects.",
+    "nle_usage": "Create echo trails following moving objects; motion trails, ghosting effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "echo_count",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Number of echoes"
+      },
+      {
+        "name": "decay",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Echo decay factor"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  }
+]

@@ -1,0 +1,504 @@
+[
+  {
+    "id": "dist_wave_warp",
+    "name": "Wave Warp",
+    "category": "distortion_warp",
+    "description": "Apply a wave distortion with adjustable parameters.",
+    "nle_usage": "Wave simulation for organic movement; animate parameters for flowing water or flags.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "wave_length",
+        "min": 0.1,
+        "max": 20,
+        "step": 0.1,
+        "default": 5,
+        "description": "Wave length"
+      },
+      {
+        "name": "wave_amplitude",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 2,
+        "description": "Wave amplitude"
+      },
+      {
+        "name": "orientation",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0,
+        "description": "Wave orientation (0=horizontal, 1=vertical)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_turbulent",
+    "name": "Turbulent Displacement",
+    "category": "distortion_warp",
+    "description": "Apply turbulent noise-based displacement.",
+    "nle_usage": "Turbulent distortion for fluid simulations; great for smoke, fire, magical effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "scale",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Displacement scale"
+      },
+      {
+        "name": "magnitude",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 2,
+        "description": "Displacement magnitude"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_twirl",
+    "name": "Twirl",
+    "category": "distortion_warp",
+    "description": "Twist the image around the center point.",
+    "nle_usage": "Spin effect, whirlpool simulation; animate for rotating objects or logos.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "angle",
+        "min": -720,
+        "max": 720,
+        "step": 1,
+        "default": 180,
+        "description": "Twirl angle in degrees"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_spherize",
+    "name": "Spherize",
+    "category": "distortion_warp",
+    "description": "Push pixels outward or inward from center to form a sphere.",
+    "nle_usage": "Spherize effect; push pixels toward or away from center for globe simulation.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": -1,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Spherize amount (-1=inward, 1=outward)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_ripple",
+    "name": "Ripple",
+    "category": "distortion_warp",
+    "description": "Apply radial ripple effect.",
+    "nle_usage": "Ripple effect; animate for water surface or expanding energy waves.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "ribbon",
+        "min": -1,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Ripple ribbon flag"
+      },
+      {
+        "name": "size",
+        "min": 1,
+        "max": 200,
+        "step": 1,
+        "default": 50,
+        "description": "Ripple size"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_displacement",
+    "name": "Displacement Map",
+    "category": "distortion_warp",
+    "description": "Warp image using a displacement map file.",
+    "nle_usage": "Pixel-level warping with external maps.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "dist_mesh",
+    "name": "Mesh Warp",
+    "category": "distortion_warp",
+    "description": "Control point-based mesh warping.",
+    "nle_usage": "Custom warping with control points.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "dist_bulge",
+    "name": "Bulge",
+    "category": "distortion_warp",
+    "description": "Push pixels outward from center (or inward).",
+    "nle_usage": "Pincushion distortion, lens effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": -1,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Bulge amount (-1=inward, 1=outward)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_pinch",
+    "name": "Pinch",
+    "category": "distortion_warp",
+    "description": "Pull pixels inward toward center (opposite of bulge).",
+    "nle_usage": "Pinch effect; pull pixels toward center for vortex or tunnel vision.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": -1,
+        "max": 1,
+        "step": 0.1,
+        "default": -0.5,
+        "description": "Pinch amount (-1=outward, 1=inward)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_warp",
+    "name": "Warp",
+    "category": "distortion_warp",
+    "description": "Free-form grid-based warping.",
+    "nle_usage": "Custom reshaping, motion effects.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "dist_lens_distortion",
+    "name": "Lens Distortion",
+    "category": "distortion_warp",
+    "description": "Simulate lens distortion (barrel/pincushion).",
+    "nle_usage": "Realistic lens distortion correction or effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "k1",
+        "min": -10,
+        "max": 10,
+        "step": 0.1,
+        "default": 0,
+        "description": "First distortion coefficient"
+      },
+      {
+        "name": "k2",
+        "min": -10,
+        "max": 10,
+        "step": 0.1,
+        "default": 0,
+        "description": "Second distortion coefficient"
+      },
+      {
+        "name": "k3",
+        "min": -10,
+        "max": 10,
+        "step": 0.1,
+        "default": 0,
+        "description": "Third distortion coefficient"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_chromatic_aberration",
+    "name": "Chromatic Aberration",
+    "category": "distortion_warp",
+    "description": "Simulate color channel offset (RGB split).",
+    "nle_usage": "Realistic lens defect simulation or creative glitch.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "offset_x",
+        "min": -20,
+        "max": 20,
+        "step": 1,
+        "default": 0,
+        "description": "Horizontal chromatic offset"
+      },
+      {
+        "name": "offset_y",
+        "min": -20,
+        "max": 20,
+        "step": 1,
+        "default": 0,
+        "description": "Vertical chromatic offset"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_rgb_split",
+    "name": "RGB Split",
+    "category": "distortion_warp",
+    "description": "Separate color channels with offset for glitch effect.",
+    "nle_usage": "Digital glitch, RGB separation.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "offset",
+        "min": -50,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Channel split offset"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_fisheye",
+    "name": "Fisheye",
+    "category": "distortion_warp",
+    "description": "Apply circular fisheye projection.",
+    "nle_usage": "Extreme wide-angle lens effect.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "radius",
+        "min": 1,
+        "max": 200,
+        "step": 1,
+        "default": 100,
+        "description": "Fisheye radius"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute",
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "dist_perspective",
+    "name": "Perspective Warp",
+    "category": "distortion_warp",
+    "description": "Apply perspective transformation.",
+    "nle_usage": "Perspective correction or creative effect.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "dist_corner_pin",
+    "name": "Corner Pin",
+    "category": "distortion_warp",
+    "description": "Map a quadrilateral to another quadrilateral.",
+    "nle_usage": "Screen replacement, perspective tracking.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "top_left_x",
+        "min": 0,
+        "max": 1920,
+        "step": 1,
+        "default": 960,
+        "description": "Top-Left X"
+      },
+      {
+        "name": "top_left_y",
+        "min": 0,
+        "max": 1080,
+        "step": 1,
+        "default": 540,
+        "description": "Top-Left Y"
+      },
+      {
+        "name": "top_right_x",
+        "min": 0,
+        "max": 1920,
+        "step": 1,
+        "default": 960,
+        "description": "Top-Right X"
+      },
+      {
+        "name": "top_right_y",
+        "min": 0,
+        "max": 1080,
+        "step": 1,
+        "default": 540,
+        "description": "Top-Right Y"
+      },
+      {
+        "name": "bottom_left_x",
+        "min": 0,
+        "max": 1920,
+        "step": 1,
+        "default": 960,
+        "description": "Bottom-Left X"
+      },
+      {
+        "name": "bottom_left_y",
+        "min": 0,
+        "max": 1080,
+        "step": 1,
+        "default": 540,
+        "description": "Bottom-Left Y"
+      },
+      {
+        "name": "bottom_right_x",
+        "min": 0,
+        "max": 1920,
+        "step": 1,
+        "default": 960,
+        "description": "Bottom-Right X"
+      },
+      {
+        "name": "bottom_right_y",
+        "min": 0,
+        "max": 1080,
+        "step": 1,
+        "default": 540,
+        "description": "Bottom-Right Y"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "dist_rolling_shutter",
+    "name": "Rolling Shutter",
+    "category": "distortion_warp",
+    "description": "Simulate rolling shutter skew effect.",
+    "nle_usage": "Jello effect from fast motion or quick pans.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "skew",
+        "min": -1,
+        "max": 1,
+        "step": 0.1,
+        "default": 0,
+        "description": "Skew amount"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "dist_ripple_warp",
+    "name": "Ripple Warp",
+    "category": "distortion_warp",
+    "description": "Radial ripple with warping capability.",
+    "nle_usage": "Complex ripple distortion.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "dist_heat",
+    "name": "Heat Distortion",
+    "category": "distortion_warp",
+    "description": "Simulate heat haze/mirage distortion.",
+    "nle_usage": "Heat haze, mirage effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Distortion intensity"
+      },
+      {
+        "name": "size",
+        "min": 1,
+        "max": 200,
+        "step": 1,
+        "default": 50,
+        "description": "Distortion size"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  }
+]

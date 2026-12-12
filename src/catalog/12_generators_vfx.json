@@ -1,0 +1,469 @@
+[
+  {
+    "id": "generators_lightning",
+    "name": "Lightning",
+    "category": "generators_vfx",
+    "description": "Generate procedural lightning bolt patterns.",
+    "nle_usage": "Generate procedural lightning bolt patterns; storm, electricity, flash effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "branches",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Lightning branches count"
+      },
+      {
+        "name": "length",
+        "min": 10,
+        "max": 500,
+        "step": 1,
+        "default": 200,
+        "description": "Lightning length in pixels"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_fire",
+    "name": "Fire",
+    "category": "generators_vfx",
+    "description": "Generate fire simulation with flames and heat.",
+    "nle_usage": "Generate fire simulation with flames and heat; fire, flame, heat effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Fire intensity"
+      },
+      {
+        "name": "color_temp",
+        "min": 1000,
+        "max": 10000,
+        "step": 100,
+        "default": 3000,
+        "description": "Color temperature (Kelvin)"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_smoke",
+    "name": "Smoke",
+    "category": "generators_vfx",
+    "description": "Generate rising smoke simulation.",
+    "nle_usage": "Generate rising smoke simulation; smoke, smog, atmospheric effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Smoke intensity"
+      },
+      {
+        "name": "speed",
+        "min": 0,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Smoke rise speed"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_rain",
+    "name": "Rain",
+    "category": "generators_vfx",
+    "description": "Generate falling rain particles.",
+    "nle_usage": "Generate falling rain particles; rain, precipitation, weather effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Rain intensity"
+      },
+      {
+        "name": "speed",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "default": 20,
+        "description": "Rain fall speed"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_snow",
+    "name": "Snow",
+    "category": "generators_vfx",
+    "description": "Generate falling snowflakes.",
+    "nle_usage": "Generate falling snowflakes; snow, winter weather, atmospheric.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Snow intensity"
+      },
+      {
+        "name": "size",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Snowflake size"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_particles",
+    "name": "Particle System",
+    "category": "generators_vfx",
+    "description": "General particle system with configurable behavior.",
+    "nle_usage": "General particle system with configurable behavior; generic particles, dust, magic sparkles.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "particle_count",
+        "min": 10,
+        "max": 1000,
+        "step": 10,
+        "default": 100,
+        "description": "Number of particles"
+      },
+      {
+        "name": "size",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Particle size"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_audio_spectrum",
+    "name": "Audio Spectrum",
+    "category": "generators_vfx",
+    "description": "Generate frequency-based visualizer bars that react to audio.",
+    "nle_usage": "Generate frequency-based visualizer bars that react to audio; music visualizer, audio-reactive effects.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "bands",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 30,
+        "description": "Number of frequency bands"
+      },
+      {
+        "name": "height",
+        "min": 10,
+        "max": 500,
+        "step": 1,
+        "default": 200,
+        "description": "Visualizer bar height"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "generators_audio_waveform",
+    "name": "Audio Waveform",
+    "category": "generators_vfx",
+    "description": "Draw audio amplitude waveform visualization.",
+    "nle_usage": "Draw audio amplitude waveform visualization; audio waveform display, music visualizer.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "bands",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 30,
+        "description": "Number of waveform bands"
+      },
+      {
+        "name": "height",
+        "min": 10,
+        "max": 500,
+        "step": 1,
+        "default": 200,
+        "description": "Waveform visualizer height"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "generators_equalizer",
+    "name": "Equalizer",
+    "category": "generators_vfx",
+    "description": "Multi-band equalizer visualizer display.",
+    "nle_usage": "Multi-band equalizer visualizer display; audio equalizer visualizer, music interface.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "bands",
+        "min": 1,
+        "max": 31,
+        "step": 1,
+        "default": 10,
+        "description": "Number of EQ bands"
+      },
+      {
+        "name": "height",
+        "min": 10,
+        "max": 500,
+        "step": 1,
+        "default": 200,
+        "description": "EQ bar height"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov",
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "generators_countdown",
+    "name": "Countdown",
+    "category": "generators_vfx",
+    "description": "Generate countdown timer visualization.",
+    "nle_usage": "Generate countdown timer visualization; countdown timers, end credits, openings.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "start_number",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "default": 10,
+        "description": "Countdown start number"
+      },
+      {
+        "name": "font_size",
+        "min": 10,
+        "max": 200,
+        "step": 1,
+        "default": 50,
+        "description": "Font size for numbers"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "generators_timecode",
+    "name": "Timecode Burn-in",
+    "category": "generators_vfx",
+    "description": "Burn in timecode/frame count text overlay.",
+    "nle_usage": "Burn in timecode/frame count text overlay; timecode display, production labeling.",
+    "delivery_tier": "blend_mp4",
+    "parametric_sliders": [
+      {
+        "name": "format",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "default": 0,
+        "description": "Timecode format (0=24fps, 1=30fps, 2=25fps, 3=Custom)"
+      },
+      {
+        "name": "position",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "default": 0,
+        "description": "Position (0=top-left, 1=top-right, 2=bottom-left, 3=bottom-right)"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ]
+  },
+  {
+    "id": "generators_grid",
+    "name": "Grid",
+    "category": "generators_vfx",
+    "description": "Generate grid overlay pattern.",
+    "nle_usage": "Generate grid overlay pattern; grid overlay, composition guide, alignment.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "spacing",
+        "min": 10,
+        "max": 100,
+        "step": 1,
+        "default": 20,
+        "description": "Grid spacing in pixels"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Grid line opacity"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_colour_generator",
+    "name": "Colour Generator",
+    "category": "generators_vfx",
+    "description": "Generate solid color fill with optional gradients.",
+    "nle_usage": "Generate solid color fill with optional gradients; solid color background generation.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "generators_gradient_generator",
+    "name": "Gradient Generator",
+    "category": "generators_vfx",
+    "description": "Generate gradient fill (linear or radial).",
+    "nle_usage": "Generate gradient fill (linear or radial); gradient background, color transitions.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "gradient_type",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0,
+        "description": "Gradient type (0=linear, 1=radial)"
+      },
+      {
+        "name": "color1",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Start color (RGB)"
+      },
+      {
+        "name": "color2",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 0,
+        "description": "End color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "generators_fractal_generator",
+    "name": "Fractal Generator",
+    "category": "generators_vfx",
+    "description": "Generate fractal pattern animation.",
+    "nle_usage": "Generate fractal pattern animation; fractal patterns, mathematical art.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "zoom",
+        "min": 0.1,
+        "max": 20,
+        "step": 0.1,
+        "default": 1,
+        "description": "Fractal zoom level"
+      },
+      {
+        "name": "complexity",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Fractal complexity/iteration"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "generators_light_rays",
+    "name": "Light Rays Generator",
+    "category": "generators_vfx",
+    "description": "Generate artificial light rays/beams.",
+    "nle_usage": "Generate artificial light rays/beams; light beams, god rays, atmospheric lighting.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "intensity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Light ray intensity"
+      },
+      {
+        "name": "count",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Number of light rays"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  }
+]

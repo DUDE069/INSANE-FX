@@ -1,0 +1,294 @@
+[
+  {
+    "id": "keying_chroma",
+    "name": "Chroma Key",
+    "category": "keying_masking",
+    "description": "Remove a specific color range (usually green or blue screen).",
+    "nle_usage": "Remove specific color range (green/blue screen); composite shots keying.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "key_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 6422976,
+        "description": "Key color to remove (RGB)"
+      },
+      {
+        "name": "similarity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Color similarity tolerance"
+      },
+      {
+        "name": "smoothness",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Edge smoothness"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_ultra",
+    "name": "Ultra Key",
+    "category": "keying_masking",
+    "description": "Advanced keyer with spill suppression and matte expansion.",
+    "nle_usage": "Advanced keyer with spill suppression and matte expansion; professional keying.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "screen_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 6422976,
+        "description": "Screen color (RGB)"
+      },
+      {
+        "name": "matte_clip",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Matte clip level"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_luma",
+    "name": "Luma Key",
+    "category": "keying_masking",
+    "description": "Key based on luminance (brightness) values.",
+    "nle_usage": "Key based on luminance (brightness) values; highlight/lower removal.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "key_level",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Key level (brightness threshold)"
+      },
+      {
+        "name": "mix",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Mix between key and original"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_colour",
+    "name": "Colour Key",
+    "category": "keying_masking",
+    "description": "Key based on a specific color similar to chroma but more flexible.",
+    "nle_usage": "Key based on specific color similar to chroma but more flexible; flexible color keying.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "key_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Key color (RGB)"
+      },
+      {
+        "name": "fade_level",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Fade/edge softness"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_alpha_mask",
+    "name": "Alpha Mask",
+    "category": "keying_masking",
+    "description": "Use an alpha channel mask for transparency control.",
+    "nle_usage": "Use alpha channel mask for transparency control; alpha-based transparency.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_track_mat",
+    "name": "Track Matte Key",
+    "category": "keying_masking",
+    "description": "Use a separate matte clip as a transparency mask.",
+    "nle_usage": "Use separate matte clip as transparency mask; matte clip transparency control.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_object_mask",
+    "name": "Object Mask",
+    "category": "keying_masking",
+    "description": "Mask a specific object or region within the frame.",
+    "nle_usage": "Mask specific object or region within frame; object isolation, selective transparency.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 1,
+        "description": "Mask opacity"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_face_mask",
+    "name": "Face Mask",
+    "category": "keying_masking",
+    "description": "Automatically detect and mask faces in the frame.",
+    "nle_usage": "Automatically detect and mask faces in frame; face blurring, replacement, isolation.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_mask_feather",
+    "name": "Mask Feather",
+    "category": "keying_masking",
+    "description": "Softened mask edges for natural transitions.",
+    "nle_usage": "Softened mask edges for natural transitions; natural mask edge feathering.",
+    "parametric_sliders": [
+      {
+        "name": "feather",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Mask feather amount"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ],
+    "delivery_tier": "alpha_mov"
+  },
+  {
+    "id": "keying_mask_expand",
+    "name": "Mask Expansion",
+    "category": "keying_masking",
+    "description": "Expand or contract the mask boundaries.",
+    "nle_usage": "Expand or contract mask boundaries; mask boundary adjustment.",
+    "parametric_sliders": [
+      {
+        "name": "expand",
+        "min": -50,
+        "max": 50,
+        "step": 1,
+        "default": 0,
+        "description": "Mask expansion (positive=expand, negative=contract)"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ],
+    "delivery_tier": "alpha_mov"
+  },
+  {
+    "id": "keying_rotoscoping",
+    "name": "Rotoscoping",
+    "category": "keying_masking",
+    "description": "Manual frame-by-frame mask drawing for complex edges.",
+    "nle_usage": "Manual frame-by-frame mask drawing for complex edges; complex edge keying, object isolation.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_difference_mat",
+    "name": "Difference Matte",
+    "category": "keying_masking",
+    "description": "Key by comparing current frame to a background plate.",
+    "nle_usage": "Key by comparing current frame to background plate; static background removal, green screen alternative.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "screen_green",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 0,
+        "description": "Screen green value"
+      },
+      {
+        "name": "screen_blue",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 0,
+        "description": "Screen blue value"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_garbage_mat",
+    "name": "Garbage Matte",
+    "category": "keying_masking",
+    "description": "Simple polygonal mask to exclude unwanted areas.",
+    "nle_usage": "Simple polygonal mask to exclude unwanted areas; quick area exclusion, frame cleanup.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "vertices",
+        "min": 3,
+        "max": 20,
+        "step": 1,
+        "default": 4,
+        "description": "Number of polygon vertices"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "keying_compositing",
+    "name": "Compositing",
+    "category": "keying_masking",
+    "description": "Combine multiple layers with transparency controls.",
+    "nle_usage": "Combine multiple layers with transparency controls; layer compositing, multi-layer effects.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  }
+]

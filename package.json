@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -noEmit && vite build",
     "preview": "vite preview",
-    "check:catalog": "node scripts/check-catalog.js"
+    "check:catalog": "node scripts/check-catalog.cjs",
+    "check:smoke": "node scripts/check-smoke.cjs",
+    "tauri": "cargo tauri"
   },
   "dependencies": {
     "react": "^18.3.1",

@@ -1,0 +1,256 @@
+[
+  {
+    "id": "noise_film_grain",
+    "name": "Film Grain",
+    "category": "noise_texture",
+    "description": "Simulate photographic film grain texture.",
+    "nle_usage": "Simulate photographic film grain texture; organic texture for cinematic look.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Grain amount"
+      },
+      {
+        "name": "size",
+        "min": 0.5,
+        "max": 5,
+        "step": 0.1,
+        "default": 1,
+        "description": "Grain size"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov",
+      "prfpset"
+    ]
+  },
+  {
+    "id": "noise_gaussian",
+    "name": "Gaussian Noise",
+    "category": "noise_texture",
+    "description": "Add Gaussian noise to the image.",
+    "nle_usage": "Add Gaussian noise to the image; noise addition, dithering simulation.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Noise amount"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_fractal",
+    "name": "Fractal Noise",
+    "category": "noise_texture",
+    "description": "Generate fractal noise patterns.",
+    "nle_usage": "Generate fractal noise patterns; procedural texture generation, organic patterns.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "scale",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Noise scale"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Opacity"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_digital",
+    "name": "Digital Noise",
+    "category": "noise_texture",
+    "description": "Add digital noise (non-film grain).",
+    "nle_usage": "Add digital noise (non-film grain); digital artifact simulation.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Noise amount"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_dust_scraches",
+    "name": "Dust & Scratches",
+    "category": "noise_texture",
+    "description": "Remove or add dust and scratches to simulate old film.",
+    "nle_usage": "Remove or add dust and scratches to simulate old film; film restoration.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Dust/scratch amount"
+      },
+      {
+        "name": "size",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "description": "Dust/scratch size"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_paper_texture",
+    "name": "Paper Texture",
+    "category": "noise_texture",
+    "description": "Add paper grain/structure overlay.",
+    "nle_usage": "Add paper grain/structure overlay; canvas texture for artistic looks.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Texture amount"
+      },
+      {
+        "name": "scale",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Texture scale"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_grunge",
+    "name": "Grunge",
+    "category": "noise_texture",
+    "description": "Add grunge/wear texture overlay.",
+    "nle_usage": "Add grunge/wear texture overlay; distressed look for aged appearance.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_scratches",
+    "name": "Scratches",
+    "category": "noise_texture",
+    "description": "Add scratch marks overlay.",
+    "nle_usage": "Add scratch marks overlay; scratched film look, aging.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_vignette",
+    "name": "Vignette",
+    "category": "noise_texture",
+    "description": "Darken the corners of the image.",
+    "nle_usage": "Darken the corners of the image; vignetting, focus emphasis.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.3,
+        "description": "Vignette strength"
+      },
+      {
+        "name": "feather",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Vignette feather softness"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "noise_film_damage",
+    "name": "Film Damage",
+    "category": "noise_texture",
+    "description": "Simulate film damage scratches and marks.",
+    "nle_usage": "Simulate film damage scratches and marks; aged film simulation.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_grain_flicker",
+    "name": "Grain Flicker",
+    "category": "noise_texture",
+    "description": "Simulate grain flicker animation.",
+    "nle_usage": "Simulate grain flicker animation; vintage TV flicker effect.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_texture_overlay",
+    "name": "Texture Overlay",
+    "category": "noise_texture",
+    "description": "Add custom texture overlay.",
+    "nle_usage": "Add custom texture overlay; custom texture application on top of footage.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "noise_displacement",
+    "name": "Texture Displacement",
+    "category": "noise_texture",
+    "description": "Displace image based on texture luminance.",
+    "nle_usage": "Displace image based on texture luminance; texture-based displacement mapping.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  }
+]

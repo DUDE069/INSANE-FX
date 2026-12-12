@@ -1,0 +1,218 @@
+[
+  {
+    "id": "time_slow_motion",
+    "name": "Slow Motion",
+    "category": "time_based",
+    "description": "Play back footage at a slower speed than recorded.",
+    "nle_usage": "Play back footage at slower speed than recorded; smooth slow motion, detail preservation.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "speed",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Playback speed (1=normal, 0.5=half speed)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "time_fast_motion",
+    "name": "Fast Motion",
+    "category": "time_based",
+    "description": "Play back footage at a faster speed than recorded.",
+    "nle_usage": "Play back footage at faster speed than recorded; time-lapse, quick preview.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "speed",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 2,
+        "description": "Playback speed multiplier"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "time_remapping",
+    "name": "Time Remapping",
+    "category": "time_based",
+    "description": "Custom speed changes throughout the clip (variable speed).",
+    "nle_usage": "Custom speed changes throughout clip (variable speed); ramping speed, precise timing control.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "time_reverse",
+    "name": "Reverse",
+    "category": "time_based",
+    "description": "Play footage backwards.",
+    "nle_usage": "Play footage backwards; reverse playback, creative effect.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "time_freeze_frame",
+    "name": "Freeze Frame",
+    "category": "time_based",
+    "description": "Hold a single frame indefinitely.",
+    "nle_usage": "Hold a single frame indefinitely; pause effect, moment freeze.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "time_frame_blending",
+    "name": "Frame Blending",
+    "category": "time_based",
+    "description": "Blend frames together for smoother slow motion.",
+    "nle_usage": "Blend frames together for smoother slow motion; motion blur simulation.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "time_optical_flow",
+    "name": "Optical Flow",
+    "category": "time_based",
+    "description": "Generate new frames using motion analysis for buttery smooth slow motion.",
+    "nle_usage": "Generate new frames using motion analysis for buttery smooth slow motion; high-quality slow motion, frame synthesis.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "time_posterize_time",
+    "name": "Posterize Time",
+    "category": "time_based",
+    "description": "Reduce the number of distinct colors/tones per frame based on time.",
+    "nle_usage": "Reduce number of distinct colors/tones per frame based on time; posterized time effect, banding.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "bit_depth",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "default": 4,
+        "description": "Bit depth for posterization"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "time_strobe",
+    "name": "Strobe Light",
+    "category": "time_based",
+    "description": "Create strobe/flashing effect at regular intervals.",
+    "nle_usage": "Create strobe/flashing effect at regular intervals; energy effect, flashing lights.",
+    "parametric_sliders": [
+      {
+        "name": "frequency",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 1,
+        "description": "Strobe frequency (flashes per second)"
+      },
+      {
+        "name": "duty_cycle",
+        "min": 0.1,
+        "max": 0.9,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "On/off ratio"
+      }
+    ],
+    "output_tiers": [
+      "blend_mp4"
+    ],
+    "delivery_tier": "alpha_mov"
+  },
+  {
+    "id": "time_frame_echo",
+    "name": "Frame Echo",
+    "category": "time_based",
+    "description": "Duplicate frames with fading trails.",
+    "nle_usage": "Duplicate frames with fading trails; echo tail, motion trails.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "echo_count",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "description": "Number of echo frames"
+      },
+      {
+        "name": "decay",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Echo fade decay"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "time_time_displacement",
+    "name": "Time Displacement",
+    "category": "time_based",
+    "description": "Offset pixels based on luminance and time displacement map.",
+    "nle_usage": "Offset pixels based on luminance and time displacement map; warp time, pixel-based time shifting.",
+    "delivery_tier": "alpha_mov",
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  },
+  {
+    "id": "time_motion_trails",
+    "name": "Motion Trails",
+    "category": "time_based",
+    "description": "Leave trailing motion paths behind moving objects.",
+    "nle_usage": "Leave trailing motion paths behind moving objects; motion path visualization, dynamic trails.",
+    "delivery_tier": "alpha_mov",
+    "parametric_sliders": [
+      {
+        "name": "trail_length",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 20,
+        "description": "Motion trail length in frames"
+      },
+      {
+        "name": "opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Trail opacity"
+      }
+    ],
+    "output_tiers": [
+      "alpha_mov"
+    ]
+  }
+]

@@ -1,0 +1,295 @@
+[
+  {
+    "id": "stylize_posterize",
+    "name": "Posterize",
+    "category": "stylize_artistic",
+    "description": "Reduce the number of colors in the image to create a poster-like effect.",
+    "nle_usage": "Reduce number of colors; create poster-like effect with banding.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "bands",
+        "min": 2,
+        "max": 256,
+        "step": 1,
+        "default": 4,
+        "description": "Number of color bands"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_cartoon",
+    "name": "Cartoon",
+    "category": "stylize_artistic",
+    "description": "Simplify image to look like a cartoon drawing.",
+    "nle_usage": "Simplify image to cartoon drawing; toon shading effect.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_sketch",
+    "name": "Sketch",
+    "category": "stylize_artistic",
+    "description": "Apply sketch/drawing outline effect.",
+    "nle_usage": "Apply sketch/drawing outline effect; artistic outline detection.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_pencil_sketch",
+    "name": "Pencil Sketch",
+    "category": "stylize_artistic",
+    "description": "Apply pencil-drawn sketch effect.",
+    "nle_usage": "Apply pencil-drawn sketch effect; artistic pencil shading look.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_watercolor",
+    "name": "Watercolor",
+    "category": "stylize_artistic",
+    "description": "Apply watercolor painting effect.",
+    "nle_usage": "Apply watercolor painting effect; artistic watercolor simulation.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_oil_painting",
+    "name": "Oil Painting",
+    "category": "stylize_artistic",
+    "description": "Apply oil painting texture and brush strokes.",
+    "nle_usage": "Apply oil painting texture and brush strokes; textured artistic look.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_emboss",
+    "name": "Emboss",
+    "category": "stylize_artistic",
+    "description": "Raise image as if embossed metal.",
+    "nle_usage": "Raise image as if embossed metal; 3D metal effect.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_find_edges",
+    "name": "Find Edges",
+    "category": "stylize_artistic",
+    "description": "Detect and highlight image edges.",
+    "nle_usage": "Detect and highlight image edges; outline extraction for graphics.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_edge_detect",
+    "name": "Edge Detect",
+    "category": "stylize_artistic",
+    "description": "Detect and emphasize image edges.",
+    "nle_usage": "Detect and emphasize image edges; similar to find edges but different algorithm.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_brush_strokes",
+    "name": "Brush Strokes",
+    "category": "stylize_artistic",
+    "description": "Apply painterly brush stroke effect.",
+    "nle_usage": "Apply painterly brush stroke effect; artistic brushwork simulation.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_mosaic",
+    "name": "Mosaic",
+    "category": "stylize_artistic",
+    "description": "Break image into colored tiles (opposite of pixelate).",
+    "nle_usage": "Break image into colored tiles (opposite of pixelate); tile-based artistic effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "tile_size",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Mosaic tile size"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_roughen_edges",
+    "name": "Roughen Edges",
+    "category": "stylize_artistic",
+    "description": "Add rough, jagged edges to shapes.",
+    "nle_usage": "Add rough, jagged edges to shapes; textured edge emphasis.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_halftone",
+    "name": "Halftone",
+    "category": "stylize_artistic",
+    "description": "Simulate halftone printing pattern.",
+    "nle_usage": "Simulate halftone printing pattern; retro print effect with dot patterns.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "dot_size",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 5,
+        "description": "Halftone dot size"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_comic_book",
+    "name": "Comic Book",
+    "category": "stylize_artistic",
+    "description": "Apply comic book coloring and outlines.",
+    "nle_usage": "Apply comic book coloring and outlines; graphic novel look.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_vintage",
+    "name": "Vintage",
+    "category": "stylize_artistic",
+    "description": "Apply vintage/aging color grading.",
+    "nle_usage": "Apply vintage/aging color grading; retro film look with color shift.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "vintage_amount",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.5,
+        "description": "Vintage effect strength"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_duotone",
+    "name": "Duotone",
+    "category": "stylize_artistic",
+    "description": "Two-color tone mapping for artistic effect.",
+    "nle_usage": "Two-color tone mapping for artistic effect; duotone poster effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "highlight_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Highlight color (RGB)"
+      },
+      {
+        "name": "shadow_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 0,
+        "description": "Shadow color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_tri_tone",
+    "name": "Tri-tone",
+    "category": "stylize_artistic",
+    "description": "Three-color tone mapping for artistic effect.",
+    "nle_usage": "Three-color tone mapping for artistic effect; tri-tone gradient effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "highlight_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Highlight color (RGB)"
+      },
+      {
+        "name": "midtone_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 65280,
+        "description": "Midtone color (RGB)"
+      },
+      {
+        "name": "shadow_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 0,
+        "description": "Shadow color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_negative",
+    "name": "Negative",
+    "category": "stylize_artistic",
+    "description": "Photographic negative effect (inverted colors).",
+    "nle_usage": "Photographic negative effect (inverted colors); artistic color inversion.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "stylize_crosshatch",
+    "name": "Crosshatch",
+    "category": "stylize_artistic",
+    "description": "Cross-hatched line drawing effect.",
+    "nle_usage": "Cross-hatched line drawing effect; engraving or cross-hatch shading.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  }
+]

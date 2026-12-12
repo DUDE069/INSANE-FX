@@ -1,0 +1,679 @@
+[
+  {
+    "id": "color_brightness",
+    "name": "Brightness",
+    "category": "color_correction",
+    "description": "Adjust the overall brightness of the image.",
+    "nle_usage": "Quick image brightening or darkening; adjust Luminance for exposure correction.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "brightness",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Brightness offset"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_contrast",
+    "name": "Contrast",
+    "category": "color_correction",
+    "description": "Increase or decrease the contrast of the image.",
+    "nle_usage": "Enhance or soften image contrast; set Ratio for subtle vs. dramatic effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "contrast",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Contrast adjustment"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_saturation",
+    "name": "Saturation",
+    "category": "color_correction",
+    "description": "Adjust color saturation intensity.",
+    "nle_usage": "Make colors more vivid or desaturate to grayscale; set Saturation to -100 for mono.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "saturation",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Saturation adjustment"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_vibrance",
+    "name": "Vibrance",
+    "category": "color_correction",
+    "description": "Saturation boost that protects skin tones.",
+    "nle_usage": "Enhance colors while keeping skin tones natural.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "vibrance",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Vibrance adjustment"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_hue_shift",
+    "name": "Hue Shift",
+    "category": "color_correction",
+    "description": "Shift all hues by a specified amount.",
+    "nle_usage": "Global hue shift; rotate all colors around color wheel for dramatic mood changes.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "hue",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "description": "Hue shift in degrees"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_tint",
+    "name": "Tint",
+    "category": "color_correction",
+    "description": "Add a tint using hue and saturation offsets.",
+    "nle_usage": "Color cast correction or creative tinting.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "hue",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "description": "Tint hue"
+      },
+      {
+        "name": "saturation",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Tint saturation"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_temperature",
+    "name": "Temperature",
+    "category": "color_correction",
+    "description": "Adjust overall color temperature (warm/cool).",
+    "nle_usage": "White balance correction, creative warming/cooling.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "temperature",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Temperature adjustment (Kelvin)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_tint2",
+    "name": "Tint (Two-Way)",
+    "category": "color_correction",
+    "description": "Adjust both green-magenta and magenta-green axes.",
+    "nle_usage": "Complete color balance correction.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "green_magenta",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Green/magenta axis"
+      },
+      {
+        "name": "magenta_green",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Magenta/green axis"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_exposure",
+    "name": "Exposure",
+    "category": "color_correction",
+    "description": "Simulate camera exposure adjustment.",
+    "nle_usage": "Photo-like exposure control.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "exposure",
+        "min": -10,
+        "max": 10,
+        "step": 0.1,
+        "default": 0,
+        "description": "Exposure value (EV)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_gamma",
+    "name": "Gamma Correction",
+    "category": "color_correction",
+    "description": "Adjust gamma to adjust midtones.",
+    "nle_usage": "Adjust gamma for overall brightness contrast; gamma 1.0 is neutral.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "gamma",
+        "min": 0.1,
+        "max": 3,
+        "step": 0.01,
+        "default": 1,
+        "description": "Gamma value"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_wheel",
+    "name": "Colour Wheels",
+    "category": "color_correction",
+    "description": "Adjust shadows, midtones, and highlights independently.",
+    "nle_usage": "Three-way color wheels for shadows, midtones, and highlights; professional grading control.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "shadows_hue",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 0,
+        "description": "Shadows hue"
+      },
+      {
+        "name": "shadows_lift",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Shadows lift"
+      },
+      {
+        "name": "midtones_hue",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 0,
+        "description": "Midtones hue"
+      },
+      {
+        "name": "midtones_lift",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Midtones lift"
+      },
+      {
+        "name": "highlights_hue",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 0,
+        "description": "Highlights hue"
+      },
+      {
+        "name": "highlights_lift",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": 0,
+        "description": "Highlights lift"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_rgb_curves",
+    "name": "RGB Curves",
+    "category": "color_correction",
+    "description": "Precise color adjustment via RGB curves.",
+    "nle_usage": "Fine-tuned color grading.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "rgb_curve",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.5,
+        "description": "RGB curve value"
+      }
+    ],
+    "output_tiers": [
+      "prfpset",
+      "lute"
+    ]
+  },
+  {
+    "id": "color_lut",
+    "name": "LUT",
+    "category": "color_correction",
+    "description": "Apply a 3D LUT color transformation.",
+    "nle_usage": "Professional color grading, consistent looks.",
+    "delivery_tier": "lute",
+    "parametric_sliders": [
+      {
+        "name": "lut_strength",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 1,
+        "description": "LUT strength"
+      }
+    ],
+    "output_tiers": [
+      "lute"
+    ]
+  },
+  {
+    "id": "color_b&w",
+    "name": "Black & White",
+    "category": "color_correction",
+    "description": "Convert image to grayscale.",
+    "nle_usage": "Desaturation to black and white.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "luminance_weight_red",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.2126,
+        "description": "Red luminance weight"
+      },
+      {
+        "name": "luminance_weight_green",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.7152,
+        "description": "Green luminance weight"
+      },
+      {
+        "name": "luminance_weight_blue",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.0722,
+        "description": "Blue luminance weight"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_colorize",
+    "name": "Colorize",
+    "category": "color_correction",
+    "description": "Add a monochrome color tint to grayscale image.",
+    "nle_usage": "Artistic colorization of B/W footage.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16711935,
+        "description": "Color (RGB)"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_invert",
+    "name": "Invert",
+    "category": "color_correction",
+    "description": "Invert all colors (negative effect).",
+    "nle_usage": "Photo negative, artistic inversion.",
+    "delivery_tier": "prfpset",
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_solarize",
+    "name": "Solarize",
+    "category": "color_correction",
+    "description": "Invert pixels above a threshold (photographic solarization).",
+    "nle_usage": "Artistic solarization effect.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "threshold",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 128,
+        "description": "Solarization threshold"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_replace",
+    "name": "Colour Replace",
+    "category": "color_correction",
+    "description": "Replace one color with another.",
+    "nle_usage": "Selective color replacement.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "from_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16711935,
+        "description": "Replace from color (RGB)"
+      },
+      {
+        "name": "to_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 255,
+        "description": "Replace to color (RGB)"
+      },
+      {
+        "name": "fuzziness",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 0,
+        "description": "Color match fuzziness"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_pass",
+    "name": "Colour Pass",
+    "category": "color_correction",
+    "description": "Pass image through a specific color range filter.",
+    "nle_usage": "Color range isolation.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "lower_bound",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 0,
+        "description": "Lower color bound (RGB)"
+      },
+      {
+        "name": "upper_bound",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16777215,
+        "description": "Upper color bound (RGB)"
+      },
+      {
+        "name": "softness",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "description": "Selection softness"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_isolation",
+    "name": "Colour Isolation",
+    "category": "color_correction",
+    "description": "Isolate a specific color range, desaturating the rest.",
+    "nle_usage": "Selective color highlighting.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "target_color",
+        "min": 0,
+        "max": 16777215,
+        "step": 1,
+        "default": 16711935,
+        "description": "Target color (RGB)"
+      },
+      {
+        "name": "fuzziness",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 0,
+        "description": "Color range fuzziness"
+      },
+      {
+        "name": "saturation",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "default": -50,
+        "description": "Desaturation of non-target colors"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_channel_mixer",
+    "name": "Channel Mixer",
+    "category": "color_correction",
+    "description": "Mix color channels with custom weights.",
+    "nle_usage": "Creative color channel mixing, monochrome effects.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "red_red",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "description": "Red to Red"
+      },
+      {
+        "name": "red_green",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0,
+        "description": "Red to Green"
+      },
+      {
+        "name": "red_blue",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0,
+        "description": "Red to Blue"
+      },
+      {
+        "name": "green_red",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0,
+        "description": "Green to Red"
+      },
+      {
+        "name": "green_green",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "description": "Green to Green"
+      },
+      {
+        "name": "green_blue",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0,
+        "description": "Green to Blue"
+      },
+      {
+        "name": "blue_red",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0,
+        "description": "Blue to Red"
+      },
+      {
+        "name": "blue_green",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0,
+        "description": "Blue to Green"
+      },
+      {
+        "name": "blue_blue",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "description": "Blue to Blue"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_false_colour",
+    "name": "False Colour",
+    "category": "color_correction",
+    "description": "Map color values to a different range for analysis or effect.",
+    "nle_usage": "Scientific visualization, artistic false color.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "min_value",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 0,
+        "description": "Minimum value mapping"
+      },
+      {
+        "name": "max_value",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "default": 255,
+        "description": "Maximum value mapping"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  },
+  {
+    "id": "color_posterize",
+    "name": "Colour Posterize",
+    "category": "color_correction",
+    "description": "Reduce the number of color bands in the image.",
+    "nle_usage": "Posterization effect, artistic simplification.",
+    "delivery_tier": "prfpset",
+    "parametric_sliders": [
+      {
+        "name": "bands",
+        "min": 2,
+        "max": 256,
+        "step": 1,
+        "default": 4,
+        "description": "Number of color bands"
+      }
+    ],
+    "output_tiers": [
+      "prfpset"
+    ]
+  }
+]
