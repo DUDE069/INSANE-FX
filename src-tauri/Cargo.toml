@@ -6,6 +6,9 @@ edition = "2021"
 [build-tauri]
 indent-less = true
 
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
 [dependencies]
 tauri = { version = "2", default-features = true, features = [] }
 serde = { version = "1", features = ["derive"] }

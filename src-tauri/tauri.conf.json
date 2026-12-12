@@ -1,8 +1,33 @@
 {
+  "$schema": "https://schema.tauri.app/config/2",
   "productName": "INSANE-FX",
   "version": "0.0.0",
-  "identifier": "com.insane-fx.app",
+  "identifier": "com.insane-fx.desktop",
   "build": {
-    "beforeBuildCommand": "npm run build"
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "INSANE-FX",
+        "width": 370,
+        "height": 760,
+        "minWidth": 370,
+        "minHeight": 480,
+        "alwaysOnTop": true,
+        "visible": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false
   }
 }
