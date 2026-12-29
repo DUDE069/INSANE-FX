@@ -1,7 +1,16 @@
 {
   "mode": "implement",
-  "objective": "",
-  "acceptance_criteria": [],
+  "objective": "Spec 008 INSANE-FX: engineer the effects/animation/keyframe/preview studio. Coordinator freezes contracts (DocumentState, CommandRegistry, EffectManifest, AnimationSpec, TauriIPC) and runs 7 gates on the compiled exe in closed loops; S1 builds the engine/store/catalog (non-destructive state, undo/redo command registry, keyframe interpolation, spring, In/Out/Loop evaluators, pure renderFrame, LRU frame cache, canvas pool); S2 builds the pro UI (panels, cards, preview monitor, effect controls 10 actions, animation controls, timeline/keyframe editor, value/speed graph); S3 builds the Rust runtime (internet preview cache, true-alpha WebM/ProRes/LUT/clip exporter, <50ms CF_HDROP drag, RAM/disk limits). Preservation: 194 effects, ErrorBoundary, #310 safety (wrapper pattern + unconditional hooks), custom-protocol packaging. All references clean-room (no AGPL/GPL code copied).",
+  "acceptance_criteria": [
+    "Gate 1: zero console errors/exceptions/network 4xx-5xx/ErrorBoundary across full multi-panel click-through",
+    "Gate 2: preview media in %LOCALAPPDATA%\\INSANE-FX\\preview-cache; hovering 5 effects changes rendered frames (hash_hover != hash_idle); leaving restores exact frame (hash_after == hash_idle); undoStack.length === 0 during and after hover",
+    "Gate 3: Apply, Enable/Disable, Slider edit, Reset, Duplicate, Reorder, Copy/Paste settings, Save Preset, Before/After toggle, Delete all verified via commands and DOM",
+    "Gate 4: text layer NEUROBUDDYY.AI -> In/Zoom In 1.5s Ease Out -> Glow + RGB Split -> Glow Intensity keyframes 0.15@0s to 0.95@1.5s Bezier -> Value & Speed graph switch -> distinct rendered frames at t=0.0/0.75/1.5",
+    "Gate 5: 3 exports ffprobe yuva420p (overlays) / yuv420p (clip), corner alpha==0 on overlays, frame_0 != frame_15 != frame_30",
+    "Gate 6: cache-hit drag preparation < 50ms measured; CF_HDROP clipboard file readback",
+    "Gate 7: exe size <= 6MB, folder < 200MB after purge, idle/peak RAM + idle CPU measured, 0 orphans after close",
+    "FX-LOOP-STUDIO-REPORT.md with loop history and PASS/FAIL matrix; tasks.md updated with evidence"
+  ],
   "allowed_write_scope": ["."],
   "policy": {
     "uncertainty": "medium",

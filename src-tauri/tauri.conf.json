@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "INSANE-FX",
+  "productName": "INSANE-EFFECTS",
   "version": "0.0.0",
   "identifier": "com.insane-fx.desktop",
   "build": {
@@ -13,18 +13,28 @@
     "windows": [
       {
         "label": "main",
-        "title": "INSANE-FX",
-        "width": 370,
+        "title": "INSANE-EFFECTS",
+        "width": 1200,
         "height": 760,
-        "minWidth": 370,
+        "minWidth": 400,
         "minHeight": 480,
-        "alwaysOnTop": true,
         "visible": true,
-        "resizable": true
+        "resizable": true,
+        "backgroundColor": "#0E1014"
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost data: blob:; media-src 'self' asset: http://asset.localhost blob: data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost http://asset.localhost https://api.github.com https://github.com https://raw.githubusercontent.com blob: data:; worker-src 'self' blob:; object-src 'none'",
+      "devCsp": "default-src 'self' http://localhost:5173 ws://localhost:5173; script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:5173; style-src 'self' 'unsafe-inline' http://localhost:5173; img-src 'self' asset: http://asset.localhost data: blob: http://localhost:5173; media-src 'self' asset: http://asset.localhost blob: data: http://localhost:5173; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost http://asset.localhost http://localhost:5173 ws://localhost:5173 https://api.github.com blob: data:",
+      "dangerousDisableAssetCspModification": ["style-src"],
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$LOCALDATA/INSANE-FX/preview-cache/**",
+          "$LOCALDATA/INSANE-FX/drag-cache/**",
+          "$APPCACHE/exports/**"
+        ]
+      }
     }
   },
   "bundle": {

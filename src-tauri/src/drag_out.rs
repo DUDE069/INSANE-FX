@@ -1,3 +1,5 @@
+use crate::{app_log, filmcraft_bridge, nle_matrix, overlay_gen};
+use serde_json;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -53,94 +55,200 @@ fn compute_cache_key(
     )
 }
 
-/// Ensure the drag cache directory exists and return its path
-fn ensure_drag_cache_dir() -> PathBuf {
-    let home_dir = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
-    let cache_dir = format!("{}/.cache/drag", home_dir);
+/// Ensure the drag cache directory exists under the caller-provided base
+/// (the Tauri app-cache dir resolved in main.rs) and return its path.
+/// No `$HOME` / cwd dependence: $HOME is unset on Windows.
+fn ensure_drag_cache_dir(base_dir: &Path) -> PathBuf {
+    let cache_dir = base_dir.join("drag");
     let _ = std::fs::create_dir_all(&cache_dir);
-    PathBuf::from(cache_dir)
+    cache_dir
 }
 
-/// Materialize a drag artifact for an effect
+/// Verify a file exists, has non-zero size, and is completely flushed and
+/// unlocked before handing its path to `tauri-plugin-drag` or `CF_HDROP`.
+pub fn verify_file_ready(path: &Path) -> Result<(), String> {
+    if !path.exists() {
+        return Err(format!("artifact does not exist: {}", path.display()));
+    }
+    let mut last_err = String::new();
+    for attempt in 0..5 {
+        match fs::metadata(path) {
+            Ok(md) if md.is_file() && md.len() > 0 => {
+                match fs::OpenOptions::new().read(true).write(true).open(path) {
+                    Ok(file) => {
+                        let _ = file.sync_all();
+                        return Ok(());
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                        if let Ok(ro) = fs::OpenOptions::new().read(true).open(path) {
+                            let _ = ro.sync_data();
+                            return Ok(());
+                        }
+                        last_err = format!("cannot open artifact '{}': {}", path.display(), e);
+                    }
+                    Err(e) => {
+                        last_err = format!("artifact '{}' locked/unavailable: {}", path.display(), e);
+                    }
+                }
+            }
+            Ok(md) if md.len() == 0 => {
+                last_err = format!("artifact '{}' is empty (0 bytes)", path.display());
+            }
+            Ok(_) => {
+                return Err(format!("artifact '{}' is not a regular file", path.display()));
+            }
+            Err(e) => {
+                last_err = format!("metadata error for '{}': {}", path.display(), e);
+            }
+        }
+        if attempt < 4 {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    }
+    crate::app_log::error("drag_out", &last_err);
+    Err(last_err)
+}
+
+/// Materialize a drag artifact for an effect using the NLE capability matrix.
 ///
 /// This function:
 /// 1. Computes a cache key from all parameters
-/// 2. Checks if a pre-rendered artifact exists in cache
-/// 3. If not, triggers FFmpeg rendering (if needed) and caches the result
-/// 4. Returns the absolute path to the artifact and its tier designation
+/// 2. Checks if a pre-rendered artifact exists on disk & in cache
+/// 3. Otherwise delegates to `nle_matrix::materialize_matrix_artifact`
+/// 4. Verifies the file is flushed, non-zero, and unlocked via `verify_file_ready`
+/// 5. Returns the absolute path to the artifact and its tier designation
 pub fn materialize_drag_artifact(
+    base_dir: &Path,
     effect_id: &str,
     target_nle: &str,
     slider_values: &[f32],
     resolution: (u32, u32),
     fps: f32,
-    icon_path: Option<&str>,
+    _icon_path: Option<&str>,
 ) -> Result<DragArtifact, String> {
-    let cache_dir = ensure_drag_cache_dir();
+    let cache_dir = ensure_drag_cache_dir(base_dir);
     let cache_key = compute_cache_key(effect_id, target_nle, slider_values, resolution, fps);
-    
-    // Check cache first
+
+    // Check cache first and verify file still exists & is ready
     {
         if let Ok(cache) = DRAG_CACHE.lock() {
             if let Some(artifact) = cache.get(&cache_key) {
-                return Ok(artifact.clone());
+                if verify_file_ready(&artifact.path).is_ok() {
+                    crate::app_log::info("drag_out", format!("cache hit {} -> {}", effect_id, artifact.path.display()));
+                    return Ok(DragArtifact {
+                        needs_render: false,
+                        ..artifact.clone()
+                    });
+                }
             }
         }
     }
-    
-    // Determine the effect's delivery tier from the catalog
+
     let tier = determine_delivery_tier(effect_id);
-    
-    // Generate a descriptive filename
-    let filename = format!(
-        "insane_fx_{}_{}.{}",
+    let nle = crate::nle_matrix::TargetNle::parse(Some(target_nle));
+
+    // Route pixel-modifying filters to FilmCraft native `effects.apply`
+    // when FilmCraft is live on :9886, instead of generating an empty
+    // R=G=B=A=0 .mov overlay (drag-out path). Only the alpha_mov overlay
+    // tier actually renders via FFmpeg alpha_exprs (which returns R=G=B=A=0
+    // for blur_/color_/keying_/etc.); LUT/prfpset/cube tiers never produce
+    // blank overlays, so they pass through unaffected. When FilmCraft is
+    // offline, refuse to emit a blank overlay so the UI shows a hint instead.
+    if matches!(nle, nle_matrix::TargetNle::FilmCraft | nle_matrix::TargetNle::Universal)
+        && tier.eq_ignore_ascii_case("alpha_mov")
+        && !filmcraft_bridge::is_visible_pixel_effect(effect_id)
+    {
+        if filmcraft_bridge::is_filmcraft_live() {
+            let mapped = filmcraft_bridge::map_to_filmcraft_effect(effect_id).ok_or_else(|| {
+                format!(
+                    "{} has no native FilmCraft equivalent (use Apply to Clip mode instead)",
+                    effect_id
+                )
+            })?;
+            let mut bridge = filmcraft_bridge::default_bridge();
+            bridge.effects_apply(effect_id, None)?;
+            app_log::info(
+                "drag_out",
+                format!(
+                    "[OK] effects.apply {} ({}) -> FilmCraft native (drag-out, no empty .mov)",
+                    effect_id, mapped
+                ),
+            );
+            let marker = cache_dir.join(format!("filmcraft_delivered_{}.json", nle_matrix::sanitize_id(effect_id)));
+            fs::write(
+                &marker,
+                serde_json::to_string(&serde_json::json!({
+                    "delivered_to": "filmcraft",
+                    "effect": effect_id,
+                    "filmcraft_effect": mapped,
+                    "via": "effects.apply",
+                }))
+                .unwrap_or_default(),
+            )
+            .map_err(|e| e.to_string())?;
+            return Ok(DragArtifact {
+                filename: marker
+                    .file_name()
+                    .map(|s| s.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| format!("{}.bin", effect_id)),
+                path: marker,
+                tier: "filmcraft_native".to_string(),
+                needs_render: false,
+                ffmpeg_pid: None,
+                created_at: std::time::SystemTime::now(),
+            });
+        }
+        return Err(format!(
+            "{} requires live FilmCraft or clip-bind mode (no standalone overlay)",
+            effect_id
+        ));
+    }
+
+    let mut sliders = HashMap::new();
+    if let Some(v) = slider_values.first() {
+        sliders.insert("intensity".to_string(), *v as f64);
+    }
+    if let Some(v) = slider_values.get(1) {
+        sliders.insert("radius".to_string(), (*v as f64) * 30.0);
+    }
+    if let Some(v) = slider_values.get(2) {
+        sliders.insert("speed".to_string(), *v as f64);
+    }
+    sliders.insert("duration".to_string(), 1.5);
+
+    let fps_u32 = (fps.round() as u32).max(1);
+    let (output_path, _kind) = crate::nle_matrix::materialize_matrix_artifact(
+        &cache_dir,
+        nle,
         effect_id,
-        if let Some(icon) = icon_path {
-            Path::new(icon)
-                .file_stem()
-                .map(|s| s.to_string_lossy().to_string())
-                .unwrap_or_else(|| effect_id.to_string())
-        } else {
-            effect_id.to_string()
-        },
-        chrono::Utc::now().format("%Y%m%d_%H%M%S")
-    );
-    
-    let output_path = cache_dir.join(&filename);
-    
-    // For now, create a placeholder file with the effect info
-    // In a full implementation, this would trigger FFmpeg rendering
-    let _ = fs::write(&output_path, format!(
-        "INSANE-FX Effect: {}\n\
-         Target NLE: {}\n\
-         Effect ID: {}\n\
-         Intensity: {:.2}\n\
-         Slider Values: {:?}\n\
-         Resolution: {:?}\n\
-         FPS: {}\n",
-        effect_id, target_nle, effect_id,
-        slider_values.first().copied().unwrap_or(0.5),
-        slider_values,
+        &tier,
+        None,
+        &sliders,
+        None,
         resolution,
-        fps
-    ));
-    
+        fps_u32,
+    )?;
+
+    verify_file_ready(&output_path)?;
+
+    let filename = output_path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| format!("{}.bin", effect_id));
+
     let artifact = DragArtifact {
         filename,
-        path: output_path.clone(),
-        tier: tier.clone(),
-        needs_render: true,  // Will be false if we had a cache hit
+        path: output_path,
+        tier,
+        needs_render: true,
         ffmpeg_pid: None,
         created_at: std::time::SystemTime::now(),
     };
-    
-    // Store in cache
-    {
-        if let Ok(mut cache) = DRAG_CACHE.lock() {
-            cache.insert(cache_key, artifact.clone());
-        }
+
+    if let Ok(mut cache) = DRAG_CACHE.lock() {
+        cache.insert(cache_key, artifact.clone());
     }
-    
+
     Ok(artifact)
 }
 
@@ -196,7 +304,8 @@ fn determine_delivery_tier(effect_id: &str) -> String {
 /// Windows OLE Drag-out using @crabnebula/tauri-plugin-drag
 ///
 /// This function sets up the drag data for an effect being dragged out of the pinned window.
-/// The artifact will be materialized into .cache/drag/ and a PNG icon will be used for the drag cursor.
+/// The artifact will be materialized under the caller-provided app-cache base
+/// (`<base>/drag/`) and a PNG icon will be used for the drag cursor.
 ///
 /// # Arguments
 /// * `effect_id` - The INSANE-FX effect ID being dragged
@@ -210,6 +319,7 @@ fn determine_delivery_tier(effect_id: &str) -> String {
 /// * `Ok(DragArtifact)` - The materialized drag artifact with path and tier
 /// * `Err(String)` - If the drag could not be set up
 pub fn start_drag_out(
+    base_dir: &Path,
     effect_id: &str,
     target_nle: &str,
     slider_values: &[f32],
@@ -219,6 +329,7 @@ pub fn start_drag_out(
 ) -> Result<DragArtifact, String> {
     // Materialize the drag artifact
     let artifact = materialize_drag_artifact(
+        base_dir,
         effect_id,
         target_nle,
         slider_values,
@@ -236,34 +347,60 @@ pub fn start_drag_out(
 }
 
 /// Cancel a dragging operation and clean up
-pub fn cancel_drag() {
+pub fn cancel_drag(base_dir: &Path) {
     // In a full implementation, this would:
     // 1. Terminate any running FFmpeg processes
     // 2. Remove partial cache entries
     // 3. Reset drag state
-    
-    // For now, just log the cancellation
-    let _ = std::fs::remove_dir_all(".cache/drag");
+
+    let _ = std::fs::remove_dir_all(ensure_drag_cache_dir(base_dir));
     let _ = DRAG_CACHE.lock().unwrap().clear();
 }
 
 /// Purge the drag cache manually (exposed via Settings UI)
-pub fn purge_drag_cache() {
-    let _ = std::fs::remove_dir_all(".cache/drag");
+pub fn purge_drag_cache(base_dir: &Path) {
+    let cache_dir = ensure_drag_cache_dir(base_dir);
+    let _ = std::fs::remove_dir_all(&cache_dir);
     let _ = DRAG_CACHE.lock().unwrap().clear();
-    
+
     // Recreate empty cache dir
-    let _ = std::fs::create_dir(".cache/drag");
+    let _ = std::fs::create_dir_all(&cache_dir);
 }
 
 /// Get the path to the drag cache directory for inspection
-pub fn drag_cache_path() -> PathBuf {
-    ensure_drag_cache_dir()
+pub fn drag_cache_path(base_dir: &Path) -> PathBuf {
+    ensure_drag_cache_dir(base_dir)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ffprobe the first video stream's pixel format with the default decoder
+    /// (what a host NLE sees). Returns None when ffprobe is unavailable.
+    fn ffprobe_pix_fmt(path: &Path) -> Option<String> {
+        let out = std::process::Command::new("ffprobe")
+            .args([
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=pix_fmt",
+                "-of",
+                "default=nw=1:nk=1",
+                &path.to_string_lossy(),
+            ])
+            .stdin(std::process::Stdio::null())
+            .output()
+            .ok()?;
+        let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        if text.is_empty() {
+            None
+        } else {
+            Some(text)
+        }
+    }
     
     #[test]
     fn test_compute_cache_key() {
@@ -287,35 +424,216 @@ mod tests {
 
     #[test]
     fn test_materialize_creates_artifact() {
-        let result = materialize_drag_artifact(
-            "blur_gaussian",
+        let base = std::env::temp_dir().join("insane_fx_drag_test_materialize");
+        let _ = std::fs::remove_dir_all(&base);
+        // Test LUT/preset materialization unconditionally + media if FFmpeg is installed.
+        let lut_res = materialize_drag_artifact(
+            &base,
+            "color_brightness",
             "Universal",
             &[1.0, 0.5, 0.3],
             (1920, 1080),
             30.0,
             None,
         );
-        
-        assert!(result.is_ok(), "Should create artifact");
+        assert!(lut_res.is_ok(), "Should create color LUT artifact: {:?}", lut_res.err());
+        let lut_art = lut_res.unwrap();
+        assert_eq!(lut_art.filename, "color_brightness_30fps_LUT.cube");
+        assert!(verify_file_ready(&lut_art.path).is_ok());
+
+        if !crate::overlay_gen::FFmpegModule::probe().available {
+            return;
+        }
+        // Use a visible-pixel effect so FFmpeg rendering actually produces
+        // content (pixel-modifying filters like blur_gaussian now require
+        // live FilmCraft and are not rendered as standalone overlays).
+        let result = materialize_drag_artifact(
+            &base,
+            "glow_standard",
+            "Universal",
+            &[1.0, 0.5, 0.3],
+            (320, 180),
+            30.0,
+            None,
+        );
+
+        assert!(result.is_ok(), "Should create artifact: {:?}", result.err());
         let artifact = result.unwrap();
-        assert!(!artifact.filename.is_empty(), "Filename should not be empty");
+        // Universal drag-out must ship ProRes 4444, not VP9 WebM: hosts that
+        // do not force libvpx decode VP9 alpha as an opaque black box.
+        assert_eq!(artifact.filename, "glow_standard_30fps_ALPHA.mov");
         assert!(artifact.path.exists(), "Artifact path should exist");
         assert_eq!(artifact.tier, "alpha_mov", "Tier should be alpha_mov");
+        let pix = ffprobe_pix_fmt(&artifact.path).unwrap_or_default();
+        assert!(
+            pix.starts_with("yuva444p"),
+            "drag artifact must decode with alpha, got {}",
+            pix
+        );
+        assert!(verify_file_ready(&artifact.path).is_ok());
+
+        // Unmapped pixel-modifying filter must return an error, never a blank overlay
+        // or a live timeline mutation during unit tests.
+        let blur_res = materialize_drag_artifact(
+            &base,
+            "blur_box",
+            "Universal",
+            &[1.0, 0.5, 0.3],
+            (320, 180),
+            30.0,
+            None,
+        );
+        assert!(
+            blur_res.is_err(),
+            "blur_box must be rejected instead of generating an empty overlay, got {:?}",
+            blur_res.as_ref().ok()
+        );
     }
 
     #[test]
     fn test_start_drag_out() {
+        let base = std::env::temp_dir().join("insane_fx_drag_test_start");
+        let _ = std::fs::remove_dir_all(&base);
+        if !crate::overlay_gen::FFmpegModule::probe().available {
+            let res = start_drag_out(
+                &base,
+                "color_contrast",
+                "Premiere",
+                &[0.7, 0.3, 1.0],
+                (1280, 720),
+                24.0,
+                None,
+            );
+            assert!(res.is_ok());
+            return;
+        }
         let result = start_drag_out(
+            &base,
             "glitch_digital",
             "Premiere",
             &[0.7, 0.3, 1.0],
-            (1280, 720),
+            (320, 180),
             24.0,
             Some("assets/drag-icons/glitch.png"),
         );
-        
-        assert!(result.is_ok(), "Should start drag out");
+
+        assert!(result.is_ok(), "Should start drag out: {:?}", result.err());
         let artifact = result.unwrap();
-        assert!(!artifact.filename.is_empty(), "Filename should not be empty");
+        assert_eq!(artifact.filename, "glitch_digital_24fps_SCREEN.mp4");
+        assert!(verify_file_ready(&artifact.path).is_ok());
     }
+
+    #[test]
+    fn test_is_filmcraft_process_match() {
+        assert!(is_filmcraft_process_name(
+            "D:\\Artcraft\\FilmCraft\\filmcraft.exe",
+            "edit 5 - FilmCraft"
+        ));
+        assert!(is_filmcraft_process_name(
+            "C:\\Program Files\\FilmCraft\\FilmCraft.exe",
+            "Timeline"
+        ));
+        assert!(!is_filmcraft_process_name(
+            "D:\\INSANE-APPS\\DESKTOP-READY\\INSANE-EFFECTS.exe",
+            "INSANE-EFFECTS — FilmCraft Live"
+        ));
+        assert!(!is_filmcraft_process_name(
+            "C:\\Windows\\System32\\notepad.exe",
+            "filmcraft notes.txt"
+        ));
+    }
+}
+
+pub fn is_filmcraft_process_name(exe_path: &str, _window_title: &str) -> bool {
+    let file_name = Path::new(exe_path)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    file_name == "filmcraft.exe"
+}
+
+#[cfg(target_os = "windows")]
+pub fn check_cursor_over_filmcraft() -> serde_json::Value {
+    use windows_sys::Win32::Foundation::{CloseHandle, POINT};
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetAncestor, GetCursorPos, GetWindowTextW, GetWindowThreadProcessId, WindowFromPoint,
+        GA_ROOT,
+    };
+
+    unsafe {
+        let mut pt = POINT { x: 0, y: 0 };
+        if GetCursorPos(&mut pt) == 0 {
+            return serde_json::json!({
+                "overFilmCraft": false,
+                "x": 0,
+                "y": 0,
+                "windowTitle": "",
+                "processName": ""
+            });
+        }
+        let hwnd = WindowFromPoint(pt);
+        if hwnd.is_null() {
+            return serde_json::json!({
+                "overFilmCraft": false,
+                "x": pt.x,
+                "y": pt.y,
+                "windowTitle": "",
+                "processName": ""
+            });
+        }
+        let root = {
+            let anc = GetAncestor(hwnd, GA_ROOT);
+            if anc.is_null() { hwnd } else { anc }
+        };
+        let mut title_buf = [0u16; 256];
+        let title_len = GetWindowTextW(root, title_buf.as_mut_ptr(), title_buf.len() as i32);
+        let window_title = if title_len > 0 {
+            String::from_utf16_lossy(&title_buf[..title_len as usize])
+        } else {
+            String::new()
+        };
+
+        let mut pid: u32 = 0;
+        let _ = GetWindowThreadProcessId(root, &mut pid);
+        let mut exe_path = String::new();
+        if pid != 0 {
+            let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if !handle.is_null() {
+                let mut path_buf = [0u16; 512];
+                let mut len = path_buf.len() as u32;
+                if QueryFullProcessImageNameW(handle, 0, path_buf.as_mut_ptr(), &mut len) != 0 && len > 0 {
+                    exe_path = String::from_utf16_lossy(&path_buf[..len as usize]);
+                }
+                let _ = CloseHandle(handle);
+            }
+        }
+        let proc_name = Path::new(&exe_path)
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_string();
+        let over = is_filmcraft_process_name(&exe_path, &window_title);
+        serde_json::json!({
+            "overFilmCraft": over,
+            "x": pt.x,
+            "y": pt.y,
+            "windowTitle": window_title,
+            "processName": proc_name
+        })
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn check_cursor_over_filmcraft() -> serde_json::Value {
+    serde_json::json!({
+        "overFilmCraft": false,
+        "x": 0,
+        "y": 0,
+        "windowTitle": "",
+        "processName": ""
+    })
 }

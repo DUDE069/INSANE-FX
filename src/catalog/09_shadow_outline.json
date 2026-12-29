@@ -6,6 +6,7 @@
     "description": "Add a shadow that drops down and to the right (or chosen direction).",
     "nle_usage": "Add shadow dropping down and right; depth addition, object isolation.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "multiply",
     "parametric_sliders": [
       {
         "name": "distance",
@@ -51,6 +52,7 @@
     "description": "Extend shadow far off the image for a stylized look.",
     "nle_usage": "Extend shadow far off image for stylized look; modern UI look.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "multiply",
     "parametric_sliders": [
       {
         "name": "length",
@@ -88,6 +90,7 @@
     "description": "Add shadow inside the image boundaries.",
     "nle_usage": "Add shadow inside image boundaries; internal depth, inset effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "multiply",
     "parametric_sliders": [
       {
         "name": "distance",
@@ -125,6 +128,7 @@
     "description": "Glow effect outside the image boundaries.",
     "nle_usage": "Glow effect outside image boundaries; external glow, halo effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "opacity",
@@ -154,6 +158,7 @@
     "description": "Vector-like outline around image edges.",
     "nle_usage": "Vector-like outline around image edges; graphic outline, vector look.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "width",
@@ -183,6 +188,7 @@
     "description": "Solid colored border/stroke around image.",
     "nle_usage": "Solid colored border/stroke around image; colored emphasis border.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "width",
@@ -212,6 +218,7 @@
     "description": "Softened edge transition with feather effect.",
     "nle_usage": "Softened edge transition with feather effect; graduated opacity transition.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "feather_amount",
@@ -233,8 +240,19 @@
     "description": "Beveled edge effect simulating 3D chamfer.",
     "nle_usage": "Beveled edge effect simulating 3D chamfer; edge highlighting.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -244,8 +262,19 @@
     "description": "Extrude image as if 3D planar object.",
     "nle_usage": "Extrude image as if 3D planar object; 3D extrusion, depth effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -255,6 +284,7 @@
     "description": "Simulate three-dimensional shadow casting.",
     "nle_usage": "Simulate three-dimensional shadow casting; realistic depth shadow.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "multiply",
     "parametric_sliders": [
       {
         "name": "distance",
@@ -292,6 +322,7 @@
     "description": "Mirrored reflection below the image.",
     "nle_usage": "Mirrored reflection below image; water mirror effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "opacity",
@@ -321,8 +352,19 @@
     "description": "Create a mirrored duplicate.",
     "nle_usage": "Create mirrored duplicate; symmetry effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -332,8 +374,19 @@
     "description": "Glow effect based on alpha channel transparency.",
     "nle_usage": "Glow effect based on alpha channel transparency; transparency-based glow, light edges.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   }
 ]

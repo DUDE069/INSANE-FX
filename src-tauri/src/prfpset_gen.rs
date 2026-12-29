@@ -97,46 +97,137 @@ impl Prfpset {
         }
     }
 
-    /// Write .prfpset XML to file
+    /// Write Premiere Pro `<PremiereData Version="3">` XML with ObjectID/ObjectRef to file.
     pub fn write_to_file(&self, path: &Path) -> Result<(), String> {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("Failed to create .prfpset parent dir: {}", e))?;
+        }
+        let xml_escape = |s: &str| -> String {
+            s.replace('&', "&amp;")
+                .replace('<', "&lt;")
+                .replace('>', "&gt;")
+                .replace('"', "&quot;")
+                .replace('\'', "&apos;")
+        };
+
         let mut xml = String::new();
         xml.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-        xml.push_str("<prfpset>\n");
-        xml.push_str(&format!("  <name>{}</name>\n", self.name));
-        xml.push_str(&format!("  <version>{}</version>\n", self.version));
-        xml.push_str("  <effects>\n");
+        xml.push_str("<PremiereData Version=\"3\">\n");
 
-        for effect in &self.effects {
-            xml.push_str("    <effect>\n");
-            xml.push_str(&format!("      <id>{}</id>\n", effect.id));
-            xml.push_str(&format!("      <name>{}</name>\n", effect.name));
-            xml.push_str(&format!("      <category>{}</category>\n", effect.category));
-            xml.push_str(&format!("      <intensity>{}</intensity>\n", effect.intensity));
-            xml.push_str(&format!("      <speed>{}</speed>\n", effect.speed));
-            xml.push_str(&format!("      <radius>{}</radius>\n", effect.radius));
-            xml.push_str(&format!("      <color>\n"));
-            xml.push_str(&format!("        <r>{}</r>\n", effect.color[0]));
-            xml.push_str(&format!("        <g>{}</g>\n", effect.color[1]));
-            xml.push_str(&format!("        <b>{}</b>\n", effect.color[2]));
-            xml.push_str("      </color>\n");
-            xml.push_str(&format!("      <duration>{}</duration>\n", effect.duration));
-            xml.push_str("      <keyframes>\n");
+        let mut next_id: u32 = 1;
+        let bin_id = next_id;
+        next_id += 1;
 
-            for kf in &effect.keyframes {
-                xml.push_str(&format!("        <keyframe>\n"));
-                xml.push_str(&format!("          <time>{}</time>\n", kf.time));
-                xml.push_str(&format!("          <value>{}</value>\n", kf.value));
-                if let Some(ease) = &kf.ease {
-                    xml.push_str(&format!("          <ease>{}</ease>\n", ease));
-                }
-                xml.push_str("        </keyframe>\n");
-            }
-            xml.push_str("      </keyframes>\n");
-            xml.push_str("    </effect>\n");
+        let effect = self.effects.first();
+        let preset_id = next_id;
+        next_id += 1;
+        let comp_id = next_id;
+        next_id += 1;
+
+        let intensity = effect.map(|e| e.intensity).unwrap_or(0.7);
+        let speed = effect.map(|e| e.speed).unwrap_or(1.0);
+        let radius = effect.map(|e| e.radius).unwrap_or(10.0);
+        let color = effect.map(|e| e.color).unwrap_or([0.9, 0.9, 0.9]);
+        let duration = effect.map(|e| e.duration).unwrap_or(3.0).max(0.1);
+        let match_name = format!("AE.INSANE_FX.{}", self.name.replace(' ', "_"));
+
+        let param_specs: Vec<(&str, f32, f32, f32, f32)> = vec![
+            ("Intensity", intensity, 0.0, 1.0, 1.0),
+            ("Speed", speed, -10.0, 10.0, 1.0),
+            ("Radius", radius, 0.0, 200.0, 10.0),
+            ("ColorR", color[0], 0.0, 1.0, 0.9),
+            ("ColorG", color[1], 0.0, 1.0, 0.9),
+            ("ColorB", color[2], 0.0, 1.0, 0.9),
+            ("Duration", duration, 0.1, 60.0, 3.0),
+        ];
+
+        let param_ids: Vec<u32> = (0..param_specs.len())
+            .map(|_| {
+                let id = next_id;
+                next_id += 1;
+                id
+            })
+            .collect();
+
+        xml.push_str(&format!(
+            "  <TreeItemBase ObjectID=\"{}\" ClassID=\"63a2a1e4-c95d-4a9b-8e23-1d82f4a7c001\" Version=\"1\">\n",
+            bin_id
+        ));
+        xml.push_str("    <Node Version=\"1\">\n");
+        xml.push_str("      <Properties Version=\"1\"/>\n");
+        xml.push_str("    </Node>\n");
+        xml.push_str(&format!("    <Name>{}</Name>\n", xml_escape(&self.name)));
+        xml.push_str(&format!(
+            "    <Preset ObjectRef=\"{}\"/>\n",
+            preset_id
+        ));
+        xml.push_str("  </TreeItemBase>\n");
+
+        xml.push_str(&format!(
+            "  <VideoFilterPreset ObjectID=\"{}\" ClassID=\"2824b60b-1a23-4c9e-9d1f-9d0a1a2e4b01\" Version=\"3\">\n",
+            preset_id
+        ));
+        xml.push_str(&format!("    <Name>{}</Name>\n", xml_escape(&self.name)));
+        xml.push_str(&format!("    <PresetVersion>{}</PresetVersion>\n", xml_escape(&self.version)));
+        xml.push_str(&format!(
+            "    <Description>INSANE-FX Premiere Pro Effect Preset ({})</Description>\n",
+            xml_escape(&self.name)
+        ));
+        xml.push_str("    <Type>0</Type>\n");
+        xml.push_str("    <FilterComponents>\n");
+        xml.push_str(&format!("      <FilterComponent ObjectRef=\"{}\"/>\n", comp_id));
+        xml.push_str("    </FilterComponents>\n");
+        xml.push_str("  </VideoFilterPreset>\n");
+
+        xml.push_str(&format!(
+            "  <VideoFilterComponent ObjectID=\"{}\" ClassID=\"d10a1a5e-2b3c-4d4e-8f5a-6b7c8d9e0f02\" Version=\"8\">\n",
+            comp_id
+        ));
+        xml.push_str(&format!(
+            "    <MatchName>{}</MatchName>\n",
+            xml_escape(&match_name)
+        ));
+        xml.push_str(&format!("    <DisplayName>{}</DisplayName>\n", xml_escape(&self.name)));
+        xml.push_str("    <Params>\n");
+        for pid in &param_ids {
+            xml.push_str(&format!("      <Param ObjectRef=\"{}\"/>\n", pid));
         }
-        xml.push_str("  </effects>\n");
-        xml.push_str("</prfpset>\n");
+        xml.push_str("    </Params>\n");
+        xml.push_str("  </VideoFilterComponent>\n");
 
+        // Premiere ticks: 254016000000 ticks per second.
+        let end_ticks: u64 = ((duration as f64) * 254_016_000_000.0).round() as u64;
+        for (idx, (pname, val, lo, hi, def_val)) in param_specs.iter().enumerate() {
+            let pid = param_ids[idx];
+            let clamped = val.clamp(*lo, *hi);
+            xml.push_str(&format!(
+                "  <VideoComponentParam ObjectID=\"{}\" ClassID=\"fe964a02-1122-4334-8556-778899aabbcc\" Version=\"10\">\n",
+                pid
+            ));
+            xml.push_str(&format!("    <Name>{}</Name>\n", pname));
+            xml.push_str(&format!("    <CurrentValue>{}</CurrentValue>\n", clamped));
+            xml.push_str(&format!("    <StartKeyframe>0,{},0,0,0,0,0,0</StartKeyframe>\n", clamped));
+            xml.push_str(&format!("    <LowerBound>{}</LowerBound>\n", lo));
+            xml.push_str(&format!("    <UpperBound>{}</UpperBound>\n", hi));
+            xml.push_str(&format!("    <DefaultValue>{}</DefaultValue>\n", def_val));
+            xml.push_str("    <Keyframes>\n");
+            if let Some(fx) = effect {
+                if *pname == "Intensity" && !fx.keyframes.is_empty() {
+                    for kf in &fx.keyframes {
+                        let ticks = ((kf.time.max(0.0) as f64) * 254_016_000_000.0).round() as u64;
+                        xml.push_str(&format!("      <Keyframe>{},{},0,0,0,0,0,0</Keyframe>\n", ticks, kf.value.clamp(*lo, *hi)));
+                    }
+                } else {
+                    xml.push_str(&format!("      <Keyframe>0,{},0,0,0,0,0,0</Keyframe>\n", clamped));
+                    xml.push_str(&format!("      <Keyframe>{},{},0,0,0,0,0,0</Keyframe>\n", end_ticks, clamped));
+                }
+            }
+            xml.push_str("    </Keyframes>\n");
+            xml.push_str("  </VideoComponentParam>\n");
+        }
+
+        xml.push_str("</PremiereData>\n");
         fs::write(path, xml).map_err(|e| format!("Failed to write .prfpset file: {}", e))
     }
 }
@@ -204,8 +295,10 @@ mod tests {
         let result = preset.write_to_file(&path);
         assert!(result.is_ok());
         let content = std::fs::read_to_string(&path).unwrap();
-        assert!(content.contains("<prfpset>"));
-        assert!(content.contains("<intensity>0.5</intensity>"));
+        assert!(content.contains("<PremiereData Version=\"3\">"));
+        assert!(content.contains("ObjectID=\"2\""));
+        assert!(content.contains("ObjectRef=\"2\""));
+        assert!(content.contains("<CurrentValue>0.5</CurrentValue>"));
     }
 
     #[test]
@@ -235,10 +328,9 @@ mod tests {
         assert!(result1.is_ok() && result2.is_ok());
         let content1 = std::fs::read_to_string(&path1).unwrap();
         let content2 = std::fs::read_to_string(&path2).unwrap();
-        // Key values should differ
-        assert!(content1.contains("<intensity>1</intensity>"));
-        assert!(content2.contains("<intensity>0.5</intensity>"));
-        assert!(content1.contains("<speed>1</speed>"));
-        assert!(content2.contains("<speed>-1</speed>"));
+        assert!(content1.contains("<CurrentValue>1</CurrentValue>"));
+        assert!(content2.contains("<CurrentValue>0.5</CurrentValue>"));
+        assert!(content1.contains("<CurrentValue>-1</CurrentValue>") == false);
+        assert!(content2.contains("<CurrentValue>-1</CurrentValue>"));
     }
 }

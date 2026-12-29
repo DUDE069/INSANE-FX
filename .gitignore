@@ -1,9 +1,36 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+debug_session.log
+
+# Dependencies & build artifacts
 node_modules/
-dist/
 src-tauri/target/
 src-tauri/gen/
+target/
+dist/
+build/
+release/
+__pycache__/
+*.pyc
+.venv/
+venv/
 .cache/
 cache/
 exports/
+
+# Binaries & archives
+*.exe
+*.msi
+*.zip
+
+# Runtime user caches & queues
+data/start_apps_cache.json
+data/pending_cloud_jobs.json
+
+# Reference captures
 _refs/
-.env

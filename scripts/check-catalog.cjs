@@ -37,8 +37,22 @@ const expectedCounts = {
   "12_generators_vfx": 16,
 };
 
+const VALID_BLEND_MODES = [
+  "normal",
+  "add",
+  "screen",
+  "multiply",
+  "overlay",
+  "hard_light",
+  "color_dodge",
+];
+
 function isValidTier(tier) {
   return ["prfpset", "lute", "alpha_mov", "blend_mp4"].includes(tier);
+}
+
+function isValidBlendMode(mode) {
+  return VALID_BLEND_MODES.includes(mode);
 }
 
 function isUniqueId(id, seenIds) {
@@ -83,6 +97,8 @@ function validateEffect(effect, seenIds) {
     errors.push("nle_usage must be a string >= 5 chars");
   if (!effect.delivery_tier) errors.push("Missing 'delivery_tier'");
   else if (!isValidTier(effect.delivery_tier)) errors.push("Invalid delivery_tier '" + effect.delivery_tier + "'");
+  if (!effect.blend_mode) errors.push("Missing 'blend_mode'");
+  else if (!isValidBlendMode(effect.blend_mode)) errors.push("Invalid blend_mode '" + effect.blend_mode + "'");
   if (!effect.output_tiers || !Array.isArray(effect.output_tiers)) errors.push("Missing or invalid 'output_tiers'");
   else {
     effect.output_tiers.forEach((tier, tierIdx) => {

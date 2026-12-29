@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { EffectEntry, CATEGORY_BY_NAME, ALL_EFFECTS, CATEGORIES } from "../catalog/index";
+import { PACKAGE_TABS, countPackagesForTab } from "../catalog/packages";
 
 // Fuzzy search scoring with weighted ranking
 const fuzzyScore = (query: string, text: string): number => {
@@ -298,86 +299,79 @@ const weightedSearch = (
 
 const searchStyle = {
   width: "100%",
-  padding: "8px",
-  paddingRight: "40px",
-  border: "1px solid #ccc",
-  borderRadius: "20px",
+  padding: "8px 12px",
+  boxSizing: "border-box" as const,
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: "8px",
   fontSize: "13px",
-  background: "#f8f8f8",
+  background: "#0E1014",
+  color: "#F1F5F9",
   outline: "none",
 };
 
 const pillStyle = {
-  margin: "2px 4px",
-  padding: "6px 12px",
-  border: "1px solid #ddd",
+  margin: "2px 3px",
+  padding: "5px 10px",
+  border: "1px solid rgba(255,255,255,0.08)",
   borderRadius: "20px",
-  fontSize: "12px",
+  fontSize: "11px",
   cursor: "pointer",
   transition: "all 0.2s",
-  background: "transparent",
+  background: "#1B1F2A",
+  color: "#8B95A7",
 };
 
 const activePillStyle = {
-  margin: "2px 4px",
-  padding: "6px 12px",
-  border: "1px solid #0066ff",
+  margin: "2px 3px",
+  padding: "5px 10px",
+  border: "1px solid #3B82F6",
   borderRadius: "20px",
-  fontSize: "12px",
+  fontSize: "11px",
   color: "#fff",
-  background: "#0066ff",
+  background: "#3B82F6",
   cursor: "pointer",
 };
 
 const tabStyle = {
   margin: "0 4px",
-  padding: "6px 12px",
+  padding: "6px 10px",
   borderRadius: "4px",
   fontSize: "12px",
   cursor: "pointer",
-  color: "#666",
+  color: "#8B95A7",
   borderBottom: "2px solid transparent",
   transition: "color 0.2s, border-color 0.2s",
 };
 
 const activeTabStyle = {
   margin: "0 4px",
-  padding: "6px 12px",
+  padding: "6px 10px",
   borderRadius: "4px",
   fontSize: "12px",
-  color: "#0066ff",
-  borderBottom: "2px solid #0066ff",
+  color: "#3B82F6",
+  borderBottom: "2px solid #3B82F6",
   fontWeight: "600",
 };
 
-const sampleFootageStyle = {
-  marginLeft: "auto",
-  fontSize: "11px",
-  color: "#666",
-  cursor: "pointer",
-};
-
 const moodChipStyle = {
-  margin: "2px 4px",
-  padding: "4px 8px",
-  border: "1px solid #eee",
+  padding: "4px 10px",
+  border: "1px solid rgba(255,255,255,0.08)",
   borderRadius: "16px",
   fontSize: "11px",
   cursor: "pointer",
   transition: "all 0.15s",
-  background: "#fafafa",
-  color: "#333",
+  background: "#1B1F2A",
+  color: "#8B95A7",
 };
 
 const activeMoodChipStyle = {
-  margin: "2px 4px",
-  padding: "4px 8px",
-  border: "1px solid #0066ff",
+  padding: "4px 10px",
+  border: "1px solid #06B6D4",
   borderRadius: "16px",
   fontSize: "11px",
   cursor: "pointer",
-  background: "#0066ff",
-  color: "#fff",
+  background: "#06B6D4",
+  color: "#0E1014",
 };
 
 export interface SearchFilterBarProps {
@@ -385,6 +379,8 @@ export interface SearchFilterBarProps {
   onCategorySelect: (category: string) => void;
   onTabSelect: (tab: string) => void;
   onMoodSelect?: (mood: string) => void;
+  /** Coordinator-supplied Concat packages loaded from the optional snapshot. */
+  concatPackageCount?: number;
   initialTab?: string;
 }
 
@@ -393,6 +389,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   onCategorySelect,
   onTabSelect,
   onMoodSelect,
+  concatPackageCount = 0,
   initialTab = "all",
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -402,14 +399,15 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   const [focused, setFocused] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // Ctrl+/ toggle focus
+  // Ctrl+K / Ctrl+/ focus search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "/" && e.ctrlKey) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "/" || e.key.toLowerCase() === "k")) {
         e.preventDefault();
         setFocused(true);
         if (searchRef.current) {
           searchRef.current.focus();
+          searchRef.current.select();
         }
       }
     };
@@ -504,23 +502,28 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   const topResults = searchResults.slice(0, 20);
 
   return (
-    <div style={{ padding: "16px", background: "#fafafa", borderBottom: "1px solid #eee" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-        <input
-          ref={searchRef}
-          type="text"
-          placeholder="Search effects..."
-          style={searchStyle}
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          onKeyDown={(e) => e.key === "Escape" && setSearchQuery("")}
-          disabled={focused}
-        />
-        <span style={sampleFootageStyle}>Sample Footage ▼</span>
-      </div>
+    <div style={{ padding: "14px 12px", background: "transparent" }}>
+      <input
+        ref={searchRef}
+        type="text"
+        placeholder="Search effects... (Ctrl+K)"
+        style={searchStyle}
+        value={searchQuery}
+        onChange={(e) => {
+          setSearchQuery(e.target.value);
+          onSearchChange(e.target.value);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setSearchQuery("");
+            onSearchChange("");
+          }
+        }}
+      />
 
       {/* Mood chips */}
-      {moodOptions.map((mood) => (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px" }}>
+        {moodOptions.map((mood) => (
         <div
           key={mood.id}
           style={moodChips.has(mood.id) ? activeMoodChipStyle : moodChipStyle}
@@ -534,7 +537,8 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         >
           {mood.label}
         </div>
-      ))}
+        ))}
+      </div>
 
       {/* Category pills */}
       <div style={{ display: "flex", flexWrap: "wrap", marginTop: "12px" }}>
@@ -569,29 +573,80 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         })}
       </div>
 
+      {/* Package-kind tabs (Spec 007): Effects / Animations In-Out-Combo /
+          Transitions / Color LUTs. Clicking one clears the category filter. */}
+      <div
+        style={{ marginTop: "12px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px" }}
+        data-package-tabs="true"
+      >
+        {PACKAGE_TABS.map((tab) => {
+          const isActive = selectedTab === tab.id;
+          return (
+            <div
+              key={tab.id}
+              data-package-tab={tab.id}
+              style={isActive ? activePillStyle : pillStyle}
+              title={`${tab.label} (${countPackagesForTab(tab.id)})`}
+              onClick={() => {
+                setSelectedTab(tab.id);
+                setSelectedCategory("");
+                onCategorySelect("");
+                onTabSelect(tab.id);
+              }}
+            >
+              {tab.label}
+              <span style={{ opacity: 0.7, marginLeft: "4px", fontSize: "10px" }}>
+                {countPackagesForTab(tab.id)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {concatPackageCount > 0 && (
+        <div
+          data-concat-packages={concatPackageCount}
+          style={{ marginTop: "6px", fontSize: "10px", color: "#8B95A7" }}
+        >
+          Concat metadata: {concatPackageCount} package{concatPackageCount === 1 ? "" : "s"} loaded
+        </div>
+      )}
+
       {/* Tabs for Fav/Recent/Custom/SFX */}
       <div style={{ marginTop: "12px", display: "flex", justifyContent: "space-around" }}>
         <div
           style={selectedTab === "favorites" ? activeTabStyle : tabStyle}
-          onClick={() => onTabSelect("favorites")}
+          onClick={() => {
+            setSelectedTab("favorites");
+            onTabSelect("favorites");
+          }}
         >
           Fav
         </div>
         <div
           style={selectedTab === "recent" ? activeTabStyle : tabStyle}
-          onClick={() => onTabSelect("recent")}
+          onClick={() => {
+            setSelectedTab("recent");
+            onTabSelect("recent");
+          }}
         >
           Recent
         </div>
         <div
           style={selectedTab === "custom" ? activeTabStyle : tabStyle}
-          onClick={() => onTabSelect("custom")}
+          onClick={() => {
+            setSelectedTab("custom");
+            onTabSelect("custom");
+          }}
         >
           Custom
         </div>
         <div
           style={selectedTab === "sfx" ? activeTabStyle : tabStyle}
-          onClick={() => onTabSelect("sfx")}
+          onClick={() => {
+            setSelectedTab("sfx");
+            onTabSelect("sfx");
+          }}
         >
           SFX
         </div>
@@ -603,19 +658,19 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
           marginTop: "8px",
           maxHeight: "200px",
           overflow: "auto",
-          border: "1px solid #ccc",
+          border: "1px solid rgba(255,255,255,0.08)",
           borderRadius: "4px",
-          background: "#fff",
+          background: "#151820",
         }}>
           {topResults.map(({ effect, score }: { effect: EffectEntry; score: number }) => (
             <div
               key={effect.id}
               style={{
                 padding: "6px 12px",
-                borderBottom: "1px solid #f0f0f0",
+                borderBottom: "1px solid rgba(255,255,255,0.08)",
                 cursor: "pointer",
                 fontSize: "12px",
-                color: "#222",
+                color: "#F1F5F9",
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
@@ -629,20 +684,20 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                 onSearchChange("");
               }}
             >
-              <span style={{ fontSize: "11px", color: "#666", width: "20px" }}>
+              <span style={{ fontSize: "11px", color: "#8B95A7", width: "20px" }}>
                 {score >= 500 ? "★" : ""}
               </span>
               <span>
-                {effect.name} 
-                <span style={{ fontSize: "10px", color: "#999", marginLeft: "4px" }}>
+                {effect.name}
+                <span style={{ fontSize: "10px", color: "#8B95A7", marginLeft: "4px" }}>
                   ({score})
                 </span>
               </span>
             </div>
           ))}
           {topResults.length === 0 && (
-            <div style={{ padding: "8px", color: "#888", fontSize: "12px" }}>
-              No effects found. Try Ctrl+/ to focus, or browse categories.
+            <div style={{ padding: "8px", color: "#8B95A7", fontSize: "12px" }}>
+              No effects found. Try Ctrl+K to focus, or browse categories.
             </div>
           )}
         </div>
@@ -650,7 +705,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
 
       {/* Category filter chips when focused */}
       {focused && selectedCategory && (
-        <div style={{ marginTop: "4px", fontSize: "10px", color: "#666" }}>
+        <div style={{ marginTop: "4px", fontSize: "10px", color: "#8B95A7" }}>
           Filtered by: {categoryNames[selectedCategory] || selectedCategory}
         </div>
       )}

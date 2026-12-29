@@ -6,6 +6,7 @@
     "description": "Apply a wave distortion with adjustable parameters.",
     "nle_usage": "Wave simulation for organic movement; animate parameters for flowing water or flags.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "wave_length",
@@ -46,6 +47,7 @@
     "description": "Apply turbulent noise-based displacement.",
     "nle_usage": "Turbulent distortion for fluid simulations; great for smoke, fire, magical effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "scale",
@@ -78,6 +80,7 @@
     "description": "Twist the image around the center point.",
     "nle_usage": "Spin effect, whirlpool simulation; animate for rotating objects or logos.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "angle",
@@ -102,6 +105,7 @@
     "description": "Push pixels outward or inward from center to form a sphere.",
     "nle_usage": "Spherize effect; push pixels toward or away from center for globe simulation.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -126,6 +130,7 @@
     "description": "Apply radial ripple effect.",
     "nle_usage": "Ripple effect; animate for water surface or expanding energy waves.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "ribbon",
@@ -158,9 +163,20 @@
     "description": "Warp image using a displacement map file.",
     "nle_usage": "Pixel-level warping with external maps.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset",
       "lute"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -170,9 +186,20 @@
     "description": "Control point-based mesh warping.",
     "nle_usage": "Custom warping with control points.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset",
       "lute"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -182,6 +209,7 @@
     "description": "Push pixels outward from center (or inward).",
     "nle_usage": "Pincushion distortion, lens effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -206,6 +234,7 @@
     "description": "Pull pixels inward toward center (opposite of bulge).",
     "nle_usage": "Pinch effect; pull pixels toward center for vortex or tunnel vision.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -230,9 +259,20 @@
     "description": "Free-form grid-based warping.",
     "nle_usage": "Custom reshaping, motion effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset",
       "lute"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -242,6 +282,7 @@
     "description": "Simulate lens distortion (barrel/pincushion).",
     "nle_usage": "Realistic lens distortion correction or effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "k1",
@@ -282,6 +323,7 @@
     "description": "Simulate color channel offset (RGB split).",
     "nle_usage": "Realistic lens defect simulation or creative glitch.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "offset_x",
@@ -312,6 +354,7 @@
     "description": "Separate color channels with offset for glitch effect.",
     "nle_usage": "Digital glitch, RGB separation.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "offset",
@@ -333,6 +376,7 @@
     "description": "Apply circular fisheye projection.",
     "nle_usage": "Extreme wide-angle lens effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -357,9 +401,20 @@
     "description": "Apply perspective transformation.",
     "nle_usage": "Perspective correction or creative effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset",
       "lute"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -369,6 +424,7 @@
     "description": "Map a quadrilateral to another quadrilateral.",
     "nle_usage": "Screen replacement, perspective tracking.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "top_left_x",
@@ -447,6 +503,7 @@
     "description": "Simulate rolling shutter skew effect.",
     "nle_usage": "Jello effect from fast motion or quick pans.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "skew",
@@ -468,8 +525,19 @@
     "description": "Radial ripple with warping capability.",
     "nle_usage": "Complex ripple distortion.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -479,6 +547,7 @@
     "description": "Simulate heat haze/mirage distortion.",
     "nle_usage": "Heat haze, mirage effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "intensity",

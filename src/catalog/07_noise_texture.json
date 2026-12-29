@@ -6,6 +6,7 @@
     "description": "Simulate photographic film grain texture.",
     "nle_usage": "Simulate photographic film grain texture; organic texture for cinematic look.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -27,7 +28,8 @@
     "output_tiers": [
       "alpha_mov",
       "prfpset"
-    ]
+    ],
+    "previewUrl": "/scenes/abstract_light.webp"
   },
   {
     "id": "noise_gaussian",
@@ -36,6 +38,7 @@
     "description": "Add Gaussian noise to the image.",
     "nle_usage": "Add Gaussian noise to the image; noise addition, dithering simulation.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -57,6 +60,7 @@
     "description": "Generate fractal noise patterns.",
     "nle_usage": "Generate fractal noise patterns; procedural texture generation, organic patterns.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "scale",
@@ -86,6 +90,7 @@
     "description": "Add digital noise (non-film grain).",
     "nle_usage": "Add digital noise (non-film grain); digital artifact simulation.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -107,6 +112,7 @@
     "description": "Remove or add dust and scratches to simulate old film.",
     "nle_usage": "Remove or add dust and scratches to simulate old film; film restoration.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -136,6 +142,7 @@
     "description": "Add paper grain/structure overlay.",
     "nle_usage": "Add paper grain/structure overlay; canvas texture for artistic looks.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -165,8 +172,19 @@
     "description": "Add grunge/wear texture overlay.",
     "nle_usage": "Add grunge/wear texture overlay; distressed look for aged appearance.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -176,8 +194,19 @@
     "description": "Add scratch marks overlay.",
     "nle_usage": "Add scratch marks overlay; scratched film look, aging.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -187,6 +216,7 @@
     "description": "Darken the corners of the image.",
     "nle_usage": "Darken the corners of the image; vignetting, focus emphasis.",
     "delivery_tier": "prfpset",
+    "blend_mode": "multiply",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -216,8 +246,19 @@
     "description": "Simulate film damage scratches and marks.",
     "nle_usage": "Simulate film damage scratches and marks; aged film simulation.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "hard_light",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -227,8 +268,19 @@
     "description": "Simulate grain flicker animation.",
     "nle_usage": "Simulate grain flicker animation; vintage TV flicker effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -238,8 +290,19 @@
     "description": "Add custom texture overlay.",
     "nle_usage": "Add custom texture overlay; custom texture application on top of footage.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -249,8 +312,19 @@
     "description": "Displace image based on texture luminance.",
     "nle_usage": "Displace image based on texture luminance; texture-based displacement mapping.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   }
 ]

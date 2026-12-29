@@ -1,11 +1,41 @@
 //! FFmpeg overlay generation engine for INSANE-FX.
 //! Probes the local FFmpeg install and generates ProRes 4444 alpha MOV,
 //! H.264 Screen/Add blend MP4, audio-reactive MP4 and Clip Lab bakes.
+//!
+//! Parameter parity with the TS preview engine (Spec 006, shared constants):
+//! - blur:   preview Gaussian sigma = t*12  <->  apply gblur=sigma={t*12}
+//! - glow:   preview screen-blend opacity = 0.3+t*0.5
+//!           <->  blend=all_mode=screen:all_opacity={0.3+t*0.5} (sigma=8 bloom)
+//! - grain:  preview noise amount = 5+t*40  <->  noise=alls={5+t*40}:allf=t
+//! - glitch: preview RGB shift = 3+t*10 px  <->  rgbashift=rh={3+t*10}
+//! - vignette angle = PI/5 + t
+//! where t = norm01(intensity slider). See main.rs `filter_for_effect`.
 
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+
+/// Spawn helper: CREATE_NO_WINDOW (0x08000000) on Windows so FFmpeg never
+/// flashes a console window from the GUI app.
+fn hidden_command(program: &str) -> Command {
+    let mut cmd = Command::new(program);
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
+    cmd
+}
+
+/// Optional override for the render cache dir. Set once by main.rs to the
+/// Tauri app-cache `exports/` dir so artifacts don't depend on the
+/// compile-time manifest path or the process cwd.
+static CACHE_BASE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Set the render cache base directory (first call wins).
+pub fn set_cache_base(dir: PathBuf) {
+    let _ = CACHE_BASE.set(dir);
+}
 
 /// FFmpeg capability probe result
 #[derive(Debug, Clone)]
@@ -34,6 +64,48 @@ pub struct GeneratorParams {
     pub color: Option<[f32; 3]>,
     pub size: f32,
     pub frequency: f32,
+}
+
+/// Delivery format for true-alpha animated overlays (Spec 007).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrueAlphaFormat {
+    /// WebM VP9 `yuva420p` — explicit request only. The default decoder
+    /// reports plain `yuv420p`, so any host that does not force libvpx-vp9
+    /// paints the frame opaque black (the "black timeline box" bug).
+    Webm,
+    /// ProRes 4444 `.mov` with alpha — the FilmCraft/Universal default,
+    /// because every NLE decodes `yuva444p*` without special handling.
+    Prores,
+    /// H.264 MP4 with the animated content composited over black
+    /// (only when `mp4` is explicitly requested).
+    OpaqueMp4,
+}
+
+impl TrueAlphaFormat {
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Webm => "webm",
+            Self::Prores => "mov",
+            Self::OpaqueMp4 => "mp4",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Webm => "webm_alpha",
+            Self::Prores => "prores4444",
+            Self::OpaqueMp4 => "opaque_mp4",
+        }
+    }
+}
+
+/// Per-pixel geq channel expressions for one effect (Spec 007 true alpha).
+#[derive(Debug, Clone)]
+pub struct AlphaExprs {
+    pub r: String,
+    pub g: String,
+    pub b: String,
+    pub a: String,
 }
 
 /// All supported overlay types
@@ -72,10 +144,10 @@ impl FFmpegModule {
         let mut version = None;
         let mut available = false;
 
-        if Command::new("ffmpeg").arg("-version").output().is_ok() {
+        if hidden_command("ffmpeg").arg("-version").output().is_ok() {
             available = true;
             alpha_codec = "prores_ks -profile:v 4 -pix_fmt yuva444p10le".to_string();
-            if let Ok(out) = Command::new("ffmpeg").arg("-version").output() {
+            if let Ok(out) = hidden_command("ffmpeg").arg("-version").output() {
                 let text = String::from_utf8_lossy(&out.stdout);
                 for line in text.lines() {
                     if line.contains("ffmpeg version") {
@@ -99,6 +171,10 @@ impl FFmpegModule {
 
     /// Ensure the cache directory exists and return its path
     fn cache_dir() -> PathBuf {
+        if let Some(base) = CACHE_BASE.get() {
+            let _ = fs::create_dir_all(base);
+            return base.clone();
+        }
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap_or(Path::new("."))
@@ -108,7 +184,13 @@ impl FFmpegModule {
         dir
     }
 
-    /// Simple deterministic hash for cache keys (FNV-1a)
+    /// Cache version salt — bump this to invalidate all stale cached overlays
+    /// baked with the old purple diagonal-stripe fallback (v1). v2 renders
+    /// fully transparent frames for unrecognized effect IDs.
+    const CACHE_VERSION: &str = "v2_clean_alpha";
+
+    /// Simple deterministic hash for cache keys (FNV-1a).
+    /// Includes CACHE_VERSION so old v1 cached files never collide.
     fn hash(input: &str) -> String {
         let mut value: u64 = 0xcbf29ce484222325;
         for byte in input.as_bytes() {
@@ -118,27 +200,49 @@ impl FFmpegModule {
         format!("{:x}", value)
     }
 
-    /// Generate an alpha-channel ProRes 4444 MOV overlay
+    /// Versioned hash: prepends CACHE_VERSION so v1 cache keys are never reused.
+    fn hash_v2(input: &str) -> String {
+        Self::hash(&format!("{}_{}", Self::CACHE_VERSION, input))
+    }
+
+    /// Generate an alpha-channel ProRes 4444 MOV overlay (1 s, legacy wrapper)
     pub fn generate_alpha_mov(
         effect_id: &str,
         intensity: f32,
         resolution: (u32, u32),
         fps: f32,
     ) -> Result<OverlayResult, String> {
-        let key = Self::hash(&format!(
-            "{}_{}_{}_{}_{}",
-            effect_id, intensity, resolution.0, resolution.1, fps
+        Self::generate_alpha_mov_with_duration(effect_id, intensity, resolution, fps, 1.0)
+    }
+
+    /// Generate an alpha-channel ProRes 4444 MOV overlay with explicit duration (seconds)
+    pub fn generate_alpha_mov_with_duration(
+        effect_id: &str,
+        intensity: f32,
+        resolution: (u32, u32),
+        fps: f32,
+        duration: f32,
+    ) -> Result<OverlayResult, String> {
+        let duration = duration.max(0.1);
+        let key = Self::hash_v2(&format!(
+            "{}_{}_{}_{}_{}_{}",
+            effect_id, intensity, resolution.0, resolution.1, fps, duration
         ));
         let out = Self::cache_dir().join(format!("{}_alpha_{}.mov", effect_id, key));
         if out.exists() {
             return Ok(Self::result(out, "alpha_mov", "mov"));
         }
 
+        // Slider intensity propagates into the generated file as alpha level.
+        // (geq needs identity lum/cb/cr exprs plus alpha_expr on ffmpeg 9;
+        // the old bare `alpha=` option name no longer exists.)
+        let alpha = (intensity.clamp(0.0, 1.0) * 255.0).round() as u32;
         let vf = format!(
-            "color=c=white:s={}x{}:d=1,format=yuva444p10le,geq=alpha='128'",
-            resolution.0, resolution.1
+            "color=c=white:s={}x{}:d={},format=yuva444p10le,geq=lum_expr='p(X,Y)':cb_expr='p(X,Y)':cr_expr='p(X,Y)':alpha_expr='{}'",
+            resolution.0, resolution.1, duration, alpha
         );
-        let status = Command::new("ffmpeg")
+        let _permit = crate::render_gate::acquire();
+        let status = hidden_command("ffmpeg")
             .args(&[
                 "-y", "-hide_banner", "-loglevel", "error",
                 "-f", "lavfi", "-i", &vf,
@@ -158,29 +262,48 @@ impl FFmpegModule {
         Ok(Self::result(out, "alpha_mov", "mov"))
     }
 
-    /// Generate a Screen/Add blend H.264 MP4 overlay
+    /// Generate a Screen/Add blend H.264 MP4 overlay (1 s, legacy wrapper)
     pub fn generate_screen_mp4(
         effect_id: &str,
         intensity: f32,
         resolution: (u32, u32),
         fps: f32,
     ) -> Result<OverlayResult, String> {
-        let key = Self::hash(&format!(
-            "{}_{}_{}_{}_{}",
-            effect_id, intensity, resolution.0, resolution.1, fps
+        Self::generate_screen_mp4_with_duration(effect_id, intensity, resolution, fps, 1.0)
+    }
+
+    /// Generate a Screen/Add blend H.264 MP4 overlay with explicit duration (seconds).
+    /// Solid gray at the intensity level (black at 0); `+faststart` for NLE import.
+    pub fn generate_screen_mp4_with_duration(
+        effect_id: &str,
+        intensity: f32,
+        resolution: (u32, u32),
+        fps: f32,
+        duration: f32,
+    ) -> Result<OverlayResult, String> {
+        let duration = duration.max(0.1);
+        let key = Self::hash_v2(&format!(
+            "{}_{}_{}_{}_{}_{}",
+            effect_id, intensity, resolution.0, resolution.1, fps, duration
         ));
         let out = Self::cache_dir().join(format!("{}_blend_{}.mp4", effect_id, key));
         if out.exists() {
             return Ok(Self::result(out, "blend_mp4", "mp4"));
         }
 
-        let vf = format!("color=c=black:s={}x{}:d=1", resolution.0, resolution.1);
-        let status = Command::new("ffmpeg")
+        // Slider intensity propagates into the generated file as base gray level.
+        let v = (intensity.clamp(0.0, 1.0) * 255.0).round() as u32;
+        let vf = format!(
+            "color=c=0x{:02x}{:02x}{:02x}:s={}x{}:d={}",
+            v, v, v, resolution.0, resolution.1, duration
+        );
+        let _permit = crate::render_gate::acquire();
+        let status = hidden_command("ffmpeg")
             .args(&[
                 "-y", "-hide_banner", "-loglevel", "error",
                 "-f", "lavfi", "-i", &vf,
                 "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                "-crf", "23", "-r", &fps.to_string(),
+                "-crf", "23", "-movflags", "+faststart", "-r", &fps.to_string(),
                 out.to_str().unwrap(),
             ])
             .stdin(Stdio::null())
@@ -195,6 +318,49 @@ impl FFmpegModule {
         Ok(Self::result(out, "blend_mp4", "mp4"))
     }
 
+    /// Generate a green-screen H.264 MP4 overlay: solid canonical chroma green
+    /// #00B140 (fixed — editors key this exact color; intensity does not tint it).
+    /// `intensity` is accepted for signature symmetry and included in the cache key.
+    pub fn generate_green_mp4(
+        effect_id: &str,
+        _intensity: f32,
+        resolution: (u32, u32),
+        fps: f32,
+        duration: f32,
+    ) -> Result<OverlayResult, String> {
+        let duration = duration.max(0.1);
+        let key = Self::hash_v2(&format!(
+            "{}_green_{}_{}_{}_{}_{}",
+            effect_id, _intensity, resolution.0, resolution.1, fps, duration
+        ));
+        let out = Self::cache_dir().join(format!("{}_green_{}.mp4", effect_id, key));
+        if out.exists() {
+            return Ok(Self::result(out, "green_mp4", "mp4"));
+        }
+        let vf = format!(
+            "color=c=0x00B140:s={}x{}:d={}",
+            resolution.0, resolution.1, duration
+        );
+        let _permit = crate::render_gate::acquire();
+        let status = hidden_command("ffmpeg")
+            .args(&[
+                "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "lavfi", "-i", &vf,
+                "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                "-crf", "23", "-movflags", "+faststart", "-r", &fps.to_string(),
+                out.to_str().unwrap(),
+            ])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map_err(|e| format!("ffmpeg spawn failed: {}", e))?;
+        if !status.success() {
+            return Err("ffmpeg failed to generate green-screen MP4".to_string());
+        }
+        Ok(Self::result(out, "green_mp4", "mp4"))
+    }
+
     /// Generate an audio spectrum MP4 from an audio file
     pub fn generate_audio_spectrum(
         effect_id: &str,
@@ -205,7 +371,7 @@ impl FFmpegModule {
         if !audio_path.exists() {
             return Err(format!("Audio file not found: {:?}", audio_path));
         }
-        let key = Self::hash(&format!(
+        let key = Self::hash_v2(&format!(
             "{}_{}_{}_{}",
             effect_id, bands, audio_path.display(), resolution.0
         ));
@@ -218,7 +384,8 @@ impl FFmpegModule {
             "showwavespic=s={}x{}:mode=cline:nb={},format=yuv420p",
             resolution.0, resolution.1, bands
         );
-        let status = Command::new("ffmpeg")
+        let _permit = crate::render_gate::acquire();
+        let status = hidden_command("ffmpeg")
             .args(&[
                 "-y", "-hide_banner", "-loglevel", "error",
                 "-i", audio_path.to_str().unwrap(),
@@ -248,7 +415,7 @@ impl FFmpegModule {
         if !source_clip.exists() {
             return Err(format!("Source clip not found: {:?}", source_clip));
         }
-        let key = Self::hash(&format!(
+        let key = Self::hash_v2(&format!(
             "{}_{}_{}",
             effect_id, source_clip.display(), filtergraph
         ));
@@ -257,7 +424,8 @@ impl FFmpegModule {
             return Ok(Self::result(out, "blend_mp4", "mp4"));
         }
 
-        let status = Command::new("ffmpeg")
+        let _permit = crate::render_gate::acquire();
+        let status = hidden_command("ffmpeg")
             .args(&[
                 "-y", "-hide_banner", "-loglevel", "error",
                 "-i", source_clip.to_str().unwrap(),
@@ -277,6 +445,128 @@ impl FFmpegModule {
         Ok(Self::result(out, "blend_mp4", "mp4"))
     }
 
+    /// True-alpha animated overlay (Spec 007): transparent lavfi source with
+    /// category-driven, time-dependent geq expressions. WebM VP9 alpha by
+    /// default; ProRes 4444 or opaque MP4 only on explicit request.
+    pub fn render_true_alpha(
+        effect_id: &str,
+        intensity: f32,
+        resolution: (u32, u32),
+        fps: f32,
+        duration: f32,
+        format: TrueAlphaFormat,
+    ) -> Result<OverlayResult, String> {
+        Self::render_true_alpha_in(
+            &Self::cache_dir(),
+            effect_id,
+            intensity,
+            resolution,
+            fps,
+            duration,
+            format,
+        )
+    }
+
+    /// Testable core of [`render_true_alpha`] with an explicit output dir.
+    pub fn render_true_alpha_in(
+        dir: &Path,
+        effect_id: &str,
+        intensity: f32,
+        resolution: (u32, u32),
+        fps: f32,
+        duration: f32,
+        format: TrueAlphaFormat,
+    ) -> Result<OverlayResult, String> {
+        let duration = duration.clamp(1.0, 10.0);
+        let fps = if fps > 0.0 { fps } else { 30.0 };
+        let source = alpha_lavfi_source(effect_id, intensity, resolution, fps, duration);
+        let key = Self::hash_v2(&format!(
+            "truealpha_v1_{}_{}_{}_{}_{}_{}_{:?}",
+            effect_id, intensity, resolution.0, resolution.1, fps, duration, format
+        ));
+        let out = dir.join(format!("{}_alpha_{}.{}", effect_id, key, format.extension()));
+        if out.exists() {
+            crate::app_log::info(
+                "overlay_gen",
+                format!("cache hit true_alpha {} ({}) -> {}", effect_id, format.label(), out.display()),
+            );
+            return Ok(Self::result(out, format.label(), format.extension()));
+        }
+        crate::app_log::info(
+            "overlay_gen",
+            format!("render true_alpha {} ({} {}x{} @{}fps {}s)", effect_id, format.label(), resolution.0, resolution.1, fps, duration),
+        );
+        std::fs::create_dir_all(dir).map_err(|e| format!("cannot create render dir: {}", e))?;
+        let out_str = out.to_string_lossy().into_owned();
+
+        match format {
+            TrueAlphaFormat::Webm => run_hidden_ffmpeg(&[
+                "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "lavfi", "-i", &source,
+                "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
+                "-metadata:s:v:0", "alpha_mode=1",
+                "-auto-alt-ref", "0", "-deadline", "realtime", "-cpu-used", "6",
+                "-b:v", "0", "-crf", "18",
+                &out_str,
+            ])?,
+            TrueAlphaFormat::Prores => run_hidden_ffmpeg(&[
+                "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "lavfi", "-i", &source,
+                "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le",
+                &out_str,
+            ])?,
+            TrueAlphaFormat::OpaqueMp4 => {
+                // Composite the alpha content over black before dropping alpha.
+                let opaque = format!("{},premultiply=inplace=1,format=yuv420p", source);
+                run_hidden_ffmpeg(&[
+                    "-y", "-hide_banner", "-loglevel", "error",
+                    "-f", "lavfi", "-i", &opaque,
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23",
+                    "-movflags", "+faststart",
+                    &out_str,
+                ])?
+            }
+        }
+
+        if !out.exists() || fs::metadata(&out).map(|m| m.len()).unwrap_or(0) == 0 {
+            let msg = format!("ffmpeg produced no true-alpha output for '{}'", effect_id);
+            crate::app_log::error("overlay_gen", &msg);
+            return Err(msg);
+        }
+
+        // Export receipt: path, exact size and the pixel format a host NLE
+        // decodes. A WebM whose default decoder reports no alpha is the
+        // "black timeline box" bug, so it is called out loudly, never silent.
+        let size = fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
+        let pix_fmt = probe_pix_fmt(&out);
+        crate::app_log::info(
+            "overlay_gen",
+            format!(
+                "[OK] export {} -> {} ({} bytes, {}x{} @{}fps {:.1}s, pix_fmt={})",
+                effect_id,
+                out.display(),
+                size,
+                resolution.0,
+                resolution.1,
+                fps,
+                duration,
+                pix_fmt.as_deref().unwrap_or("unknown")
+            ),
+        );
+        if format == TrueAlphaFormat::Webm && !pix_fmt.as_deref().unwrap_or("").starts_with("yuva") {
+            crate::app_log::warn(
+                "overlay_gen",
+                format!(
+                    "[WARN] {} WebM alpha is invisible to the default decoder (pix_fmt={}) — editors that do not force libvpx-vp9 paint it as an opaque black box. Deliver ProRes 4444 (.mov) for universal compatibility.",
+                    effect_id,
+                    pix_fmt.as_deref().unwrap_or("unknown")
+                ),
+            );
+        }
+
+        Ok(Self::result(out, format.label(), format.extension()))
+    }
+
     /// Build an OverlayResult from an output path
     fn result(path: PathBuf, tier: &str, format: &str) -> OverlayResult {
         let file_size = fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
@@ -288,6 +578,255 @@ impl FFmpegModule {
             ffmpeg_pid: None,
         }
     }
+}
+
+/// Render an argv as a single reproducible command line for the Console.
+/// Long lavfi `geq` graphs are kept intact on purpose: an export must be
+/// replayable byte-for-byte from its log line.
+fn args_display(args: &[&str]) -> String {
+    args.iter()
+        .map(|a| {
+            if a.chars().any(char::is_whitespace) {
+                format!("\"{}\"", a)
+            } else {
+                (*a).to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Run FFmpeg hidden; log the exact command, exit code and duration, and
+/// error with the exit status when it fails. Never silent: every export
+/// leaves a full `[ACTION]` / `[OK]` / `[ERROR]` trace in the Console.
+fn run_hidden_ffmpeg(args: &[&str]) -> Result<(), String> {
+    let _permit = crate::render_gate::acquire();
+    let rendered = args_display(args);
+    crate::app_log::info("ffmpeg", format!("[ACTION] ffmpeg {}", rendered));
+    let started = std::time::Instant::now();
+    let status = hidden_command("ffmpeg")
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map_err(|e| {
+            let msg = format!("ffmpeg spawn failed: {}", e);
+            crate::app_log::error("ffmpeg", &msg);
+            msg
+        })?;
+    let dt = started.elapsed().as_millis();
+    let code = status
+        .code()
+        .map(|c| c.to_string())
+        .unwrap_or_else(|| "signal".to_string());
+    if status.success() {
+        crate::app_log::info("ffmpeg", format!("[OK] ffmpeg exit={} ({}ms)", code, dt));
+        Ok(())
+    } else {
+        let msg = format!("ffmpeg exited with {}", status);
+        crate::app_log::error(
+            "ffmpeg",
+            format!("[ERROR] {} :: ffmpeg {} ({}ms)", msg, rendered, dt),
+        );
+        Err(msg)
+    }
+}
+
+/// ffprobe the first video stream's pixel format with the DEFAULT decoder —
+/// the exact path a host NLE takes. VP9 alpha only surfaces when the libvpx
+/// decoder is forced, so a result without `yuva` means "the editor sees no
+/// alpha and will paint the frame opaque".
+fn probe_pix_fmt(path: &Path) -> Option<String> {
+    let out = hidden_command("ffprobe")
+        .args([
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=pix_fmt",
+            "-of",
+            "default=nw=1:nk=1",
+            &path.to_string_lossy(),
+        ])
+        .stdin(Stdio::null())
+        .output()
+        .ok()?;
+    let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if text.is_empty() {
+        None
+    } else {
+        Some(text)
+    }
+}
+
+/// Transparent-border mask: 16 px of exact zero, then an 8 px ramp. Keeping
+/// the outer 8x8 blocks flat-zero is what makes the encoded corner alpha
+/// decode to exactly 0 after lossy VP9 quantization.
+fn edge_mask() -> &'static str {
+    "clip((min(min(X,W-1-X),min(Y,H-1-Y))-16)/8,0,1)"
+}
+
+/// Category-driven, time-dependent geq expressions (Spec 007). Every
+/// expression is 0 on the frame border (transparent background) and the
+/// visible pixels animate with `T`.
+pub fn alpha_exprs(effect_id: &str, intensity: f32, resolution: (u32, u32)) -> AlphaExprs {
+    let id = effect_id.to_ascii_lowercase();
+    let (wf, hf) = (resolution.0 as f64, resolution.1 as f64);
+    let t = (intensity as f64).clamp(0.0, 1.0);
+    let gain = 0.4 + 0.6 * t;
+    let edge = edge_mask();
+    let (cx, cy) = (wf / 2.0, hf / 2.0);
+    let short = wf.min(hf);
+    let mk = |r: &str, g: &str, b: &str, a: String| AlphaExprs {
+        r: r.to_string(),
+        g: g.to_string(),
+        b: b.to_string(),
+        a,
+    };
+
+    if id.contains("flare") || id.contains("glint") || id.contains("aperture") || id.contains("reflection") {
+        // Horizontal anamorphic streak + central optical core + secondary ring
+        let streak_y = format!("exp(-abs(Y-{cy:.3})/{:.3})", (short * 0.035).max(4.0));
+        let streak_x = format!("exp(-abs(X-{cx:.3})/{:.3})", (wf * 0.36).max(30.0));
+        let dist = format!("sqrt((X-{cx:.3})*(X-{cx:.3})+(Y-{cy:.3})*(Y-{cy:.3}))");
+        let core = format!("exp(-({dist}*{dist})/(2*{:.3}))", (short * 0.11).powi(2));
+        let ring = format!("0.55*exp(-pow({dist}-{:.3},2)/(2*{:.3}))", short * 0.24, (short * 0.04).powi(2));
+        let a = format!("255*clip(({streak_y}*{streak_x}+0.75*{core}+{ring})*(0.65+0.35*sin(T*2.2)),0,1)*{edge}*{gain:.3}");
+        return mk("190", "232", "255", a);
+    }
+
+    if id.starts_with("light") || id.contains("leak") || id.contains("burn") {
+        // Multi-color diagonal sweeping light leak (amber-orange to magenta-warm)
+        let sweep = "st(0,mod((X*0.8+Y*0.4)/W-T*0.38+2,1))";
+        let a = format!("255*{sweep}*ld(0)*ld(0)*(3-2*ld(0))*(0.55+0.3*sin(Y*0.012+T*3.1))*{edge}*{gain:.3}");
+        return mk(
+            "255",
+            "clip(110+120*sin((X/W)*PI+T*1.8),60,235)",
+            "clip(40+150*cos((Y/H)*PI-T*1.4),20,210)",
+            a,
+        );
+    }
+
+    if id.contains("halo") || id.contains("halation") || id.contains("pro_mist") || id.contains("echo") {
+        // Atmospheric rose-amber radial halo ring (distinct from flat center dot)
+        let dist = format!("sqrt((X-{cx:.3})*(X-{cx:.3})+(Y-{cy:.3})*(Y-{cy:.3}))");
+        let ring_r = short * 0.25;
+        let ring_w = (short * 0.09).max(12.0);
+        let a = format!(
+            "255*exp(-pow({dist}-{ring_r:.3},2)/(2*{:.3}))*(0.6+0.4*sin(2*PI*T))*{edge}*{gain:.3}",
+            ring_w * ring_w
+        );
+        return mk("255", "145", "110", a);
+    }
+
+    if id.starts_with("glow_") {
+        // Crisp distinct specular bloom + corner vignette glow (not generic yellow circle)
+        let dist = format!("sqrt((X-{cx:.3})*(X-{cx:.3})+(Y-{cy:.3})*(Y-{cy:.3}))");
+        let radius = short * 0.28;
+        let spread = (short * 0.08).max(10.0);
+        let cross = format!("0.45*exp(-abs((X-{cx:.3})*(Y-{cy:.3}))/{:.3})", (short * short * 0.015).max(80.0));
+        let ring = format!("exp(-pow({dist}-{radius:.3},2)/(2*{:.3}))", spread * spread);
+        let a = format!("255*clip(({ring}+{cross})*(0.65+0.35*sin(2*PI*T)),0,1)*{edge}*{gain:.3}");
+        if id.contains("edge") || id.contains("neon") || id.contains("cyber") {
+            return mk("110", "225", "255", a);
+        }
+        return mk("255", "210", "175", a);
+    }
+
+    if id.starts_with("glitch_") || id.contains("rgb_split") || id.contains("vhs") || id.contains("crt") || id.contains("scanline") {
+        let band = "floor(Y/12)";
+        let scan = if id.contains("crt") || id.contains("scanline") || id.contains("vhs") {
+            "gt(mod(Y,4),1)*0.45"
+        } else {
+            "0.0"
+        };
+        let n = format!("mod(abs(sin({band}*7.3+T*3.7))*43758.5,1)");
+        let a = format!("220*clip(gt({n},0.38)*(0.5+0.5*sin(T*9+{band}))+{scan},0,1)*{edge}*{gain:.3}");
+        return mk(
+            &format!("255*gt({n},0.45)"),
+            &format!("255*lt({n},0.55)"),
+            "255",
+            a,
+        );
+    }
+
+    if id.starts_with("noise_") || id.contains("grain") || id.contains("dust") || id.contains("scratch") {
+        let amp = 0.16 + 0.28 * t;
+        let grain_noise = "mod(abs(sin(X*12.9898+Y*78.233+T*43.17))*43758.5453,1)";
+        let a = format!("255*{amp:.3}*{grain_noise}*{edge}");
+        return mk("245", "242", "236", a);
+    }
+
+    if id.starts_with("shadow_") {
+        if id.contains("outline") || id.contains("stroke") || id.contains("bevel") {
+            // Inset border frame: outermost pixels stay 0 by geometry.
+            let a = format!("255*lt(abs(min(min(X,W-1-X),min(Y,H-1-Y))-8),4)");
+            return mk("255", "240", "220", a);
+        }
+        let px = "W/2+W*0.15*sin(T*1.3)";
+        let py = "H/2+H*0.15*cos(T*1.1)";
+        let sigma = short * 0.25;
+        let a = format!(
+            "200*exp(-((X-({px}))*(X-({px}))+(Y-({py}))*(Y-({py})))/(2*{sigma:.3}*{sigma:.3}))*{edge}"
+        );
+        return mk("0", "0", "0", a);
+    }
+
+    if id.starts_with("generators_") {
+        let px = "W/2+W*0.3*sin(T*2)";
+        let py = "H/2+H*0.3*cos(T*1.7)";
+        let dist = format!("sqrt((X-({px}))*(X-({px}))+(Y-({py}))*(Y-({py})))");
+        let core = short * 0.10;
+        let ring = core * 1.8;
+        let a = format!(
+            "255*(clip(({core:.3}-{dist})/6,0,1)+0.7*exp(-pow({dist}-{ring:.3},2)/40))*{edge}"
+        );
+        return mk("120", "255", "220", a);
+    }
+
+    if id.starts_with("transform_") || id.starts_with("animation_") || id.starts_with("anim_") {
+        let ang = "T*1.2";
+        let rx = format!("((X-{cx:.3})*cos({ang})-(Y-{cy:.3})*sin({ang}))");
+        let ry = format!("((X-{cx:.3})*sin({ang})+(Y-{cy:.3})*cos({ang}))");
+        let size = short * 0.22;
+        let a = format!("255*clip(({size:.3}-(abs({rx})+abs({ry})))/6,0,1)*{edge}");
+        return mk("140", "200", "255", a);
+    }
+
+    if id.starts_with("transition") || id.contains("wipe") {
+        let a = format!("255*clip((W*mod(T*0.4+0.25,1)-X)/80+0.5,0,1)*{edge}");
+        return mk("90", "160", "255", a);
+    }
+
+    // Stylize / distortion / blur / time / keying / anything else: no
+    // visible content for unrecognized effect IDs — fully transparent so
+    // FilmCraft does not render purple diagnostic diagonal stripes.
+    // Logged so an empty drag result is diagnosable from the Console alone.
+    crate::app_log::warn(
+        "overlay_gen",
+        format!(
+            "[WARN] alpha_exprs has no content for '{}' -> R=G=B=A=0 (fully transparent). This effect drags as an empty overlay, not as visible pixels.",
+            effect_id
+        ),
+    );
+    mk("0", "0", "0", "0".to_string())
+}
+
+/// Lavfi source string: transparent RGBA color source + per-category geq.
+pub fn alpha_lavfi_source(
+    effect_id: &str,
+    intensity: f32,
+    resolution: (u32, u32),
+    fps: f32,
+    duration: f32,
+) -> String {
+    let e = alpha_exprs(effect_id, intensity, resolution);
+    format!(
+        "color=c=black@0:s={}x{}:d={:.3}:r={:.3},format=rgba,geq=r='{}':g='{}':b='{}':a='{}'",
+        resolution.0, resolution.1, duration, fps, e.r, e.g, e.b, e.a
+    )
 }
 
 /// Generate an overlay based on type descriptor
@@ -308,6 +847,9 @@ pub fn generate_overlay(
         "blend_mp4" | "screen_mp4" | "add_mp4" => {
             FFmpegModule::generate_screen_mp4(effect_id, intensity, resolution, fps)
         }
+        "green_mp4" | "green" => {
+            FFmpegModule::generate_green_mp4(effect_id, intensity, resolution, fps, 1.0)
+        }
         "spectrum" => {
             let audio = source_audio.ok_or("Audio path required for spectrum")?;
             FFmpegModule::generate_audio_spectrum(effect_id, 30, audio, resolution)
@@ -327,7 +869,8 @@ pub fn generate_sfx_wav(name: &str, frequency: u16, duration: f32) -> Result<Pat
         return Ok(out);
     }
     let filter = format!("sine=frequency={}:duration={}", frequency, duration);
-    let status = Command::new("ffmpeg")
+    let _permit = crate::render_gate::acquire();
+    let status = hidden_command("ffmpeg")
         .args(&[
             "-y", "-hide_banner", "-loglevel", "error",
             "-f", "lavfi", "-i", &filter,

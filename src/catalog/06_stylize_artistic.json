@@ -6,6 +6,7 @@
     "description": "Reduce the number of colors in the image to create a poster-like effect.",
     "nle_usage": "Reduce number of colors; create poster-like effect with banding.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "bands",
@@ -27,8 +28,19 @@
     "description": "Simplify image to look like a cartoon drawing.",
     "nle_usage": "Simplify image to cartoon drawing; toon shading effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -38,8 +50,19 @@
     "description": "Apply sketch/drawing outline effect.",
     "nle_usage": "Apply sketch/drawing outline effect; artistic outline detection.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -49,8 +72,19 @@
     "description": "Apply pencil-drawn sketch effect.",
     "nle_usage": "Apply pencil-drawn sketch effect; artistic pencil shading look.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -60,8 +94,19 @@
     "description": "Apply watercolor painting effect.",
     "nle_usage": "Apply watercolor painting effect; artistic watercolor simulation.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -71,8 +116,19 @@
     "description": "Apply oil painting texture and brush strokes.",
     "nle_usage": "Apply oil painting texture and brush strokes; textured artistic look.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -82,8 +138,19 @@
     "description": "Raise image as if embossed metal.",
     "nle_usage": "Raise image as if embossed metal; 3D metal effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "overlay",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -93,8 +160,19 @@
     "description": "Detect and highlight image edges.",
     "nle_usage": "Detect and highlight image edges; outline extraction for graphics.",
     "delivery_tier": "prfpset",
+    "blend_mode": "screen",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -104,8 +182,19 @@
     "description": "Detect and emphasize image edges.",
     "nle_usage": "Detect and emphasize image edges; similar to find edges but different algorithm.",
     "delivery_tier": "prfpset",
+    "blend_mode": "screen",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -115,8 +204,19 @@
     "description": "Apply painterly brush stroke effect.",
     "nle_usage": "Apply painterly brush stroke effect; artistic brushwork simulation.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -126,6 +226,7 @@
     "description": "Break image into colored tiles (opposite of pixelate).",
     "nle_usage": "Break image into colored tiles (opposite of pixelate); tile-based artistic effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "tile_size",
@@ -147,8 +248,19 @@
     "description": "Add rough, jagged edges to shapes.",
     "nle_usage": "Add rough, jagged edges to shapes; textured edge emphasis.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -158,6 +270,7 @@
     "description": "Simulate halftone printing pattern.",
     "nle_usage": "Simulate halftone printing pattern; retro print effect with dot patterns.",
     "delivery_tier": "prfpset",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "dot_size",
@@ -179,8 +292,19 @@
     "description": "Apply comic book coloring and outlines.",
     "nle_usage": "Apply comic book coloring and outlines; graphic novel look.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -190,6 +314,7 @@
     "description": "Apply vintage/aging color grading.",
     "nle_usage": "Apply vintage/aging color grading; retro film look with color shift.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "vintage_amount",
@@ -211,6 +336,7 @@
     "description": "Two-color tone mapping for artistic effect.",
     "nle_usage": "Two-color tone mapping for artistic effect; duotone poster effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "highlight_color",
@@ -240,6 +366,7 @@
     "description": "Three-color tone mapping for artistic effect.",
     "nle_usage": "Three-color tone mapping for artistic effect; tri-tone gradient effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "highlight_color",
@@ -277,8 +404,19 @@
     "description": "Photographic negative effect (inverted colors).",
     "nle_usage": "Photographic negative effect (inverted colors); artistic color inversion.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -288,8 +426,19 @@
     "description": "Cross-hatched line drawing effect.",
     "nle_usage": "Cross-hatched line drawing effect; engraving or cross-hatch shading.",
     "delivery_tier": "prfpset",
+    "blend_mode": "overlay",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   }
 ]

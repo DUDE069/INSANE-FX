@@ -6,6 +6,7 @@
     "description": "General transform with position, rotation, and scale.",
     "nle_usage": "General transform with position, rotation, and scale; basic adjustment effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "scale",
@@ -52,6 +53,7 @@
     "description": "Three-dimensional rotation effect.",
     "nle_usage": "Three-dimensional rotation effect; 3D space rotation with perspective.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "rotation_x",
@@ -89,6 +91,7 @@
     "description": "Continuous rotation effect.",
     "nle_usage": "Continuous rotation effect; spinning logo or icon.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "speed",
@@ -110,6 +113,7 @@
     "description": "Scale up effect.",
     "nle_usage": "Scale up effect; zoom in, emphasis tool.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "scale_factor",
@@ -131,6 +135,7 @@
     "description": "Scale down effect.",
     "nle_usage": "Scale down effect; zoom out, receding effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "scale_factor",
@@ -152,6 +157,7 @@
     "description": "Translate image position.",
     "nle_usage": "Translate image position; reposition clip or effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "pos_x",
@@ -181,6 +187,7 @@
     "description": "Automatic back-and-forth motion oscillation.",
     "nle_usage": "Automatic back-and-forth motion oscillation; rhythmic effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "frequency",
@@ -210,6 +217,7 @@
     "description": "Simulate handheld camera shake.",
     "nle_usage": "Simulate handheld camera shake; realistic camera shake for action scenes.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "frequency",
@@ -239,6 +247,7 @@
     "description": "Quick zoom-in effect.",
     "nle_usage": "Quick zoom-in effect; emphasis, transition zoom.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "zoom_level",
@@ -260,6 +269,7 @@
     "description": "Quick zoom-out effect.",
     "nle_usage": "Quick zoom-out effect; recession, transition zoom.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "zoom_level",
@@ -281,8 +291,19 @@
     "description": "Mirror the image horizontally.",
     "nle_usage": "Mirror the image horizontally; reversed text/images.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -292,8 +313,19 @@
     "description": "Mirror the image vertically.",
     "nle_usage": "Mirror the image vertically; upside-down effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -303,8 +335,19 @@
     "description": "Automatically reframe for different aspect ratios.",
     "nle_usage": "Automatically reframe for different aspect ratios; resize for vertical/horizontal formats.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -314,6 +357,7 @@
     "description": "Add offset to position.",
     "nle_usage": "Add offset to position; subtle position adjustment.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "offset_x",
@@ -343,8 +387,19 @@
     "description": "Track a point or object through the clip.",
     "nle_usage": "Track a point or object through the clip; object tracking, stabilization.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -354,8 +409,19 @@
     "description": "Remove camera shake and stabilize footage.",
     "nle_usage": "Remove camera shake and stabilize footage; smooth viewing.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -365,6 +431,7 @@
     "description": "Tile the image to fill larger area.",
     "nle_usage": "Tile the image to fill larger area; fill larger canvas with repeated clip.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "tile_width",
@@ -394,6 +461,7 @@
     "description": "Duplicate the image multiple times in a grid.",
     "nle_usage": "Duplicate the image multiple times in a grid; grid replication, split-screen effects.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "replicates_x",
@@ -423,6 +491,7 @@
     "description": "Create echo trails following moving objects.",
     "nle_usage": "Create echo trails following moving objects; motion trails, ghosting effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "echo_count",

@@ -6,6 +6,7 @@
     "description": "Generate procedural lightning bolt patterns.",
     "nle_usage": "Generate procedural lightning bolt patterns; storm, electricity, flash effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "branches",
@@ -35,6 +36,7 @@
     "description": "Generate fire simulation with flames and heat.",
     "nle_usage": "Generate fire simulation with flames and heat; fire, flame, heat effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -64,6 +66,7 @@
     "description": "Generate rising smoke simulation.",
     "nle_usage": "Generate rising smoke simulation; smoke, smog, atmospheric effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -93,6 +96,7 @@
     "description": "Generate falling rain particles.",
     "nle_usage": "Generate falling rain particles; rain, precipitation, weather effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -122,6 +126,7 @@
     "description": "Generate falling snowflakes.",
     "nle_usage": "Generate falling snowflakes; snow, winter weather, atmospheric.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -151,6 +156,7 @@
     "description": "General particle system with configurable behavior.",
     "nle_usage": "General particle system with configurable behavior; generic particles, dust, magic sparkles.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "particle_count",
@@ -180,6 +186,7 @@
     "description": "Generate frequency-based visualizer bars that react to audio.",
     "nle_usage": "Generate frequency-based visualizer bars that react to audio; music visualizer, audio-reactive effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "bands",
@@ -210,6 +217,7 @@
     "description": "Draw audio amplitude waveform visualization.",
     "nle_usage": "Draw audio amplitude waveform visualization; audio waveform display, music visualizer.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "bands",
@@ -240,6 +248,7 @@
     "description": "Multi-band equalizer visualizer display.",
     "nle_usage": "Multi-band equalizer visualizer display; audio equalizer visualizer, music interface.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "bands",
@@ -270,6 +279,7 @@
     "description": "Generate countdown timer visualization.",
     "nle_usage": "Generate countdown timer visualization; countdown timers, end credits, openings.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "start_number",
@@ -299,6 +309,7 @@
     "description": "Burn in timecode/frame count text overlay.",
     "nle_usage": "Burn in timecode/frame count text overlay; timecode display, production labeling.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "format",
@@ -328,6 +339,7 @@
     "description": "Generate grid overlay pattern.",
     "nle_usage": "Generate grid overlay pattern; grid overlay, composition guide, alignment.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "spacing",
@@ -357,6 +369,7 @@
     "description": "Generate solid color fill with optional gradients.",
     "nle_usage": "Generate solid color fill with optional gradients; solid color background generation.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "color",
@@ -378,6 +391,7 @@
     "description": "Generate gradient fill (linear or radial).",
     "nle_usage": "Generate gradient fill (linear or radial); gradient background, color transitions.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "gradient_type",
@@ -415,6 +429,7 @@
     "description": "Generate fractal pattern animation.",
     "nle_usage": "Generate fractal pattern animation; fractal patterns, mathematical art.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "zoom",
@@ -444,6 +459,7 @@
     "description": "Generate artificial light rays/beams.",
     "nle_usage": "Generate artificial light rays/beams; light beams, god rays, atmospheric lighting.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "intensity",

@@ -6,6 +6,7 @@
     "description": "Standard glow effect with adjustable radius and intensity.",
     "nle_usage": "Add halo around bright objects; set blend mode to Screen for composite overlays.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -29,7 +30,8 @@
       "lute",
       "alpha_mov",
       "blend_mp4"
-    ]
+    ],
+    "previewUrl": "/scenes/ocean_wave.webp"
   },
   {
     "id": "glow_edge",
@@ -38,6 +40,7 @@
     "description": "Glow only on detected edges of the image.",
     "nle_usage": "Outline emphasis for stylized edges; great for comic book look.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -70,6 +73,7 @@
     "description": "Repeating echo trails behind moving objects.",
     "nle_usage": "Motion trails and ghosting effects; animate parameter for trailing edges.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "echo_count",
@@ -102,6 +106,7 @@
     "description": "Bright neon-style glow, often with color tint.",
     "nle_usage": "Neon sign simulation; set colors and animate for pulsing signs.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -134,6 +139,7 @@
     "description": "simulated lens artifact from bright light sources.",
     "nle_usage": "Realistic lens flare from bright areas.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -166,6 +172,7 @@
     "description": "Simulated light leak from camera exposure.",
     "nle_usage": "Cinematic light leaks, vintage feel.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -198,6 +205,7 @@
     "description": "Small bright specular highlight glint.",
     "nle_usage": "Specular highlights on reflective surfaces.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "color_dodge",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -230,6 +238,7 @@
     "description": "3D volumetric light rays God rays effect.",
     "nle_usage": "Volumetric light beams; set density and animate for god rays.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "strength",
@@ -262,6 +271,7 @@
     "description": "Volumetric light beams through fog/atmosphere.",
     "nle_usage": "God rays streaming through windows; animate for moving light sources.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -294,6 +304,7 @@
     "description": "Circular halo around light sources.",
     "nle_usage": "Halo effect around heads/objects; set size and feather for portrait glows.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -326,6 +337,7 @@
     "description": "Animated light sweeping across the frame.",
     "nle_usage": "Dynamic light movement, energy effects.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "speed",
@@ -358,6 +370,7 @@
     "description": "Explosive radiance from a center point.",
     "nle_usage": "Light burst from center; set size and animate for flare effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "color_dodge",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -390,6 +403,7 @@
     "description": "Simulated lens aperture diffraction pattern.",
     "nle_usage": "Lens diffraction spikes, realistic optics.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "spikes",
@@ -422,6 +436,7 @@
     "description": "Simulated internal lens reflections.",
     "nle_usage": "Realistic lens flare artifacts.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "add",
     "parametric_sliders": [
       {
         "name": "intensity",

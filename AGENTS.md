@@ -17,16 +17,20 @@ High-stakes changes (migrations, deletions, auth, production config): load `grav
 
 <!-- GRAVITAS-OPENCODE-END -->
 
-## Always-On Workflow Rules
+## Default Execution & Activation Rules
 
-### Auto-Spec Flow
-Follow `.specify/` (constitution -> specify -> plan -> tasks -> implement) automatically from plain English without requiring `/mode` or `/speckit.*`.
+- **Gravitas runs automatically** on every prompt (no `/gravitas` or `/mode` required).
+- **Normal prompts (default):** Whenever a prompt does not include an explicit Spec Kit or REA slash command, execute the request directly according to the prompt using the normal workflow, with only Gravitas running automatically.
+- **Explicit slash-command gate for Spec Kit & REA:** Neither **GitHub Spec Kit** nor **REA** (Reverse Engineering Agent / inspection tools) may activate, load their templates or constitutions (`.specify/`), generate spec/plan/task documents, or run reverse-engineering/inspection passes **unless** the user explicitly invokes their slash command in the prompt (for example, `/speckit.*`, `/specify`, `/rea`, or `/rea.*`). Never trigger them from plain-English requests or implicitly.
 
 ### Auto-Gravitas Verification
 Read before editing, confine all writes strictly inside `D:\INSANE-FX`, and prove every phase with real typecheck/build/smoke-test outputs before claiming completion.
 
-### Auto-REA Clean-Room Analysis
-Use REA tools when studying external effect panels/websites for UX/layout patterns (clean-room only; never copy proprietary code).
+### On-Demand Spec Kit (Slash-Command Only)
+Run **only** when the user explicitly invokes a Spec Kit slash command (e.g. `/speckit.*`, `/specify`). When explicitly invoked, follow `.specify/` (constitution -> specify -> plan -> tasks -> implement) and `.opencode/commands/speckit.*.md`.
+
+### On-Demand REA Clean-Room Analysis (Slash-Command Only)
+Run **only** when the user explicitly invokes an REA slash command (e.g. `/rea`, `/rea.*`). When explicitly invoked, use REA tools for clean-room UX/layout analysis only and never copy proprietary code.
 
 ### Strict Performance & UX Discipline (Learned from Prior Builds)
 - **Never clutter the UI with bloated 600-line scrollable forms or duplicate error boxes.**

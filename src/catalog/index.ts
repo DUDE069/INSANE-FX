@@ -28,6 +28,25 @@ import generatorsVfx from "./12_generators_vfx.json";
 // Category type definitions
 export type DeliveryTier = "prfpset" | "lute" | "alpha_mov" | "blend_mp4";
 
+export type BlendMode =
+  | "normal"
+  | "add"
+  | "screen"
+  | "multiply"
+  | "overlay"
+  | "hard_light"
+  | "color_dodge";
+
+export const VALID_BLEND_MODES: readonly BlendMode[] = [
+  "normal",
+  "add",
+  "screen",
+  "multiply",
+  "overlay",
+  "hard_light",
+  "color_dodge",
+] as const;
+
 export type ParametricSlider = {
   name: string;
   min: number;
@@ -44,8 +63,15 @@ export type EffectEntry = {
   description: string;
   nle_usage: string;
   delivery_tier: DeliveryTier;
+  blend_mode: BlendMode;
+  /** Optional public preview image/GIF/loop URL (cached locally). */
+  previewUrl?: string;
   parametric_sliders?: ParametricSlider[];
   output_tiers: DeliveryTier[];
+  /** Search aliases & creator tags (Viral Pack / P0-P1 presets). */
+  aliases?: string[];
+  tags?: string[];
+  viralGroup?: string;
 };
 
 // Category configuration with expected effect count
@@ -182,6 +208,15 @@ export function validateCatalogue(): {
             );
           }
         });
+      }
+
+      // Validate blend_mode
+      if (!effect.blend_mode) {
+        errors.push(`Missing blend_mode for effect ${effect.id} in ${category.name}`);
+      } else if (!VALID_BLEND_MODES.includes(effect.blend_mode)) {
+        errors.push(
+          `Invalid blend_mode: ${effect.blend_mode} for effect ${effect.id} in ${category.name}`
+        );
       }
 
       // Validate parametric sliders

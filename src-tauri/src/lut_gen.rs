@@ -134,8 +134,41 @@ impl CubeLut {
         }
     }
 
+    /// Build a 33x33x33 CubeLut from pre-baked HALD RGB triplets (R-fastest -> G -> B-slowest).
+    pub fn from_triplets(title: &str, triplets: Vec<[f32; 3]>) -> Result<Self, String> {
+        const EXPECTED: usize = 33 * 33 * 33;
+        if triplets.len() != EXPECTED {
+            return Err(format!(
+                "CubeLut::from_triplets expected {} rows, got {}",
+                EXPECTED,
+                triplets.len()
+            ));
+        }
+        let data = triplets
+            .into_iter()
+            .map(|[r, g, b]| {
+                [
+                    if r.is_finite() { r.clamp(0.0, 1.0) } else { 0.0 },
+                    if g.is_finite() { g.clamp(0.0, 1.0) } else { 0.0 },
+                    if b.is_finite() { b.clamp(0.0, 1.0) } else { 0.0 },
+                ]
+            })
+            .collect();
+        Ok(CubeLut {
+            title: title.replace('"', "'"),
+            lut_3d_size: 33,
+            domain_min: [0.0, 0.0, 0.0],
+            domain_max: [1.0, 1.0, 1.0],
+            data,
+        })
+    }
+
     /// Write LUT to file in Adobe Cube format
     pub fn write_to_file(&self, path: &Path) -> Result<(), String> {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("Failed to create LUT parent dir: {}", e))?;
+        }
         let mut content = String::new();
         content.push_str(&format!("TITLE \"{}\"\n", self.title));
         content.push_str(&format!("LUT_3D_SIZE {}\n", self.lut_3d_size));
@@ -153,10 +186,29 @@ impl CubeLut {
     }
 }
 
+/// Write a pre-baked 33x33x33 `.cube` LUT from WebGL HALD RGB triplets.
+pub fn write_baked_lut(title: &str, triplets: Vec<[f32; 3]>, output_path: &Path) -> Result<(), String> {
+    let lut = CubeLut::from_triplets(title, triplets).map_err(|e| {
+        crate::app_log::error("lut_gen", &e);
+        e
+    })?;
+    lut.write_to_file(output_path).map_err(|e| {
+        crate::app_log::error("lut_gen", &e);
+        e
+    })?;
+    crate::app_log::info("lut_gen", format!("wrote baked LUT {} -> {}", title, output_path.display()));
+    Ok(())
+}
+
 /// Generate a Cube LUT from slider values and write to file
 pub fn generate_and_write_lut(sliders: &[f32; 10], output_path: &Path) -> Result<(), String> {
     let lut = CubeLut::generate_cube_lut(sliders);
-    lut.write_to_file(output_path)
+    lut.write_to_file(output_path).map_err(|e| {
+        crate::app_log::error("lut_gen", &e);
+        e
+    })?;
+    crate::app_log::info("lut_gen", format!("wrote generated LUT -> {}", output_path.display()));
+    Ok(())
 }
 
 #[cfg(test)]

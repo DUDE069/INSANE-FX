@@ -6,6 +6,7 @@
     "description": "Remove a specific color range (usually green or blue screen).",
     "nle_usage": "Remove specific color range (green/blue screen); composite shots keying.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "key_color",
@@ -43,6 +44,7 @@
     "description": "Advanced keyer with spill suppression and matte expansion.",
     "nle_usage": "Advanced keyer with spill suppression and matte expansion; professional keying.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "screen_color",
@@ -72,6 +74,7 @@
     "description": "Key based on luminance (brightness) values.",
     "nle_usage": "Key based on luminance (brightness) values; highlight/lower removal.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "key_level",
@@ -101,6 +104,7 @@
     "description": "Key based on a specific color similar to chroma but more flexible.",
     "nle_usage": "Key based on specific color similar to chroma but more flexible; flexible color keying.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "key_color",
@@ -130,8 +134,19 @@
     "description": "Use an alpha channel mask for transparency control.",
     "nle_usage": "Use alpha channel mask for transparency control; alpha-based transparency.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -141,8 +156,19 @@
     "description": "Use a separate matte clip as a transparency mask.",
     "nle_usage": "Use separate matte clip as transparency mask; matte clip transparency control.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -152,6 +178,7 @@
     "description": "Mask a specific object or region within the frame.",
     "nle_usage": "Mask specific object or region within frame; object isolation, selective transparency.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "opacity",
@@ -173,8 +200,19 @@
     "description": "Automatically detect and mask faces in the frame.",
     "nle_usage": "Automatically detect and mask faces in frame; face blurring, replacement, isolation.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -196,7 +234,8 @@
     "output_tiers": [
       "alpha_mov"
     ],
-    "delivery_tier": "alpha_mov"
+    "delivery_tier": "alpha_mov",
+    "blend_mode": "normal"
   },
   {
     "id": "keying_mask_expand",
@@ -217,7 +256,8 @@
     "output_tiers": [
       "alpha_mov"
     ],
-    "delivery_tier": "alpha_mov"
+    "delivery_tier": "alpha_mov",
+    "blend_mode": "normal"
   },
   {
     "id": "keying_rotoscoping",
@@ -226,8 +266,19 @@
     "description": "Manual frame-by-frame mask drawing for complex edges.",
     "nle_usage": "Manual frame-by-frame mask drawing for complex edges; complex edge keying, object isolation.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -237,6 +288,7 @@
     "description": "Key by comparing current frame to a background plate.",
     "nle_usage": "Key by comparing current frame to background plate; static background removal, green screen alternative.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "screen_green",
@@ -266,6 +318,7 @@
     "description": "Simple polygonal mask to exclude unwanted areas.",
     "nle_usage": "Simple polygonal mask to exclude unwanted areas; quick area exclusion, frame cleanup.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "vertices",
@@ -287,8 +340,19 @@
     "description": "Combine multiple layers with transparency controls.",
     "nle_usage": "Combine multiple layers with transparency controls; layer compositing, multi-layer effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   }
 ]

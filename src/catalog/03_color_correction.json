@@ -6,6 +6,7 @@
     "description": "Adjust the overall brightness of the image.",
     "nle_usage": "Quick image brightening or darkening; adjust Luminance for exposure correction.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "brightness",
@@ -19,7 +20,8 @@
     "output_tiers": [
       "prfpset",
       "lute"
-    ]
+    ],
+    "previewUrl": "/scenes/rain.webp"
   },
   {
     "id": "color_contrast",
@@ -28,6 +30,7 @@
     "description": "Increase or decrease the contrast of the image.",
     "nle_usage": "Enhance or soften image contrast; set Ratio for subtle vs. dramatic effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "contrast",
@@ -50,6 +53,7 @@
     "description": "Adjust color saturation intensity.",
     "nle_usage": "Make colors more vivid or desaturate to grayscale; set Saturation to -100 for mono.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "saturation",
@@ -72,6 +76,7 @@
     "description": "Saturation boost that protects skin tones.",
     "nle_usage": "Enhance colors while keeping skin tones natural.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "vibrance",
@@ -94,6 +99,7 @@
     "description": "Shift all hues by a specified amount.",
     "nle_usage": "Global hue shift; rotate all colors around color wheel for dramatic mood changes.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "hue",
@@ -116,6 +122,7 @@
     "description": "Add a tint using hue and saturation offsets.",
     "nle_usage": "Color cast correction or creative tinting.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "hue",
@@ -146,6 +153,7 @@
     "description": "Adjust overall color temperature (warm/cool).",
     "nle_usage": "White balance correction, creative warming/cooling.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "temperature",
@@ -168,6 +176,7 @@
     "description": "Adjust both green-magenta and magenta-green axes.",
     "nle_usage": "Complete color balance correction.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "green_magenta",
@@ -198,6 +207,7 @@
     "description": "Simulate camera exposure adjustment.",
     "nle_usage": "Photo-like exposure control.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "exposure",
@@ -220,6 +230,7 @@
     "description": "Adjust gamma to adjust midtones.",
     "nle_usage": "Adjust gamma for overall brightness contrast; gamma 1.0 is neutral.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "gamma",
@@ -242,6 +253,7 @@
     "description": "Adjust shadows, midtones, and highlights independently.",
     "nle_usage": "Three-way color wheels for shadows, midtones, and highlights; professional grading control.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "shadows_hue",
@@ -304,6 +316,7 @@
     "description": "Precise color adjustment via RGB curves.",
     "nle_usage": "Fine-tuned color grading.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "rgb_curve",
@@ -326,6 +339,7 @@
     "description": "Apply a 3D LUT color transformation.",
     "nle_usage": "Professional color grading, consistent looks.",
     "delivery_tier": "lute",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "lut_strength",
@@ -347,6 +361,7 @@
     "description": "Convert image to grayscale.",
     "nle_usage": "Desaturation to black and white.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "luminance_weight_red",
@@ -384,6 +399,7 @@
     "description": "Add a monochrome color tint to grayscale image.",
     "nle_usage": "Artistic colorization of B/W footage.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "color",
@@ -405,8 +421,19 @@
     "description": "Invert all colors (negative effect).",
     "nle_usage": "Photo negative, artistic inversion.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -416,6 +443,7 @@
     "description": "Invert pixels above a threshold (photographic solarization).",
     "nle_usage": "Artistic solarization effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "threshold",
@@ -437,6 +465,7 @@
     "description": "Replace one color with another.",
     "nle_usage": "Selective color replacement.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "from_color",
@@ -474,6 +503,7 @@
     "description": "Pass image through a specific color range filter.",
     "nle_usage": "Color range isolation.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "lower_bound",
@@ -511,6 +541,7 @@
     "description": "Isolate a specific color range, desaturating the rest.",
     "nle_usage": "Selective color highlighting.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "target_color",
@@ -548,6 +579,7 @@
     "description": "Mix color channels with custom weights.",
     "nle_usage": "Creative color channel mixing, monochrome effects.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "red_red",
@@ -633,6 +665,7 @@
     "description": "Map color values to a different range for analysis or effect.",
     "nle_usage": "Scientific visualization, artistic false color.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "min_value",
@@ -662,6 +695,7 @@
     "description": "Reduce the number of color bands in the image.",
     "nle_usage": "Posterization effect, artistic simplification.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "bands",

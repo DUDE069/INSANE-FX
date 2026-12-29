@@ -6,6 +6,7 @@
     "description": "Apply a standard Gaussian blur with controllable intensity.",
     "nle_usage": "Apply as first effect on adjustment layer; set blend mode to Screen for light diffusion.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -21,7 +22,8 @@
       "lute",
       "alpha_mov",
       "blend_mp4"
-    ]
+    ],
+    "previewUrl": "/scenes/portrait_studio.webp"
   },
   {
     "id": "blur_box",
@@ -30,6 +32,7 @@
     "description": "Apply a box-blur filter (averaging pixel neighbors).",
     "nle_usage": "Quick pre-blur before color grading; useful for softening skin imperfections.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -54,6 +57,7 @@
     "description": "Blur in a specific direction with adjustable angle.",
     "nle_usage": "Simulate motion in given direction; useful for speed lines, racing, sports replays.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -86,6 +90,7 @@
     "description": "Blur outward or inward from a center point.",
     "nle_usage": "Create vignette or circular focus highlight; set blend mode to Screen for glow.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -126,6 +131,7 @@
     "description": "Radial zoom blur that simulates fast zooming.",
     "nle_usage": "Simulate zoom blur; animate Radius for fast push-in or pull-out feel.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "strength",
@@ -150,6 +156,7 @@
     "description": "Simulate linear motion blur in a given direction.",
     "nle_usage": "Simulate camera motion streak; set blend mode to Add for light trails.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "length",
@@ -182,6 +189,7 @@
     "description": "Simulate camera bokeh depth-of-field blur.",
     "nle_usage": "Simulate shallow depth of field bokeh; set blend mode to Add for light streaks.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "blur_length",
@@ -214,6 +222,7 @@
     "description": "Simulate lens aperture blur with simulated aperture shape.",
     "nle_usage": "Simulate lens distortion and chromatic aberration; useful for camera realism.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -246,6 +255,7 @@
     "description": "Simulate depth-of-field focus blur (foreground/background).",
     "nle_usage": "Selective focus simulation; keep subject sharp while blurring background.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "focus_distance",
@@ -278,6 +288,7 @@
     "description": "Simulate miniature effect by blurring top and bottom of image.",
     "nle_usage": "Tilt-shift effect simulating miniature camera; set blend mode to Overlay for drama.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "blur_length",
@@ -310,6 +321,7 @@
     "description": "Apply multiple blur passes for smooth, high-quality results.",
     "nle_usage": "Compound blur combining multiple passes; useful for complex compositing.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "passes",
@@ -342,6 +354,7 @@
     "description": "Blur individual color channels independently.",
     "nle_usage": "Channel-specific blur; isolate RGB channels for glitch or color fringe effects.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius_r",
@@ -382,6 +395,7 @@
     "description": "Edge-preserving blur that maintains detail boundaries.",
     "nle_usage": "AI-powered smart blur; automatically detects edges to preserve.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -414,6 +428,7 @@
     "description": "Blur while preserving edges based on surface orientation.",
     "nle_usage": "Surface blur for skin retouching while preserving edges; great for portrait cleanup.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -446,6 +461,7 @@
     "description": "Simulate lens defocus (circle of bokeh).",
     "nle_usage": "Simulate camera defocus; creates realistic out-of-area blur.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "radius",
@@ -470,6 +486,7 @@
     "description": "Motion blur using pixel motion vectors for realistic results.",
     "nle_usage": "Realistic motion blur with occlusion handling.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "vectors",

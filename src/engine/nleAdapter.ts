@@ -5,7 +5,77 @@
  */
 
 // Supported NLE modes
-export type NleMode = "Universal" | "FilmCraft" | "Premiere";
+export type NleMode =
+  | "Universal"
+  | "FilmForth"
+  | "Kdenlive"
+  | "Premiere"
+  | "CapCut"
+  | "FilmCraft";
+
+export interface NleCapabilityInfo {
+  mode: NleMode;
+  label: string;
+  primaryFormats: string[];
+  fallbackFormats: string[];
+  supportsStraightAlpha: boolean;
+  note: string;
+}
+
+export const NLE_CAPABILITIES: Record<NleMode, NleCapabilityInfo> = {
+  Universal: {
+    mode: "Universal",
+    label: "Universal",
+    primaryFormats: ["ProRes 4444 (.mov)", "VP9 Alpha (.webm)", "33³ LUT (.cube)"],
+    fallbackFormats: ["H.264 Black (.mp4)", "Chroma Green (.mp4)"],
+    supportsStraightAlpha: true,
+    note: "Best all-around straight alpha ProRes 4444 & 3D LUT delivery.",
+  },
+  FilmForth: {
+    mode: "FilmForth",
+    label: "FilmForth",
+    primaryFormats: ["H.264 Black Screen/Add (.mp4)", "Chroma Green (.mp4)"],
+    fallbackFormats: ["33³ LUT (.cube)", "Premiere Preset (.prfpset)"],
+    supportsStraightAlpha: false,
+    note: "Pure #000000 Screen/Add overlays & #00B140 chroma key MP4s + .cube LUTs.",
+  },
+  Kdenlive: {
+    mode: "Kdenlive",
+    label: "Kdenlive",
+    primaryFormats: ["MLT XML (.mlt)", "ProRes 4444 (.mov)", "VP9 Alpha (.webm)"],
+    fallbackFormats: ["33³ LUT (.cube)", "H.264 Black (.mp4)"],
+    supportsStraightAlpha: true,
+    note: "Native frei0r/avfilter/qtblend .mlt presets + straight-alpha MOV/WebM.",
+  },
+  Premiere: {
+    mode: "Premiere",
+    label: "Premiere Pro",
+    primaryFormats: ["PremiereData v3 (.prfpset)", "ProRes 4444 (.mov)"],
+    fallbackFormats: ["33³ LUT (.cube)", "H.264 Black (.mp4)"],
+    supportsStraightAlpha: true,
+    note: "Native PremiereData XML presets + straight-alpha ProRes 4444.",
+  },
+  CapCut: {
+    mode: "CapCut",
+    label: "CapCut / Filmora / Resolve",
+    primaryFormats: ["ProRes 4444 (.mov)", "VP9 Alpha (.webm)"],
+    fallbackFormats: ["H.264 Screen (.mp4)", "33³ LUT (.cube)"],
+    supportsStraightAlpha: true,
+    note: "Straight-alpha MOV/WebM overlays + Screen MP4 fallback + 33³ LUT.",
+  },
+  FilmCraft: {
+    mode: "FilmCraft",
+    label: "FilmCraft",
+    primaryFormats: ["ProRes 4444 (.mov)", "VP9 Alpha (.webm)"],
+    fallbackFormats: ["33³ LUT (.cube)", "H.264 Black (.mp4)"],
+    supportsStraightAlpha: true,
+    note: "ProRes 4444 .mov / VP9 alpha overlays, native effects.apply & 3D LUTs.",
+  },
+};
+
+export function getNleCapability(mode: NleMode = currentMode): NleCapabilityInfo {
+  return NLE_CAPABILITIES[mode] ?? NLE_CAPABILITIES.Universal;
+}
 
 // Current NLE mode setting
 let currentMode: NleMode = "Universal";
@@ -79,9 +149,12 @@ export const universalMappings: Record<string, string> = {
 export function getCategoryName(category: string, mode: NleMode = currentMode): string {
   switch (mode) {
     case "FilmCraft":
+    case "FilmForth":
       return filmCraftMappings[category] || category;
     case "Premiere":
       return premiereMappings[category] || category;
+    case "Kdenlive":
+    case "CapCut":
     case "Universal":
     default:
       return universalMappings[category] || category;

@@ -6,6 +6,7 @@
     "description": "Play back footage at a slower speed than recorded.",
     "nle_usage": "Play back footage at slower speed than recorded; smooth slow motion, detail preservation.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "speed",
@@ -18,7 +19,8 @@
     ],
     "output_tiers": [
       "prfpset"
-    ]
+    ],
+    "previewUrl": "/scenes/green_screen.webp"
   },
   {
     "id": "time_fast_motion",
@@ -27,6 +29,7 @@
     "description": "Play back footage at a faster speed than recorded.",
     "nle_usage": "Play back footage at faster speed than recorded; time-lapse, quick preview.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "speed",
@@ -48,8 +51,19 @@
     "description": "Custom speed changes throughout the clip (variable speed).",
     "nle_usage": "Custom speed changes throughout clip (variable speed); ramping speed, precise timing control.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "progress",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50,
+        "description": "Progress through the time remap / echo frame"
+      }
     ]
   },
   {
@@ -59,8 +73,19 @@
     "description": "Play footage backwards.",
     "nle_usage": "Play footage backwards; reverse playback, creative effect.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "progress",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50,
+        "description": "Progress through the time remap / echo frame"
+      }
     ]
   },
   {
@@ -70,8 +95,19 @@
     "description": "Hold a single frame indefinitely.",
     "nle_usage": "Hold a single frame indefinitely; pause effect, moment freeze.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "progress",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50,
+        "description": "Progress through the time remap / echo frame"
+      }
     ]
   },
   {
@@ -81,8 +117,19 @@
     "description": "Blend frames together for smoother slow motion.",
     "nle_usage": "Blend frames together for smoother slow motion; motion blur simulation.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "output_tiers": [
       "prfpset"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "progress",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50,
+        "description": "Progress through the time remap / echo frame"
+      }
     ]
   },
   {
@@ -92,8 +139,19 @@
     "description": "Generate new frames using motion analysis for buttery smooth slow motion.",
     "nle_usage": "Generate new frames using motion analysis for buttery smooth slow motion; high-quality slow motion, frame synthesis.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "progress",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50,
+        "description": "Progress through the time remap / echo frame"
+      }
     ]
   },
   {
@@ -103,6 +161,7 @@
     "description": "Reduce the number of distinct colors/tones per frame based on time.",
     "nle_usage": "Reduce number of distinct colors/tones per frame based on time; posterized time effect, banding.",
     "delivery_tier": "prfpset",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "bit_depth",
@@ -144,7 +203,8 @@
     "output_tiers": [
       "blend_mp4"
     ],
-    "delivery_tier": "alpha_mov"
+    "delivery_tier": "alpha_mov",
+    "blend_mode": "add"
   },
   {
     "id": "time_frame_echo",
@@ -153,6 +213,7 @@
     "description": "Duplicate frames with fading trails.",
     "nle_usage": "Duplicate frames with fading trails; echo tail, motion trails.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "echo_count",
@@ -182,8 +243,19 @@
     "description": "Offset pixels based on luminance and time displacement map.",
     "nle_usage": "Offset pixels based on luminance and time displacement map; warp time, pixel-based time shifting.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "output_tiers": [
       "alpha_mov"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "progress",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50,
+        "description": "Progress through the time remap / echo frame"
+      }
     ]
   },
   {
@@ -193,6 +265,7 @@
     "description": "Leave trailing motion paths behind moving objects.",
     "nle_usage": "Leave trailing motion paths behind moving objects; motion path visualization, dynamic trails.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "trail_length",

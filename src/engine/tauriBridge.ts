@@ -1,0 +1,583 @@
+/**
+ * Tauri bridge for INSANE-FX desktop commands.
+ * Every export/drag/copy/reveal action goes through the Rust commands in
+ * src-tauri/src/main.rs so live slider values reach real generated files.
+ *
+ * Frozen Spec 006 contract (S1 client side):
+ *  - invoke("materialize_effect", { effectId, tier, sliders, mode, format? })
+ *    mode = getNleMode(); format omitted for the tier/NLE default. The extra
+ *    "black" drawer choice maps to omitting format (Rust Universal default is
+ *    Screen/black for non-keying effects).
+ *  - invoke("apply_to_clip", { clipPath, effectId, sliders }) -> rendered mp4.
+ *  - copy_file_path / export_prfpset / export_lut / drag_icon_path /
+ *    reveal_in_explorer unchanged.
+ *
+ * Spec 007 additions (frozen bridge contract, plan.md):
+ *  - invoke("cache_put",  { namespace: "preview"|"drag", name, dataBase64 }) -> path
+ *  - invoke("cache_get",  { namespace, name }) -> string|null   (base64)
+ *  - invoke("cache_list", { namespace }) -> [{ name, path, size }]
+ *  - invoke("prewarm_effect", { effectId, tier, sliders, mode, format? }) -> path
+ *  - invoke("apply_animation_to_clip", { clipPath, effectId, sliders }) -> path
+ *  All are desktop-only; in a plain browser build they degrade gracefully
+ *  (cache reads return null/[], cache writes and prewarm are no-ops).
+ */
+import { invoke as rawInvoke, convertFileSrc } from "@tauri-apps/api/core";
+import { startDrag } from "@crabnebula/tauri-plugin-drag";
+import { EffectEntry } from "../catalog/index";
+import { getNleMode, type NleMode } from "./nleAdapter";
+import { bakeHaldLut, type LutTriplet } from "./haldLut";
+import { logEvent } from "../services/consoleLog";
+
+function summarizeArgs(args?: Record<string, unknown>): string {
+  if (!args) return "";
+  const parts: string[] = [];
+  for (const [k, v] of Object.entries(args)) {
+    if (v === undefined) continue;
+    if (k === "dataBase64" || k === "rgbaBase64" || k === "docJson") {
+      parts.push(`${k}=(${typeof v === "string" ? v.length : 0} chars)`);
+    } else if (k === "triplets" && Array.isArray(v)) {
+      parts.push(`triplets=(${v.length})`);
+    } else if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
+      parts.push(`${k}=${String(v)}`);
+    } else {
+      try {
+        const s = JSON.stringify(v);
+        parts.push(`${k}=${s.length > 80 ? s.slice(0, 80) + "…" : s}`);
+      } catch {
+        parts.push(`${k}=[object]`);
+      }
+    }
+  }
+  return parts.join(" ");
+}
+
+async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  const highFreq = cmd === "gpu_export_frame";
+  const t0 = performance.now();
+  const detail = highFreq ? undefined : summarizeArgs(args);
+  if (!highFreq) {
+    logEvent("info", "tauri", `→ ${cmd}`, detail || undefined);
+  }
+  try {
+    const res = await rawInvoke<T>(cmd, args);
+    const dt = (performance.now() - t0).toFixed(1);
+    if (!highFreq) {
+      const out = typeof res === "string" && res.length <= 200 ? ` -> ${res}` : "";
+      logEvent("info", "tauri", `✓ ${cmd} (${dt}ms)${out}`);
+    }
+    return res;
+  } catch (err) {
+    const dt = (performance.now() - t0).toFixed(1);
+    const msg = err instanceof Error ? err.message : String(err);
+    logEvent("error", "tauri", `✗ ${cmd} failed (${dt}ms): ${msg}`, detail || undefined);
+    throw err;
+  }
+}
+
+export type SliderMap = Record<string, number>;
+/**
+ * Drawer format choices. Spec 007 canonical set:
+ * "webm" (VP9 alpha) | "prores" (4444 mov) | "green" | "mp4" | "lut" | "prfpset".
+ * "mov" and "black" are kept for backwards compatibility; "black" is
+ * translated to an omitted format below.
+ */
+export type MaterializeFormat =
+  | "webm"
+  | "prores"
+  | "green"
+  | "mp4"
+  | "lut"
+  | "prfpset"
+  | "mlt"
+  | "mov"
+  | "black";
+
+export type CacheNamespace = "preview" | "drag";
+
+export interface CacheEntry {
+  name: string;
+  path: string;
+  size: number;
+}
+
+/** True when running inside the Tauri webview (commands available). */
+export function isDesktop(): boolean {
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+}
+
+/** Live slider values seeded from the catalog defaults for an effect. */
+export function defaultSliders(effect: EffectEntry | null): SliderMap {
+  const values: SliderMap = {};
+  effect?.parametric_sliders?.forEach((slider) => {
+    values[slider.name] = slider.default;
+  });
+  return values;
+}
+
+function materializeArgs(effect: EffectEntry, sliders: SliderMap, format?: MaterializeFormat) {
+  const args: Record<string, unknown> = {
+    effectId: effect.id,
+    tier: effect.delivery_tier,
+    sliders,
+    mode: getNleMode(),
+  };
+  if (format && format !== "black") args.format = format;
+  return args;
+}
+
+/**
+ * Generate the real artifact file for an effect at its delivery tier with
+ * the given (live) slider values. Returns the absolute file path written
+ * under the Tauri app-cache exports dir. Universal mode always routes
+ * through materialize_effect (directly importable media); Premiere /
+ * FilmCraft keep the existing prfpset/lute tier routing.
+ */
+export async function exportEffect(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  format?: MaterializeFormat
+): Promise<string> {
+  const mode = getNleMode();
+  if (!format && mode === "Premiere") {
+    switch (effect.delivery_tier) {
+      case "prfpset":
+        return invoke<string>("export_prfpset", { effectId: effect.id, sliders });
+      case "lute":
+        return exportLut(effect, sliders);
+      default:
+        return materializeNleArtifact(effect, sliders, mode, format);
+    }
+  }
+  if (!format && mode === "Kdenlive" && effect.delivery_tier === "prfpset") {
+    return exportMlt(effect, sliders);
+  }
+  if (mode === "FilmForth" || mode === "Kdenlive" || mode === "CapCut") {
+    return materializeNleArtifact(effect, sliders, mode, format);
+  }
+  if (mode !== "Universal") {
+    switch (effect.delivery_tier) {
+      case "prfpset":
+        return invoke<string>("export_prfpset", { effectId: effect.id, sliders });
+      case "lute":
+        return exportLut(effect, sliders);
+      default:
+        return invoke<string>("materialize_effect", materializeArgs(effect, sliders, format));
+    }
+  }
+  return invoke<string>("materialize_effect", materializeArgs(effect, sliders, format));
+}
+
+/** Materialize via the per-editor capability matrix with deterministic filenames. */
+export async function materializeNleArtifact(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  targetNle: NleMode = getNleMode(),
+  format?: MaterializeFormat,
+  fps = 30
+): Promise<string> {
+  return invoke<string>("materialize_nle_artifact", {
+    effectId: effect.id,
+    tier: effect.delivery_tier,
+    blendMode: effect.blend_mode,
+    sliders,
+    targetNle,
+    format: format && format !== "black" ? format : format === "black" ? "mp4" : undefined,
+    fps,
+  });
+}
+
+/** Materialize (or reuse) the artifact file for an effect, honouring the current NLE mode. */
+export async function materializeEffect(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  format?: MaterializeFormat
+): Promise<string> {
+  return invoke<string>("materialize_effect", materializeArgs(effect, sliders, format));
+}
+
+/** Render an effect onto the user's own clip; returns the rendered mp4 path. */
+export async function applyToClip(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  clipPath: string
+): Promise<string> {
+  return invoke<string>("apply_to_clip", { clipPath, effectId: effect.id, sliders });
+}
+
+/** Copy a file path to the clipboard via the Rust command (real CF_HDROP). */
+export async function copyFilePath(path: string): Promise<void> {
+  await invoke<void>("copy_file_path", { path });
+}
+
+/** Reveal a file in Explorer via the Rust command. */
+export async function revealInExplorer(path: string): Promise<void> {
+  await invoke<void>("reveal_in_explorer", { path });
+}
+
+/**
+ * Native drag-out: materialize the real file first, then hand its absolute
+ * path to the OS drag via the drag plugin (PNG icon from the Rust command).
+ * Caller signature unchanged from 005: startNativeDrag(effect, sliders);
+ * Spec 007 adds an optional format so animation drags can request WebM alpha.
+ */
+export async function startNativeDrag(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  format?: MaterializeFormat
+): Promise<string> {
+  const path = await materializeEffect(effect, sliders, format);
+  // Never pass a .json receipt file to OS startDrag — dropping a receipt
+  // onto an NLE timeline does nothing and appears as a vanished effect.
+  if (path.toLowerCase().endsWith(".json")) {
+    const msg = `Blocked startNativeDrag on receipt file (${path})`;
+    logEvent("warn", "tauri", msg);
+    throw new Error(`${effect.name} applies natively via FilmCraft (not file drag)`);
+  }
+  let icon = "";
+  try {
+    icon = await invoke<string>("drag_icon_path", { effectId: effect.id });
+  } catch {
+    icon = "";
+  }
+  await startDrag({ item: [path], icon, mode: "copy" });
+  logEvent("info", "tauri", `startNativeDrag: ${effect.id}`, path);
+  return path;
+}
+
+/**
+ * Native drag-out of an already-rendered file path (e.g. the Active Clip
+ * apply result). Reuses the effect's drag icon when one is available.
+ */
+export async function startFileDrag(path: string, effectId?: string): Promise<void> {
+  if (path.toLowerCase().endsWith(".json")) {
+    logEvent("warn", "tauri", `Blocked startFileDrag on .json receipt`, path);
+    throw new Error("Cannot file-drag a .json receipt");
+  }
+  let icon = "";
+  if (effectId) {
+    try {
+      icon = await invoke<string>("drag_icon_path", { effectId });
+    } catch {
+      icon = "";
+    }
+  }
+  await startDrag({ item: [path], icon, mode: "copy" });
+  logEvent("info", "tauri", `startFileDrag: ${effectId ?? "file"}`, path);
+}
+
+/* ------------------------- Spec 007 bridge additions ------------------------ */
+
+/** Store raw bytes (base64) in the preview/drag cache; returns the file path. */
+export async function cachePut(
+  namespace: CacheNamespace,
+  name: string,
+  dataBase64: string
+): Promise<string> {
+  if (!isDesktop()) return "";
+  return invoke<string>("cache_put", { namespace, name, dataBase64 });
+}
+
+/** Read a cached file as base64, or null when missing/offline. */
+export async function cacheGet(
+  namespace: CacheNamespace,
+  name: string
+): Promise<string | null> {
+  if (!isDesktop()) return null;
+  try {
+    return await invoke<string | null>("cache_get", { namespace, name });
+  } catch {
+    return null;
+  }
+}
+
+/** List the cached files in a namespace (empty when offline). */
+export async function cacheList(namespace: CacheNamespace): Promise<CacheEntry[]> {
+  if (!isDesktop()) return [];
+  try {
+    return await invoke<CacheEntry[]>("cache_list", { namespace });
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Fire-and-forget warm-up of an effect artifact so the next dragstart is a
+ * cache hit. Never rejects (returns "" when the desktop bridge is absent).
+ *
+ * Frontend dedup: an in-flight `Map` keyed by `effectId + slidersHash`
+ * skips a call if the same warm-up is already queued, preventing the
+ * prewarm storm that serialized 15+ duplicate renders behind the shared
+ * FFmpeg lock (22–24s stalls on `blur_gaussian` / `blur_box`).
+ */
+const PREWARM_IN_FLIGHT = new Map<string, Promise<string>>();
+
+function prewarmKey(effectId: string, sliders: SliderMap): string {
+  const entries = Object.entries(sliders).sort(([a], [b]) => a.localeCompare(b));
+  const hash = entries.map(([k, v]) => `${k}=${Number(v).toFixed(4)}`).join(",");
+  return `${effectId}|${hash}`;
+}
+
+export async function prewarmEffect(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  format?: MaterializeFormat
+): Promise<string> {
+  if (!isDesktop()) return "";
+  const key = prewarmKey(effect.id, sliders);
+  const inFlight = PREWARM_IN_FLIGHT.get(key);
+  if (inFlight) return inFlight;
+
+  const promise = (async () => {
+    try {
+      return await invoke<string>("prewarm_effect", materializeArgs(effect, sliders, format));
+    } catch {
+      return "";
+    } finally {
+      PREWARM_IN_FLIGHT.delete(key);
+    }
+  })();
+
+  PREWARM_IN_FLIGHT.set(key, promise);
+  return promise;
+}
+
+/** Render an animation curve onto the user's clip; returns the output path. */
+export async function applyAnimationToClip(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  clipPath: string
+): Promise<string> {
+  return invoke<string>("apply_animation_to_clip", {
+    clipPath,
+    effectId: effect.id,
+    sliders,
+  });
+}
+
+/* ------------------------- Spec 008 studio exports ------------------------- */
+
+/**
+ * Export a true-alpha overlay for an effect: WebM VP9 alpha by default,
+ * "prores" for 4444 MOV, "green"/"black"/"mp4" for H.264 MP4.
+ */
+export async function exportOverlay(
+  effect: EffectEntry,
+  params: SliderMap,
+  format?: MaterializeFormat
+): Promise<string> {
+  return invoke<string>("export_overlay", { effectId: effect.id, params, format });
+}
+
+/** Export the effect's 33^3 Adobe .cube LUT baked from the PixiJS WebGL HALD pipeline (with Rust math fallback). */
+export async function exportLut(
+  effect: EffectEntry,
+  params: SliderMap,
+  fps = 30
+): Promise<string> {
+  try {
+    const baked = await bakeHaldLut(effect.id, params);
+    if (baked && baked.triplets.length === 35937) {
+      return await exportBakedLut(effect, baked.triplets, fps);
+    }
+  } catch {
+    /* fallback to Rust LUT generator */
+  }
+  return invoke<string>("export_lut", { effectId: effect.id, params });
+}
+
+/** Write a pre-baked 33x33x33 HALD LUT triplet array via Rust `export_baked_lut`. */
+export async function exportBakedLut(
+  effect: EffectEntry,
+  triplets: LutTriplet[],
+  fps = 30
+): Promise<string> {
+  return invoke<string>("export_baked_lut", {
+    effectId: effect.id,
+    blendMode: effect.blend_mode,
+    fps,
+    triplets,
+  });
+}
+
+/** Export a Kdenlive/MLT `.mlt` preset XML for an effect. */
+export async function exportMlt(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  fps = 30
+): Promise<string> {
+  return invoke<string>("export_mlt", {
+    effectId: effect.id,
+    blendMode: effect.blend_mode,
+    sliders,
+    fps,
+  });
+}
+
+/**
+ * Compose a studio document onto a source clip; returns the rendered
+ * `<stem>_studio.mp4`. `doc` may be a DocumentState object or raw JSON.
+ */
+export async function exportClip(srcPath: string, doc: unknown, fps?: number): Promise<string> {
+  const docJson = typeof doc === "string" ? doc : JSON.stringify(doc);
+  return invoke<string>("export_clip", { srcPath, docJson, fps });
+}
+
+/** Fast drag path: returns a prewarmed artifact path (cache hit) for the grip. */
+export async function dragMaterialize(
+  effect: EffectEntry,
+  params: SliderMap,
+  format?: MaterializeFormat
+): Promise<string> {
+  return invoke<string>("drag_materialize", { effectId: effect.id, params, format });
+}
+
+/* ------------------------------ base64 helpers ----------------------------- */
+
+/** Encode bytes as standard base64 (chunked to avoid call-stack limits). */
+export function bytesToBase64(bytes: Uint8Array): string {
+  const chunk = 0x8000;
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += chunk) {
+    parts.push(String.fromCharCode(...Array.from(bytes.subarray(i, i + chunk))));
+  }
+  return btoa(parts.join(""));
+}
+
+/** Decode standard base64 into bytes. */
+export function base64ToBytes(dataBase64: string): Uint8Array {
+  const binary = atob(dataBase64);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+/** UTF-8 text -> base64 (for caching JSON responses). */
+export function utf8ToBase64(text: string): string {
+  return bytesToBase64(new TextEncoder().encode(text));
+}
+
+/** Base64 -> UTF-8 text. */
+export function base64ToUtf8(dataBase64: string): string {
+  return new TextDecoder().decode(base64ToBytes(dataBase64));
+}
+
+/* --------------------- Phase B: GPU frame-exact export -------------------- */
+
+export type GpuExportFormat = "mp4" | "webm" | "mov" | "png" | "cube" | "mlt" | "prfpset";
+export type GpuExportQuality = "Good" | "Better" | "Best";
+
+export interface GpuExportSession {
+  id: string;
+  width: number;
+  height: number;
+  fps: number;
+  frames: number;
+  rgba_path: string;
+}
+
+export async function gpuExportStart(
+  width: number,
+  height: number,
+  fps: number,
+  name: string
+): Promise<GpuExportSession> {
+  return invoke<GpuExportSession>("gpu_export_start", { width, height, fps, name });
+}
+
+export async function gpuExportFrame(sessionId: string, rgba: Uint8Array): Promise<number> {
+  return invoke<number>("gpu_export_frame", { id: sessionId, rgbaBase64: bytesToBase64(rgba) });
+}
+
+export async function gpuExportProgress(sessionId: string): Promise<number> {
+  return invoke<number>("gpu_export_progress", { id: sessionId });
+}
+
+export async function gpuExportFinish(
+  sessionId: string,
+  format: GpuExportFormat,
+  name: string,
+  quality: GpuExportQuality,
+  premultiplied?: boolean
+): Promise<string> {
+  return invoke<string>("gpu_export_finish", {
+    id: sessionId,
+    format,
+    name,
+    quality,
+    premultiplied,
+  });
+}
+
+export async function gpuExportCancel(sessionId: string): Promise<void> {
+  try {
+    await invoke<void>("gpu_export_cancel", { id: sessionId });
+  } catch {
+    /* cancel is best effort */
+  }
+}
+
+/** Tauri asset URL for an absolute cache path (CSP `asset:` allow-listed). */
+export function assetUrl(path: string): string {
+  if (!isDesktop()) return path;
+  try {
+    return convertFileSrc(path);
+  } catch {
+    return path;
+  }
+}
+
+/* --------------- Phase B: Looks (preset) + History persistence ------------ */
+
+export interface SavedLook {
+  name: string;
+  savedAt: number;
+  doc: unknown;
+}
+
+export async function saveLook(name: string, doc: unknown): Promise<string> {
+  const payload: SavedLook = { name, savedAt: Date.now(), doc };
+  const safe = name.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80) || "look";
+  return cachePut("preview", `look-${safe}.json`, utf8ToBase64(JSON.stringify(payload)));
+}
+
+export async function listLooks(): Promise<SavedLook[]> {
+  const entries = await cacheList("preview");
+  const out: SavedLook[] = [];
+  for (const entry of entries) {
+    if (!/^look-.*\.json$/.test(entry.name)) continue;
+    try {
+      const raw = await cacheGet("preview", entry.name);
+      if (raw) out.push(JSON.parse(base64ToUtf8(raw)) as SavedLook);
+    } catch {
+      /* a corrupt look never blocks the panel */
+    }
+  }
+  return out.sort((a, b) => b.savedAt - a.savedAt);
+}
+
+export interface HistorySnapshot {
+  label: string;
+  savedAt: number;
+  doc: unknown;
+}
+
+export async function saveHistory(label: string, doc: unknown): Promise<string> {
+  const payload: HistorySnapshot = { label, savedAt: Date.now(), doc };
+  const safe = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
+  return cachePut("preview", `hist-${safe}.json`, utf8ToBase64(JSON.stringify(payload)));
+}
+
+export async function listHistory(): Promise<HistorySnapshot[]> {
+  const entries = await cacheList("preview");
+  const out: HistorySnapshot[] = [];
+  for (const entry of entries) {
+    if (!/^hist-.*\.json$/.test(entry.name)) continue;
+    try {
+      const raw = await cacheGet("preview", entry.name);
+      if (raw) out.push(JSON.parse(base64ToUtf8(raw)) as HistorySnapshot);
+    } catch {
+      /* ignore */
+    }
+  }
+  return out.sort((a, b) => b.savedAt - a.savedAt);
+}

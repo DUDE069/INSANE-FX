@@ -6,6 +6,7 @@
     "description": "Digital glitch effect with pixel disruption.",
     "nle_usage": "Digital glitch effect with pixel disruption; set intensity for strength of corruption.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "glitch_strength",
@@ -26,7 +27,8 @@
     ],
     "output_tiers": [
       "blend_mp4"
-    ]
+    ],
+    "previewUrl": "/scenes/landscape_alps.webp"
   },
   {
     "id": "glitch_rgb",
@@ -35,6 +37,7 @@
     "description": "RGB channel separation glitch.",
     "nle_usage": "RGB channel separation glitch; offset channels for digital artifact look.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "offset",
@@ -56,6 +59,7 @@
     "description": "VHS-style tracking distortion and noise.",
     "nle_usage": "VHS-style tracking distortion and noise; great for retro aesthetic.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "tracking_error",
@@ -85,8 +89,19 @@
     "description": "I-frame compression artifacts and motion prediction glitches.",
     "nle_usage": "I-frame compression artifacts and motion prediction glitches; pure datamosh effect.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "output_tiers": [
       "blend_mp4"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -96,6 +111,7 @@
     "description": "Sort pixels by brightness or color channels.",
     "nle_usage": "Sort pixels by brightness or color channels; generative visual art effect.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "sort_axis",
@@ -125,6 +141,7 @@
     "description": "Analog scanline overlay effect.",
     "nle_usage": "Analog scanline overlay effect; retro CRT monitor look.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "line_height",
@@ -154,6 +171,7 @@
     "description": "Add digital noise grain.",
     "nle_usage": "Add digital noise grain; film grain simulation or artistic noise.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "amount",
@@ -176,6 +194,7 @@
     "description": "TV signal interference and broadcast artifacts.",
     "nle_usage": "TV signal interference and broadcast artifacts; analog noise simulation.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "intensity",
@@ -197,8 +216,19 @@
     "description": "Horizontal screen tear artifact.",
     "nle_usage": "Horizontal screen tear artifact; vertical synchronization glitch effect.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "output_tiers": [
       "blend_mp4"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -208,8 +238,19 @@
     "description": "Simulate skipped frames in animation.",
     "nle_usage": "Simulate skipped frames in animation; jumping, stuttering movement.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "output_tiers": [
       "blend_mp4"
+    ],
+    "parametric_sliders": [
+      {
+        "name": "amount",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60,
+        "description": "Strength / mix of the effect"
+      }
     ]
   },
   {
@@ -219,6 +260,7 @@
     "description": "Blocky pixel mosaic distortion.",
     "nle_usage": "Blocky pixel mosaic distortion; pixelation art effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "block_size",
@@ -240,6 +282,7 @@
     "description": "Holographic interference pattern.",
     "nle_usage": "Holographic interference pattern; sci-fi hologram effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "screen",
     "parametric_sliders": [
       {
         "name": "complexity",
@@ -261,6 +304,7 @@
     "description": "Emulate CRT monitor characteristics.",
     "nle_usage": "Retro CRT monitor emulation.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "overlay",
     "parametric_sliders": [
       {
         "name": "curvature",
@@ -290,6 +334,7 @@
     "description": "Cyberpunk-inspired neon grid distortion.",
     "nle_usage": "Cyberpunk aesthetic, neon grids.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "grid_density",
@@ -320,6 +365,7 @@
     "description": "Reduce image to large pixels.",
     "nle_usage": "Reduce image to large pixels; pixelation, retro art effect.",
     "delivery_tier": "alpha_mov",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "block_size",
@@ -341,6 +387,7 @@
     "description": "Abstract digital distortion effect.",
     "nle_usage": "Abstract digital distortion effect; warp pixels for artistic distortion.",
     "delivery_tier": "blend_mp4",
+    "blend_mode": "normal",
     "parametric_sliders": [
       {
         "name": "distortion",
