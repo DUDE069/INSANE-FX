@@ -54,6 +54,8 @@ import {
   checkCursorOverConcat,
   setWindowAlwaysOnTop,
   setWindowDockMode,
+  snapWindowEdge,
+  generateTransitionSfx,
   recommendedBlendMode,
   isDesktop,
   copyFilePath,
@@ -161,8 +163,29 @@ export const App: React.FC = () => {
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSection, setDrawerSection] = useState<"tune" | "tools" | "keys" | "console">("tune");
-  const [pinnedOnTop, setPinnedOnTop] = useState(false);
-  const [dockMode, setDockMode] = useState<"normal" | "compact" | "pill">("normal");
+  const [pinnedOnTop, setPinnedOnTop] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("insane-fx.pinnedOnTop") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [dockMode, setDockMode] = useState<"normal" | "compact" | "pill">(() => {
+    try {
+      const saved = window.localStorage.getItem("insane-fx.dockMode");
+      if (saved === "normal" || saved === "compact" || saved === "pill") return saved;
+    } catch {
+      /* ignore */
+    }
+    return "compact";
+  });
+  const [transitionSfxEnabled, setTransitionSfxEnabled] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("insane-fx.transitionSfx") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [status, setStatus] = useState("");
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(getFavorites()));
   const [recentIds, setRecentIds] = useState<string[]>(() => getRecents());
@@ -397,7 +420,7 @@ function saveStoredExportDir(filePath: string): void {
         const ctx = ctxRes.status === "fulfilled" ? ctxRes.value : null;
         const cs = csRes.status === "fulfilled" ? csRes.value : null;
         const fcLive = Boolean(ctx?.live);
-        const ccLive = Boolean(cs?.running);
+        const ccLive = Boolean(cs?.live);
         setFilmcraftLive(fcLive);
         setConcatLive(ccLive);
         if (ctx) setHostContext(ctx);
@@ -803,8 +826,18 @@ function saveStoredExportDir(filePath: string): void {
         }
         void concatApplyEffect(effect.id, resolved.sliders, resolved.durationSec, hostContext.playheadSec)
           .then((res) => {
+            if (res.applied && transitionSfxEnabled) {
+              const sfxKind = effect.id.includes("glitch")
+                ? "glitch"
+                : effect.id.includes("impact") || effect.id.includes("shake") || effect.id.includes("flash")
+                  ? "impact"
+                  : "whoosh";
+              void generateTransitionSfx(sfxKind)
+                .then((wav) => (wav ? concatImportMedia(wav) : undefined))
+                .catch((): undefined => undefined);
+            }
             const msg = res.applied
-              ? `✓ Applied ${effect.name} in Concat (${res.concatId})`
+              ? `✓ Applied ${effect.name} in Concat (${res.concatId})${transitionSfxEnabled ? " + SFX" : ""}`
               : "Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card";
             setStatus(msg);
             showToast(msg, res.applied ? "ok" : "warn");
@@ -1397,6 +1430,11 @@ function saveStoredExportDir(filePath: string): void {
   const toggleAlwaysOnTop = useCallback(() => {
     setPinnedOnTop((prev) => {
       const next = !prev;
+      try {
+        window.localStorage.setItem("insane-fx.pinnedOnTop", next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
       void setWindowAlwaysOnTop(next);
       return next;
     });
@@ -1404,8 +1442,25 @@ function saveStoredExportDir(filePath: string): void {
 
   const switchDockMode = useCallback((next: "normal" | "compact" | "pill") => {
     setDockMode(next);
+    try {
+      window.localStorage.setItem("insane-fx.dockMode", next);
+    } catch {
+      /* ignore */
+    }
     if (next === "pill") setDrawerOpen(false);
     void setWindowDockMode(next);
+  }, []);
+
+  const toggleTransitionSfx = useCallback(() => {
+    setTransitionSfxEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("insane-fx.transitionSfx", next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
   }, []);
 
   if (dockMode === "pill") {
@@ -1537,7 +1592,7 @@ function saveStoredExportDir(filePath: string): void {
                   onClick={() => {
                     selectNleMode(m, true);
                     if (m === "Concat") {
-                      void concatStatus().then((cs) => setConcatLive(Boolean(cs?.running)));
+                      void concatStatus().then((cs) => setConcatLive(Boolean(cs?.live)));
                     } else {
                       void filmcraftContext().then((ctx) => {
                         setFilmcraftLive(Boolean(ctx?.live));
@@ -1598,6 +1653,44 @@ function saveStoredExportDir(filePath: string): void {
             }}
           >
             📌
+          </button>
+
+          <button
+            type="button"
+            data-action="snap-left"
+            onClick={() => void snapWindowEdge("left")}
+            title="Snap dock to left edge of screen"
+            style={{
+              height: 26,
+              padding: "0 5px",
+              borderRadius: 6,
+              border: `1px solid ${studio.border}`,
+              background: studio.surface2,
+              color: studio.muted,
+              fontSize: 10.5,
+              cursor: "pointer",
+            }}
+          >
+            ⇤
+          </button>
+
+          <button
+            type="button"
+            data-action="snap-right"
+            onClick={() => void snapWindowEdge("right")}
+            title="Snap dock to right edge of screen"
+            style={{
+              height: 26,
+              padding: "0 5px",
+              borderRadius: 6,
+              border: `1px solid ${studio.border}`,
+              background: studio.surface2,
+              color: studio.muted,
+              fontSize: 10.5,
+              cursor: "pointer",
+            }}
+          >
+            ⇥
           </button>
 
           <button
@@ -1770,6 +1863,17 @@ function saveStoredExportDir(filePath: string): void {
             onFilmCraftDragStart={handleFilmCraftDragStart}
             onFilmCraftDragMove={handleFilmCraftDragMove}
             onFilmCraftDragEnd={handleFilmCraftDragEnd}
+            transitionSfxEnabled={transitionSfxEnabled}
+            onToggleTransitionSfx={toggleTransitionSfx}
+            onOpenBeatTools={() => {
+              setRailTab("extras");
+              setDrawerSection("tools");
+              setDrawerOpen(true);
+            }}
+            onStatus={(msg) => {
+              setStatus(msg);
+              showToast(msg, "ok");
+            }}
           />
         </div>
 

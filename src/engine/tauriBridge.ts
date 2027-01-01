@@ -123,23 +123,33 @@ export function recommendedBlendMode(effect: EffectEntry): "Screen" | "Add" | "O
 }
 
 export interface ConcatStatus {
-  running: boolean;
+  live: boolean;
   address: string | null;
-  projects: unknown[];
-  message: string;
+  version: string | null;
+  apiVersion: string | null;
+  activeProject: string | null;
+  discoveryPath: string | null;
+  reason: string;
 }
 
 export interface ConcatImportResult {
   imported: boolean;
-  path: string;
-  address: string | null;
-  projectId: string | null;
+  projectPath: string | null;
+  filePath: string;
   message: string;
 }
 
 export async function concatStatus(): Promise<ConcatStatus> {
   if (!isDesktop()) {
-    return { running: false, address: null, projects: [], message: "Desktop Tauri host offline" };
+    return {
+      live: false,
+      address: null,
+      version: null,
+      apiVersion: null,
+      activeProject: null,
+      discoveryPath: null,
+      reason: "Desktop Tauri host offline",
+    };
   }
   return invoke<ConcatStatus>("concat_status");
 }
@@ -159,7 +169,7 @@ export async function concatImportMedia(
   projectPath?: string
 ): Promise<ConcatImportResult> {
   if (!isDesktop()) {
-    return { imported: false, path: filePath, address: null, projectId: null, message: "Desktop Tauri host offline" };
+    return { imported: false, projectPath: null, filePath, message: "Desktop Tauri host offline" };
   }
   return invoke<ConcatImportResult>("concat_import_media", { filePath, projectPath });
 }
@@ -212,6 +222,21 @@ export async function setWindowAlwaysOnTop(on: boolean): Promise<void> {
 export async function setWindowDockMode(mode: "pill" | "compact" | "normal"): Promise<void> {
   if (!isDesktop()) return;
   await invoke<void>("set_window_dock_mode", { mode });
+}
+
+export async function snapWindowEdge(side: "left" | "right"): Promise<void> {
+  if (!isDesktop()) return;
+  await invoke<void>("snap_window_edge", { side });
+}
+
+export async function generateTransitionSfx(kind: "whoosh" | "riser" | "impact" | "glitch"): Promise<string> {
+  if (!isDesktop()) return "";
+  return invoke<string>("generate_transition_sfx", { kind });
+}
+
+export async function generateBackdropMp4(style: "grid" | "gradient", durationSec = 4): Promise<string> {
+  if (!isDesktop()) return "";
+  return invoke<string>("generate_backdrop_mp4", { style, durationSec });
 }
 
 export async function aeStatus(): Promise<AeStatus> {

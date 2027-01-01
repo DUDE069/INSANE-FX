@@ -1848,17 +1848,131 @@ fn set_window_dock_mode(app: tauri::AppHandle, mode: String) -> Result<(), Strin
     use tauri::Manager;
     let win = app.get_webview_window("main").ok_or_else(|| "main window not found".to_string())?;
     let (w, h) = match mode.as_str() {
-        "pill" => (320.0_f64, 58.0_f64),
-        "compact" => (340.0_f64, 680.0_f64),
+        "pill" => (196.0_f64, 46.0_f64),
+        "compact" => (340.0_f64, 720.0_f64),
         _ => (960.0_f64, 720.0_f64),
     };
     if mode == "pill" {
-        let _ = win.set_min_size(Some(tauri::LogicalSize::new(260.0, 48.0)));
+        let _ = win.set_min_size(Some(tauri::LogicalSize::new(180.0, 40.0)));
     } else {
         let _ = win.set_min_size(Some(tauri::LogicalSize::new(280.0, 420.0)));
     }
     win.set_size(tauri::LogicalSize::new(w, h))
         .map_err(|e| format!("set_size failed: {}", e))
+}
+
+#[tauri::command]
+fn snap_window_edge(app: tauri::AppHandle, side: String) -> Result<(), String> {
+    use tauri::Manager;
+    let win = app.get_webview_window("main").ok_or_else(|| "main window not found".to_string())?;
+    let monitor = win
+        .current_monitor()
+        .map_err(|e| e.to_string())?
+        .or_else(|| win.primary_monitor().ok().flatten())
+        .ok_or_else(|| "monitor unavailable".to_string())?;
+    let work = monitor.work_area();
+    let scale = monitor.scale_factor();
+    let win_size = win.outer_size().map_err(|e| e.to_string())?;
+    let target_w = win_size.width.max((280.0 * scale) as u32).min(work.size.width);
+    let x = if side.eq_ignore_ascii_case("left") {
+        work.position.x
+    } else {
+        work.position.x + work.size.width as i32 - target_w as i32
+    };
+    let y = work.position.y;
+    let _ = win.set_size(tauri::PhysicalSize::new(target_w, work.size.height));
+    win.set_position(tauri::PhysicalPosition::new(x, y))
+        .map_err(|e| format!("set_position failed: {}", e))
+}
+
+fn generate_transition_sfx_at(dir: &Path, kind: &str) -> Result<PathBuf, String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("cannot create sfx dir: {}", e))?;
+    let safe_kind = match kind.trim().to_ascii_lowercase().as_str() {
+        "riser" => "riser",
+        "impact" | "hit" => "impact",
+        "glitch" => "glitch",
+        _ => "whoosh",
+    };
+    let out = dir.join(format!("insane_fx_sfx_{}.wav", safe_kind));
+    if out.is_file() && std::fs::metadata(&out).map(|m| m.len() > 2000).unwrap_or(false) {
+        return Ok(out);
+    }
+    let expr = match safe_kind {
+        "riser" => "aevalsrc=0.45*sin(2*PI*(120+900*t*t)*t)*min(1\\,t/0.45)*(1-max(0\\,(t-0.55)/0.1)):d=0.65:s=48000",
+        "impact" => "aevalsrc=0.75*sin(2*PI*(140*exp(-12*t)+38)*t)*exp(-7*t):d=0.55:s=48000",
+        "glitch" => "aevalsrc=0.35*(sin(2*PI*1800*t)*gt(sin(2*PI*24*t)\\,0)+sin(2*PI*620*t)*lt(sin(2*PI*19*t)\\,0))*exp(-5*t):d=0.28:s=48000",
+        _ => "aevalsrc=0.55*sin(2*PI*(220+680*sin(PI*t/0.35))*t)*sin(PI*t/0.35)*0.6:d=0.35:s=48000",
+    };
+    let out_str = out.to_string_lossy().into_owned();
+    let status = hidden_command("ffmpeg")
+        .args([
+            "-y", "-hide_banner", "-loglevel", "error",
+            "-f", "lavfi", "-i", expr,
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
+            &out_str,
+        ])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .status()
+        .map_err(|e| format!("ffmpeg sfx spawn failed: {}", e))?;
+    if !status.success() || !out.is_file() {
+        return Err(format!("ffmpeg failed generating {} sfx", safe_kind));
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+fn generate_transition_sfx(app: tauri::AppHandle, kind: String) -> Result<String, String> {
+    let dir = resolve_exports_dir(&app)?.join("sfx");
+    let path = generate_transition_sfx_at(&dir, &kind)?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+fn generate_backdrop_mp4_at(dir: &Path, style: &str, duration_sec: f64) -> Result<PathBuf, String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("cannot create backdrop dir: {}", e))?;
+    let dur = duration_sec.clamp(1.0, 10.0);
+    let safe_style = match style.trim().to_ascii_lowercase().as_str() {
+        "gradient" => "gradient",
+        _ => "grid",
+    };
+    let out = dir.join(format!("insane_fx_backdrop_{}_{}s.mp4", safe_style, dur.round() as u32));
+    let out_str = out.to_string_lossy().into_owned();
+    let src = if safe_style == "gradient" {
+        format!(
+            "color=c=#0f172a:s=1920x1080:r=30:d={:.2},geq=r='clip(24+90*X/W+35*sin(T*1.6+Y/H*2),0,255)':g='clip(18+45*Y/H+25*cos(T*1.3+X/W*2),0,255)':b='clip(64+145*(1-X/W)+30*sin(T*1.1),0,255)'",
+            dur
+        )
+    } else {
+        format!(
+            "color=c=#0b1020:s=1920x1080:r=30:d={:.2},drawgrid=w=80:h=80:t=2:c=#22d3ee@0.28,vignette=angle=0.7",
+            dur
+        )
+    };
+    let status = hidden_command("ffmpeg")
+        .args([
+            "-y", "-hide_banner", "-loglevel", "error",
+            "-f", "lavfi", "-i", &src,
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            &out_str,
+        ])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .status()
+        .map_err(|e| format!("ffmpeg backdrop spawn failed: {}", e))?;
+    if !status.success() || !out.is_file() {
+        return Err(format!("ffmpeg failed generating {} backdrop", safe_style));
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+fn generate_backdrop_mp4(app: tauri::AppHandle, style: String, duration_sec: Option<f64>) -> Result<String, String> {
+    let dir = resolve_exports_dir(&app)?.join("backdrops");
+    let path = generate_backdrop_mp4_at(&dir, &style, duration_sec.unwrap_or(4.0))?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -2166,6 +2280,9 @@ fn main() {
             check_cursor_over_concat,
             set_window_always_on_top,
             set_window_dock_mode,
+            snap_window_edge,
+            generate_transition_sfx,
+            generate_backdrop_mp4,
         ])
         .run(tauri::generate_context!())
         .expect("error running tauri application");
@@ -2879,6 +2996,32 @@ mod tests {
             !body.contains("materialize_at_mode") && !body.contains("thread::spawn"),
             "prewarm_effect must remain zero-FFmpeg / zero-disk: {}",
             body
+        );
+    }
+
+    #[test]
+    fn transition_sfx_and_backdrop_generators_produce_valid_media() {
+        if !ffmpeg_available() {
+            println!("SKIPPED: ffmpeg not available");
+            return;
+        }
+        let dir = test_dir("sfx_backdrop");
+        for kind in ["whoosh", "riser", "impact", "glitch"] {
+            let wav = generate_transition_sfx_at(&dir, kind).expect("generate sfx wav");
+            assert!(wav.is_file(), "sfx wav missing for {}", kind);
+            assert!(std::fs::metadata(&wav).unwrap().len() > 2000, "sfx wav too small for {}", kind);
+            assert_eq!(
+                ffprobe_stream_field(&wav, "a:0", "stream=sample_rate").as_deref(),
+                Some("48000"),
+                "sfx wav must be 48kHz"
+            );
+        }
+        let grid = generate_backdrop_mp4_at(&dir, "grid", 2.0).expect("generate grid backdrop");
+        assert!(grid.is_file() && std::fs::metadata(&grid).unwrap().len() > 2000);
+        assert_eq!(
+            ffprobe_stream_field(&grid, "v:0", "stream=pix_fmt").as_deref(),
+            Some("yuv420p"),
+            "backdrop must be FilmCraft/Concat-safe yuv420p"
         );
     }
 }

@@ -10,13 +10,18 @@ import { logEvent } from "../services/consoleLog";
 import { studio } from "../styles/studioTheme";
 import { emptyStateStyle, badgeStyle } from "../styles/theme";
 
+import { generateBackdropMp4, generateTransitionSfx, isDesktop, revealInExplorer, startFileDrag } from "../engine/tauriBridge";
+
 export const STUDIO_CATEGORY_TABS = [
   { id: "all", label: "All" },
+  { id: "viral", label: "Viral" },
   { id: "transitions", label: "Transitions" },
   { id: "motion_shake", label: "Motion & Shake" },
+  { id: "retro_crt", label: "Retro & CRT" },
   { id: "glow_looks", label: "Glow & Looks" },
   { id: "overlays", label: "Overlays" },
   { id: "text_overlays", label: "Text" },
+  { id: "tools", label: "Tools" },
   { id: "favorites", label: "★ Favorites" },
 ] as const;
 
@@ -51,6 +56,10 @@ export interface EffectsPanelProps {
   onFilmCraftDragStart?: (effect: EffectEntry, x: number, y: number) => void;
   onFilmCraftDragMove?: (x: number, y: number) => void;
   onFilmCraftDragEnd?: (effect: EffectEntry, x: number, y: number, cancelled: boolean) => void;
+  transitionSfxEnabled?: boolean;
+  onToggleTransitionSfx?: () => void;
+  onOpenBeatTools?: () => void;
+  onStatus?: (msg: string) => void;
 }
 
 export const EffectsPanel: React.FC<EffectsPanelProps> = ({
@@ -77,9 +86,15 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
   onFilmCraftDragStart,
   onFilmCraftDragMove,
   onFilmCraftDragEnd,
+  transitionSfxEnabled = false,
+  onToggleTransitionSfx,
+  onOpenBeatTools,
+  onStatus,
 }) => {
   const [localQuery, setLocalQuery] = useState("");
   const [localView, setLocalView] = useState<StudioCategoryTabId>("all");
+  const [toolBusy, setToolBusy] = useState<string | null>(null);
+  const [lastToolFile, setLastToolFile] = useState<string | null>(null);
   const query = searchQuery !== undefined ? searchQuery : localQuery;
   const view = activeCategory !== undefined ? activeCategory : localView;
   const setView = useCallback(
@@ -118,6 +133,32 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
     if (view === "all") {
       // Viral/Curated creator presets first, followed by catalog filters
       return allEffects;
+    }
+    if (view === "viral") {
+      return allEffects.filter(
+        (e) =>
+          e.id.startsWith("viral_") ||
+          e.id.startsWith("fc_") ||
+          e.id.startsWith("p1_") ||
+          Boolean(e.viralGroup)
+      );
+    }
+    if (view === "retro_crt") {
+      return allEffects.filter(
+        (e) =>
+          e.id.includes("vhs") ||
+          e.id.includes("crt") ||
+          e.id.includes("scanline") ||
+          e.id.includes("grain") ||
+          e.id.includes("film_damage") ||
+          e.id.includes("dust") ||
+          e.id.includes("vintage") ||
+          e.id.includes("halftone") ||
+          e.id.includes("flicker")
+      );
+    }
+    if (view === "tools") {
+      return [];
     }
     if (view === "favorites") {
       return allEffects.filter((e) => favorites.has(e.id));
@@ -366,14 +407,164 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
             </button>
           );
         })}
+        {onToggleTransitionSfx && (
+          <button
+            type="button"
+            data-action="toggle-transition-sfx"
+            data-active={transitionSfxEnabled ? "true" : "false"}
+            onClick={onToggleTransitionSfx}
+            title="Auto-generate a crisp 48 kHz Whoosh / Hit SFX .wav when applying transitions"
+            style={{
+              padding: "4px 8px",
+              borderRadius: 999,
+              border: `1px solid ${transitionSfxEnabled ? "#22D3EE" : studio.border}`,
+              background: transitionSfxEnabled ? "rgba(34,211,238,0.18)" : studio.surface2,
+              color: transitionSfxEnabled ? "#67e8f9" : studio.muted,
+              fontSize: 10,
+              fontWeight: transitionSfxEnabled ? 700 : 500,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            {transitionSfxEnabled ? "🔊 +SFX ON" : "🔇 +SFX"}
+          </button>
+        )}
         <span style={{ ...badgeStyle, marginLeft: "auto", flexShrink: 0 }} data-effect-count={filtered.length}>
           {filtered.length}
         </span>
       </div>
 
-      {/* Responsive Card Grid */}
+      {/* Responsive Card Grid or Creator Mini-Tools */}
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", minHeight: 0 }}>
-        {filtered.length === 0 ? (
+        {!hasSearch && view === "tools" ? (
+          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "12px", display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ padding: 12, borderRadius: 10, border: `1px solid ${studio.border}`, background: studio.surface1 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: studio.text }}>Beat-Synced Impact Shake</div>
+              <div style={{ fontSize: 10.5, color: studio.muted, marginTop: 4, lineHeight: 1.45 }}>
+                Detect audio peaks using the built-in FFT beat analyzer and apply synced camera hits right at the beat markers.
+              </div>
+              <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => onOpenBeatTools?.()}
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: 6,
+                    border: `1px solid ${studio.accent}`,
+                    background: studio.accent,
+                    color: "#fff",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Open Beat Analyzer
+                </button>
+              </div>
+            </div>
+
+            <div style={{ padding: 12, borderRadius: 10, border: `1px solid ${studio.border}`, background: studio.surface1 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: studio.text }}>Animated Backdrop Generator</div>
+              <div style={{ fontSize: 10.5, color: studio.muted, marginTop: 4, lineHeight: 1.45 }}>
+                Generate FilmCraft/Concat-safe 1080p `yuv420p` MP4 looping backdrops for instant drag-and-drop.
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                {(["grid", "gradient"] as const).map((style) => (
+                  <button
+                    key={style}
+                    type="button"
+                    disabled={toolBusy !== null || !isDesktop()}
+                    onClick={() => {
+                      setToolBusy(style);
+                      void generateBackdropMp4(style, 4)
+                        .then((p) => {
+                          if (!p) return;
+                          setLastToolFile(p);
+                          onStatus?.(`✓ Backdrop ready: ${p.split(/[\\/]/).pop()}`);
+                        })
+                        .catch((e) => onStatus?.(`Backdrop failed: ${e instanceof Error ? e.message : String(e)}`))
+                        .finally(() => setToolBusy(null));
+                    }}
+                    style={{
+                      padding: "6px 10px",
+                      borderRadius: 6,
+                      border: `1px solid ${studio.border}`,
+                      background: studio.surface2,
+                      color: studio.text,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: toolBusy ? "wait" : "pointer",
+                    }}
+                  >
+                    {toolBusy === style ? "Rendering…" : style === "grid" ? "Generate Cyan Grid MP4" : "Generate Gradient MP4"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ padding: 12, borderRadius: 10, border: `1px solid ${studio.border}`, background: studio.surface1 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: studio.text }}>Quick Transition SFX (48 kHz .wav)</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                {(["whoosh", "riser", "impact", "glitch"] as const).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    disabled={toolBusy !== null || !isDesktop()}
+                    onClick={() => {
+                      setToolBusy(kind);
+                      void generateTransitionSfx(kind)
+                        .then((p) => {
+                          if (!p) return;
+                          setLastToolFile(p);
+                          onStatus?.(`✓ SFX ready: ${p.split(/[\\/]/).pop()}`);
+                        })
+                        .catch((e) => onStatus?.(`SFX failed: ${e instanceof Error ? e.message : String(e)}`))
+                        .finally(() => setToolBusy(null));
+                    }}
+                    style={{
+                      padding: "5px 9px",
+                      borderRadius: 6,
+                      border: `1px solid ${studio.border}`,
+                      background: studio.surface2,
+                      color: studio.text,
+                      fontSize: 10.5,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    {toolBusy === kind ? "…" : kind}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {lastToolFile && (
+              <div style={{ padding: 10, borderRadius: 8, border: "1px solid rgba(34,211,238,0.45)", background: "rgba(34,211,238,0.08)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ fontSize: 10.5, color: "#67e8f9", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {lastToolFile.split(/[\\/]/).pop()}
+                </span>
+                <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    onClick={() => void startFileDrag(lastToolFile)}
+                    style={{ padding: "4px 8px", borderRadius: 5, border: "none", background: "#22D3EE", color: "#0B1020", fontSize: 10, fontWeight: 700, cursor: "pointer" }}
+                  >
+                    Drag
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void revealInExplorer(lastToolFile)}
+                    style={{ padding: "4px 8px", borderRadius: 5, border: `1px solid ${studio.border}`, background: studio.surface2, color: studio.text, fontSize: 10, fontWeight: 600, cursor: "pointer" }}
+                  >
+                    Open
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : filtered.length === 0 ? (
           <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "12px" }}>
             <div style={emptyStateStyle} data-empty="effects">
               {hasSearch

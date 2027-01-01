@@ -14,8 +14,8 @@
       {
         "label": "main",
         "title": "INSANE-EFFECTS",
-        "width": 440,
-        "height": 740,
+        "width": 340,
+        "height": 720,
         "minWidth": 280,
         "minHeight": 420,
         "visible": true,
