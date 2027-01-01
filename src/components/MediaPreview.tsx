@@ -162,7 +162,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
 
   const usePremade = Boolean(premade && !premadeFailed);
 
-  // Play/pause pre-made video purely on hover (zero decode work at rest).
+  // Lazy-load & clean decoder teardown off-hover so scrolling 200+ cards never leaks decoders.
   useEffect(() => {
     if (!usePremade || !premade || premade.kind === "gif") return;
     const video = videoRef.current;
@@ -175,14 +175,16 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
           /* autoplay policy fallback */
         });
       }
-    } else {
-      video.pause();
-      try {
-        if (video.readyState >= 1) video.currentTime = 0.25;
-      } catch {
-        /* ignore seek before metadata */
-      }
     }
+    return () => {
+      try {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      } catch {
+        /* ignore cleanup errors */
+      }
+    };
   }, [usePremade, premade, previewing]);
 
   // Optional PixiJS fallback ONLY when no pre-made preview exists.
@@ -287,9 +289,9 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
               setPremadeFailed(true);
             }}
           />
-        ) : (
+        ) : previewing ? (
           <>
-            {!previewing && premade.posterUrl && (
+            {premade.posterUrl && (
               <img
                 data-preview="premade-poster"
                 src={premade.posterUrl}
@@ -300,18 +302,16 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
             )}
             <video
               ref={videoRef}
-              data-preview={previewing ? "premade-video" : "premade-video-idle"}
+              data-preview="premade-video"
               src={premade.url}
-              poster={premade.posterUrl}
+              poster={premade.posterUrl ?? thumb ?? sceneSrc ?? undefined}
+              autoPlay
               loop
               muted
               playsInline
-              preload="metadata"
+              preload="auto"
               draggable={false}
-              style={{
-                ...mediaFillStyle,
-                opacity: !previewing && premade.posterUrl ? 0 : 1,
-              }}
+              style={mediaFillStyle}
               onLoadedData={(e) =>
                 logPreviewOnce("info", `premade-${premade.kind}`, effect.id, e.currentTarget.currentSrc || premade.url)
               }
@@ -327,6 +327,15 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
               }}
             />
           </>
+        ) : (
+          <img
+            data-preview="premade-video-idle"
+            src={premade.posterUrl ?? thumb ?? sceneSrc ?? "/scenes/city_neon.webp"}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            style={mediaFillStyle}
+          />
         )
       ) : spec ? (
         thumb ? (
