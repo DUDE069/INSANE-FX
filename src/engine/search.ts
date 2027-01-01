@@ -14,7 +14,7 @@ import type { EffectEntry } from "../catalog/index";
 
 const SYNONYM_MAP: Record<string, readonly string[]> = {
   shake: ["shake", "earthquake", "tremor", "rumble", "wiggle", "camera_shake", "handheld"],
-  whip: ["whip", "swish", "whoosh", "pan", "directional", "slide"],
+  whip: ["whip", "swish", "whoosh", "whip pan"],
   velocity: ["velocity", "speed", "ramp", "time_remap", "slow", "fast", "twixtor"],
   zoom: ["zoom", "punch", "cross_zoom", "zoom_blur", "grow", "shrink", "ken_burns", "scale"],
   glitch: ["glitch", "rgb", "chromatic", "vhs", "crt", "datamosh", "tear", "scanline", "pixel"],
@@ -123,7 +123,7 @@ export function scoreEffectSearch(effect: EffectEntry, rawQuery: string): number
     }
     const synMatches = new Set<string>();
     for (const [key, list] of Object.entries(SYNONYM_MAP)) {
-      if (key === tok || key.startsWith(tok) || (tok.length >= 3 && list.some((s) => s === tok))) {
+      if (key === tok || key.startsWith(tok)) {
         for (const item of list) synMatches.add(normalizeText(item));
       }
     }

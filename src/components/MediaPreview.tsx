@@ -117,11 +117,18 @@ export interface MediaPreviewProps {
   effect: EffectEntry;
   /** Card hover state: true plays the pre-made preview (or fallback kernel at 30 fps). */
   previewing?: boolean;
+  /** Disable PixiJS/WebGL kernel fallback (e.g. inside zero-WebGL Dock Mode). */
+  disableWebglFallback?: boolean;
   /** Optional content rendered when neither pre-made preview nor kernel exists. */
   fallback?: React.ReactNode;
 }
 
-export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing = false, fallback }) => {
+export const MediaPreview: React.FC<MediaPreviewProps> = ({
+  effect,
+  previewing = false,
+  disableWebglFallback = false,
+  fallback,
+}) => {
   const [premade, setPremade] = useState<ResolvedPreviewAsset | null>(() =>
     resolvePreviewAsset(effect.id, effect.previewUrl)
   );
@@ -187,9 +194,9 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
     };
   }, [usePremade, premade, previewing]);
 
-  // Optional PixiJS fallback ONLY when no pre-made preview exists.
+  // Optional PixiJS fallback ONLY when no pre-made preview exists AND WebGL fallback is enabled.
   useEffect(() => {
-    if (usePremade || !spec) return;
+    if (usePremade || !spec || disableWebglFallback) return;
     let alive = true;
     setThumb(effect.previewUrl ?? thumbnailUrl(effect.id));
     setSceneFailed(false);
@@ -226,9 +233,9 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
     };
   }, [usePremade, effect.id, spec, effect.previewUrl]);
 
-  // Fallback PixiJS hover canvas ONLY when no pre-made preview exists.
+  // Fallback PixiJS hover canvas ONLY when no pre-made preview exists AND WebGL fallback is enabled.
   useEffect(() => {
-    if (usePremade || !previewing || !spec) return;
+    if (usePremade || !previewing || !spec || disableWebglFallback) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -395,7 +402,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
         </div>
       )}
 
-      {!usePremade && previewing && spec && (
+      {!usePremade && previewing && spec && !disableWebglFallback && (
         <canvas
           ref={canvasRef}
           width={320}

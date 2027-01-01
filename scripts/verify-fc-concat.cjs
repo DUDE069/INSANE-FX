@@ -85,24 +85,39 @@ check(
   nleAdapter.includes('let currentMode: NleMode = "FilmCraft"') && nleAdapter.includes("Concat: {")
 );
 
+const dockView = fs.readFileSync(path.join(ROOT, "src", "components", "DockView.tsx"), "utf8");
 const appTsx = fs.readFileSync(path.join(ROOT, "src", "App.tsx"), "utf8");
 check(
-  "App.tsx has slim Concat/FilmCraft dock controls and persists preferredTarget + lastExportDir",
-  appTsx.includes('(["Concat", "FilmCraft"] as const)') &&
-    appTsx.includes('"insane-fx.preferredTarget"') &&
-    appTsx.includes('"insane-fx.lastExportDir"') &&
-    appTsx.includes('data-action="pin-top"') &&
-    appTsx.includes('data-action="toggle-compact"') &&
-    appTsx.includes('data-action="collapse-pill"') &&
-    appTsx.includes('data-action="toggle-drawer"') &&
-    !appTsx.includes("reason=native_one_click_only")
+  "App splits DockView (boot) from lazy StudioView and persists preferredTarget",
+  appTsx.includes('lazy(() => import("./components/StudioView"))') &&
+    dockView.includes('data-testid="dock-scroll-container"') &&
+    dockView.includes('"insane-fx.preferredTarget"') &&
+    dockView.includes('data-action="pin-top"') &&
+    dockView.includes('data-action="snap-edge"') &&
+    dockView.includes('data-action="collapse-pill"') &&
+    dockView.includes('data-action="enter-studio"')
+);
+
+const concatBridgeRs = fs.readFileSync(path.join(ROOT, "src-tauri", "src", "concat_bridge.rs"), "utf8");
+check(
+  "Concat discovery inspects official %APPDATA%\\app.concat.editor\\automation.json with 80ms connect timeout",
+  concatBridgeRs.includes('base.join("app.concat.editor").join("automation.json")') &&
+    concatBridgeRs.includes("Duration::from_millis(80)")
+);
+
+const dragOutRs = fs.readFileSync(path.join(ROOT, "src-tauri", "src", "drag_out.rs"), "utf8");
+check(
+  "Win32 cross-window drag tracker (GetAsyncKeyState + WindowFromPoint) implemented",
+  dragOutRs.includes("start_cross_window_drag_tracker") &&
+    dragOutRs.includes("GetAsyncKeyState")
 );
 
 const tauriBridge = fs.readFileSync(path.join(ROOT, "src", "engine", "tauriBridge.ts"), "utf8");
 check(
   "Bug A: concatImportMedia sends camelCase { filePath, projectPath }",
   tauriBridge.includes('invoke<ConcatImportResult>("concat_import_media", { filePath, projectPath })') &&
-    tauriBridge.includes('invoke<ConcatApplyResult>("concat_apply_effect"')
+    tauriBridge.includes('invoke<ConcatApplyResult>("concat_apply_effect"') &&
+    tauriBridge.includes('invoke<void>("start_native_effect_drag"')
 );
 
 const overlayGen = fs.readFileSync(path.join(ROOT, "src-tauri", "src", "overlay_gen.rs"), "utf8");
