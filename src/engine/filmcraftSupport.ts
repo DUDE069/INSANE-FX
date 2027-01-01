@@ -1,35 +1,51 @@
 import type { EffectEntry } from "../catalog/index";
 import type { NleMode } from "./nleAdapter";
 
-/** Mirror of Rust `filmcraft_bridge::is_visible_pixel_effect`. */
+/** Mirror of Rust `overlay_gen::has_alpha_content`. */
 export function isVisiblePixelEffect(effectId: string): boolean {
   const id = effectId.toLowerCase();
   return (
+    id.includes("flare") ||
+    id.includes("glint") ||
+    id.includes("aperture") ||
+    id.includes("reflection") ||
+    id.startsWith("light") ||
+    id.includes("leak") ||
+    id.includes("burn") ||
+    id.includes("halo") ||
+    id.includes("halation") ||
+    id.includes("pro_mist") ||
+    id.includes("bloom") ||
+    id.includes("echo") ||
     id.startsWith("glow_") ||
+    id.includes("deep_glow") ||
+    id.includes("neon_edge") ||
     id.startsWith("glitch_") ||
+    id.includes("rgb_glitch") ||
+    id.includes("digital_glitch") ||
+    id.includes("rgb_split") ||
+    id.includes("vhs") ||
+    id.includes("crt") ||
+    id.includes("scanline") ||
     id.startsWith("noise_") ||
     id.includes("grain") ||
-    id.includes("light") ||
-    id.includes("leak") ||
-    id.startsWith("shadow_") ||
-    id.startsWith("generators_") ||
-    id.startsWith("transform_") ||
-    id.startsWith("animation_") ||
-    id.startsWith("anim_") ||
+    id.includes("dust") ||
+    id.includes("scratch") ||
+    id.includes("vignette") ||
+    id.includes("flash") ||
+    id.includes("exposure") ||
+    id.includes("strobe") ||
+    id.includes("flicker") ||
+    id.includes("dip_white") ||
     id.startsWith("p0_fade") ||
-    id.startsWith("p1_flash") ||
-    id.startsWith("viral_film_burn") ||
-    id.startsWith("viral_white_flash") ||
-    id.startsWith("viral_rgb_glitch") ||
-    id.startsWith("viral_pro_mist") ||
-    id.startsWith("viral_vhs") ||
-    id.startsWith("viral_crt") ||
-    id.startsWith("viral_digital_glitch") ||
-    id.startsWith("viral_35mm_grain") ||
-    id.startsWith("viral_neon_edge") ||
-    id === "p0_dip_white" ||
-    id.includes("transition") ||
-    id.includes("wipe")
+    id.includes("luma") ||
+    id.includes("wipe") ||
+    id.includes("kinetic") ||
+    id.includes("typewriter") ||
+    id.includes("tracking") ||
+    id.includes("glow_flicker") ||
+    id.startsWith("shadow_") ||
+    id.startsWith("generators_")
   );
 }
 
@@ -407,16 +423,6 @@ export function isPlayableFileDraggable(effect: EffectEntry, nleMode: NleMode): 
   }
   const tier = effect.delivery_tier.toLowerCase();
   if (effect.id.startsWith("color_") || tier === "lute" || tier === "lut" || tier === "cube") {
-    return true;
-  }
-  if (
-    nleMode === "Concat" ||
-    nleMode === "Premiere" ||
-    nleMode === "Kdenlive" ||
-    nleMode === "CapCut" ||
-    nleMode === "FilmForth" ||
-    nleMode === "AfterEffects"
-  ) {
     return true;
   }
   return isVisiblePixelEffect(effect.id);

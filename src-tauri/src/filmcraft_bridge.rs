@@ -2844,20 +2844,7 @@ impl ValuePairExt for Value {
 /// `false` — they have no visible alpha content and should be routed to
 /// FilmCraft's native `effects.apply` instead of an empty `.mov`.
 pub fn is_visible_pixel_effect(effect_id: &str) -> bool {
-    let id = effect_id.to_ascii_lowercase();
-    id.starts_with("glow_")
-        || id.starts_with("glitch_")
-        || id.starts_with("noise_")
-        || id.contains("grain")
-        || id.contains("light")
-        || id.contains("leak")
-        || id.starts_with("shadow_")
-        || id.starts_with("generators_")
-        || id.starts_with("transform_")
-        || id.starts_with("animation_")
-        || id.starts_with("anim_")
-        || id.contains("transition")
-        || id.contains("wipe")
+    crate::overlay_gen::has_alpha_content(effect_id)
 }
 
 #[cfg(test)]

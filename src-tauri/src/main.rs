@@ -1832,6 +1832,36 @@ fn check_cursor_over_filmcraft() -> Result<serde_json::Value, String> {
 }
 
 #[tauri::command]
+fn check_cursor_over_concat() -> Result<serde_json::Value, String> {
+    Ok(drag_out::check_cursor_over_concat())
+}
+
+#[tauri::command]
+fn set_window_always_on_top(app: tauri::AppHandle, on: bool) -> Result<(), String> {
+    use tauri::Manager;
+    let win = app.get_webview_window("main").ok_or_else(|| "main window not found".to_string())?;
+    win.set_always_on_top(on).map_err(|e| format!("set_always_on_top failed: {}", e))
+}
+
+#[tauri::command]
+fn set_window_dock_mode(app: tauri::AppHandle, mode: String) -> Result<(), String> {
+    use tauri::Manager;
+    let win = app.get_webview_window("main").ok_or_else(|| "main window not found".to_string())?;
+    let (w, h) = match mode.as_str() {
+        "pill" => (320.0_f64, 58.0_f64),
+        "compact" => (340.0_f64, 680.0_f64),
+        _ => (960.0_f64, 720.0_f64),
+    };
+    if mode == "pill" {
+        let _ = win.set_min_size(Some(tauri::LogicalSize::new(260.0, 48.0)));
+    } else {
+        let _ = win.set_min_size(Some(tauri::LogicalSize::new(280.0, 420.0)));
+    }
+    win.set_size(tauri::LogicalSize::new(w, h))
+        .map_err(|e| format!("set_size failed: {}", e))
+}
+
+#[tauri::command]
 fn filmcraft_playhead_set(seconds: f64) -> Result<serde_json::Value, String> {
     let mut bridge = filmcraft_bridge::default_bridge();
     bridge.playhead_set(seconds)
@@ -2132,6 +2162,10 @@ fn main() {
             ae_materialize_preset,
             concat_bridge::concat_status,
             concat_bridge::concat_import_media,
+            concat_bridge::concat_apply_effect,
+            check_cursor_over_concat,
+            set_window_always_on_top,
+            set_window_dock_mode,
         ])
         .run(tauri::generate_context!())
         .expect("error running tauri application");

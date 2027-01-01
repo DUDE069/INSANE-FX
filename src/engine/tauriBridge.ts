@@ -144,14 +144,74 @@ export async function concatStatus(): Promise<ConcatStatus> {
   return invoke<ConcatStatus>("concat_status");
 }
 
+export interface ConcatApplyResult {
+  applied: boolean;
+  offline: boolean;
+  effectId: string;
+  concatId: string;
+  kind: string;
+  projectPath: string | null;
+  message: string;
+}
+
 export async function concatImportMedia(
-  path: string,
-  projectId?: string
+  filePath: string,
+  projectPath?: string
 ): Promise<ConcatImportResult> {
   if (!isDesktop()) {
-    return { imported: false, path, address: null, projectId: null, message: "Desktop Tauri host offline" };
+    return { imported: false, path: filePath, address: null, projectId: null, message: "Desktop Tauri host offline" };
   }
-  return invoke<ConcatImportResult>("concat_import_media", { path, projectId });
+  return invoke<ConcatImportResult>("concat_import_media", { filePath, projectPath });
+}
+
+export async function concatApplyEffect(
+  effectId: string,
+  sliders?: SliderMap,
+  durationSec?: number,
+  positionSec?: number,
+  projectPath?: string
+): Promise<ConcatApplyResult> {
+  if (!isDesktop()) {
+    return {
+      applied: false,
+      offline: true,
+      effectId,
+      concatId: "",
+      kind: "offline",
+      projectPath: null,
+      message: "Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card",
+    };
+  }
+  return invoke<ConcatApplyResult>("concat_apply_effect", {
+    effectId,
+    sliders,
+    durationSec,
+    positionSec,
+    projectPath,
+  });
+}
+
+export async function checkCursorOverConcat(): Promise<{
+  overConcat: boolean;
+  x: number;
+  y: number;
+  windowTitle: string;
+  processName: string;
+}> {
+  if (!isDesktop()) {
+    return { overConcat: false, x: 0, y: 0, windowTitle: "", processName: "" };
+  }
+  return invoke("check_cursor_over_concat");
+}
+
+export async function setWindowAlwaysOnTop(on: boolean): Promise<void> {
+  if (!isDesktop()) return;
+  await invoke<void>("set_window_always_on_top", { on });
+}
+
+export async function setWindowDockMode(mode: "pill" | "compact" | "normal"): Promise<void> {
+  if (!isDesktop()) return;
+  await invoke<void>("set_window_dock_mode", { mode });
 }
 
 export async function aeStatus(): Promise<AeStatus> {

@@ -154,10 +154,39 @@ pub fn materialize_drag_artifact(
     // for blur_/color_/keying_/etc.); LUT/prfpset/cube tiers never produce
     // blank overlays, so they pass through unaffected. When FilmCraft is
     // offline, refuse to emit a blank overlay so the UI shows a hint instead.
-    if matches!(nle, nle_matrix::TargetNle::FilmCraft | nle_matrix::TargetNle::Universal)
-        && tier.eq_ignore_ascii_case("alpha_mov")
-        && !filmcraft_bridge::is_visible_pixel_effect(effect_id)
-    {
+    // Hard Rule (Bug B): Never emit an invisible R=G=B=A=0 blank overlay.
+    // Route clip-modifying effects/transitions natively into Concat or FilmCraft
+    // instead of falling back to an empty overlay video.
+    if tier.eq_ignore_ascii_case("alpha_mov") && !overlay_gen::has_alpha_content(effect_id) {
+        if matches!(nle, nle_matrix::TargetNle::Concat) {
+            if crate::concat_bridge::is_concat_live() {
+                let res = crate::concat_bridge::concat_apply_effect(
+                    effect_id.to_string(),
+                    None,
+                    Some(1.5),
+                    None,
+                    None,
+                )?;
+                let marker = cache_dir.join(format!("concat_delivered_{}.json", nle_matrix::sanitize_id(effect_id)));
+                fs::write(
+                    &marker,
+                    serde_json::to_string(&res).unwrap_or_default(),
+                )
+                .map_err(|e| e.to_string())?;
+                return Ok(DragArtifact {
+                    filename: marker
+                        .file_name()
+                        .map(|s| s.to_string_lossy().into_owned())
+                        .unwrap_or_else(|| format!("{}.json", effect_id)),
+                    path: marker,
+                    tier: "concat_native".to_string(),
+                    needs_render: false,
+                    ffmpeg_pid: None,
+                    created_at: std::time::SystemTime::now(),
+                });
+            }
+            return Err("Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card".to_string());
+        }
         if filmcraft_bridge::is_filmcraft_live() {
             let mapped = filmcraft_bridge::map_to_filmcraft_effect(effect_id).ok_or_else(|| {
                 format!(
@@ -198,10 +227,9 @@ pub fn materialize_drag_artifact(
                 created_at: std::time::SystemTime::now(),
             });
         }
-        return Err(format!(
-            "{} requires live FilmCraft or clip-bind mode (no standalone overlay)",
-            effect_id
-        ));
+        return Err(
+            "Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card".to_string()
+        );
     }
 
     let mut sliders = HashMap::new();
@@ -553,8 +581,22 @@ pub fn is_filmcraft_process_name(exe_path: &str, _window_title: &str) -> bool {
     file_name == "filmcraft.exe"
 }
 
+pub fn is_concat_process_name(exe_path: &str, window_title: &str) -> bool {
+    let file_name = Path::new(exe_path)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if file_name == "insane-effects.exe" || file_name == "insane-fx.exe" {
+        return false;
+    }
+    file_name == "concat.exe"
+        || file_name == "concat-studio.exe"
+        || (window_title.to_ascii_lowercase().contains("concat") && !file_name.is_empty())
+}
+
 #[cfg(target_os = "windows")]
-pub fn check_cursor_over_filmcraft() -> serde_json::Value {
+fn probe_cursor_window() -> Option<(i32, i32, String, String)> {
     use windows_sys::Win32::Foundation::{CloseHandle, POINT};
     use windows_sys::Win32::System::Threading::{
         OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
@@ -567,23 +609,11 @@ pub fn check_cursor_over_filmcraft() -> serde_json::Value {
     unsafe {
         let mut pt = POINT { x: 0, y: 0 };
         if GetCursorPos(&mut pt) == 0 {
-            return serde_json::json!({
-                "overFilmCraft": false,
-                "x": 0,
-                "y": 0,
-                "windowTitle": "",
-                "processName": ""
-            });
+            return None;
         }
         let hwnd = WindowFromPoint(pt);
         if hwnd.is_null() {
-            return serde_json::json!({
-                "overFilmCraft": false,
-                "x": pt.x,
-                "y": pt.y,
-                "windowTitle": "",
-                "processName": ""
-            });
+            return Some((pt.x, pt.y, String::new(), String::new()));
         }
         let root = {
             let anc = GetAncestor(hwnd, GA_ROOT);
@@ -596,7 +626,6 @@ pub fn check_cursor_over_filmcraft() -> serde_json::Value {
         } else {
             String::new()
         };
-
         let mut pid: u32 = 0;
         let _ = GetWindowThreadProcessId(root, &mut pid);
         let mut exe_path = String::new();
@@ -611,20 +640,38 @@ pub fn check_cursor_over_filmcraft() -> serde_json::Value {
                 let _ = CloseHandle(handle);
             }
         }
-        let proc_name = Path::new(&exe_path)
-            .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or("")
-            .to_string();
-        let over = is_filmcraft_process_name(&exe_path, &window_title);
-        serde_json::json!({
-            "overFilmCraft": over,
-            "x": pt.x,
-            "y": pt.y,
-            "windowTitle": window_title,
-            "processName": proc_name
-        })
+        Some((pt.x, pt.y, window_title, exe_path))
     }
+}
+
+#[cfg(target_os = "windows")]
+pub fn check_cursor_over_filmcraft() -> serde_json::Value {
+    let Some((x, y, window_title, exe_path)) = probe_cursor_window() else {
+        return serde_json::json!({ "overFilmCraft": false, "x": 0, "y": 0, "windowTitle": "", "processName": "" });
+    };
+    let proc_name = Path::new(&exe_path).file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
+    serde_json::json!({
+        "overFilmCraft": is_filmcraft_process_name(&exe_path, &window_title),
+        "x": x,
+        "y": y,
+        "windowTitle": window_title,
+        "processName": proc_name
+    })
+}
+
+#[cfg(target_os = "windows")]
+pub fn check_cursor_over_concat() -> serde_json::Value {
+    let Some((x, y, window_title, exe_path)) = probe_cursor_window() else {
+        return serde_json::json!({ "overConcat": false, "x": 0, "y": 0, "windowTitle": "", "processName": "" });
+    };
+    let proc_name = Path::new(&exe_path).file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
+    serde_json::json!({
+        "overConcat": is_concat_process_name(&exe_path, &window_title),
+        "x": x,
+        "y": y,
+        "windowTitle": window_title,
+        "processName": proc_name
+    })
 }
 
 #[cfg(not(target_os = "windows"))]
@@ -638,9 +685,26 @@ pub fn check_cursor_over_filmcraft() -> serde_json::Value {
     })
 }
 
+#[cfg(not(target_os = "windows"))]
+pub fn check_cursor_over_concat() -> serde_json::Value {
+    serde_json::json!({
+        "overConcat": false,
+        "x": 0,
+        "y": 0,
+        "windowTitle": "",
+        "processName": ""
+    })
+}
+
 #[cfg(test)]
 mod fc_concat_tests {
     use super::*;
+
+    #[test]
+    fn test_is_concat_process_match() {
+        assert!(is_concat_process_name("C:\\Program Files\\Concat\\concat.exe", "Concat"));
+        assert!(!is_concat_process_name("D:\\INSANE-APPS\\DESKTOP-READY\\INSANE-EFFECTS.exe", "INSANE-EFFECTS"));
+    }
 
     #[test]
     fn drag_materialize_produces_valid_files_for_filmcraft_and_concat() {

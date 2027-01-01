@@ -233,21 +233,24 @@ impl FFmpegModule {
             return Ok(Self::result(out, "alpha_mov", "mov"));
         }
 
+        if !has_alpha_content(effect_id) {
+            return Err(format!(
+                "Open Concat or FilmCraft to apply native effect '{}', or choose a Visual Overlay card (glow, light leak, grain, glitch, flash)",
+                effect_id
+            ));
+        }
+
         // Slider intensity propagates into the generated file as alpha level.
-        // (geq needs identity lum/cb/cr exprs plus alpha_expr on ffmpeg 9;
-        // the old bare `alpha=` option name no longer exists.)
-        let alpha = (intensity.clamp(0.0, 1.0) * 255.0).round() as u32;
-        let vf = format!(
-            "color=c=white:s={}x{}:d={},format=yuva444p10le,geq=lum_expr='p(X,Y)':cb_expr='p(X,Y)':cr_expr='p(X,Y)':alpha_expr='{}'",
-            resolution.0, resolution.1, duration, alpha
-        );
+        // Render genuine visible pixels using alpha_lavfi_source instead of flat tint.
+        let duration = duration.clamp(1.0, 10.0);
+        let source = alpha_lavfi_source(effect_id, intensity, resolution, fps, duration);
         let _permit = crate::render_gate::acquire();
         let status = hidden_command("ffmpeg")
             .args(&[
                 "-y", "-hide_banner", "-loglevel", "error",
-                "-f", "lavfi", "-i", &vf,
+                "-f", "lavfi", "-i", &source,
                 "-c:v", "prores_ks", "-profile:v", "4",
-                "-pix_fmt", "yuva444p10le", "-r", &fps.to_string(),
+                "-pix_fmt", "yuva444p10le",
                 out.to_str().unwrap(),
             ])
             .stdin(Stdio::null())
@@ -479,7 +482,7 @@ impl FFmpegModule {
     ) -> Result<OverlayResult, String> {
         let duration = duration.clamp(1.0, 10.0);
         let fps = if fps > 0.0 { fps } else { 30.0 };
-        let source = alpha_lavfi_source(effect_id, intensity, resolution, fps, duration);
+        let source = alpha_lavfi_source_checked(effect_id, intensity, resolution, fps, duration)?;
         let key = Self::hash_v2(&format!(
             "truealpha_v1_{}_{}_{}_{}_{}_{}_{:?}",
             effect_id, intensity, resolution.0, resolution.1, fps, duration, format
@@ -709,7 +712,42 @@ pub fn alpha_exprs(effect_id: &str, intensity: f32, resolution: (u32, u32)) -> A
         );
     }
 
-    if id.contains("halo") || id.contains("halation") || id.contains("pro_mist") || id.contains("echo") {
+    if id.contains("pro_mist") || id.contains("bloom") {
+        let dist = format!("sqrt((X-{cx:.3})*(X-{cx:.3})+(Y-{cy:.3})*(Y-{cy:.3}))");
+        let rad = short * 0.34;
+        let a = format!(
+            "180*exp(-({dist}*{dist})/(2*{:.3}))*(0.75+0.25*sin(T*2.0))*{edge}*{gain:.3}",
+            rad * rad
+        );
+        return mk("255", "238", "225", a);
+    }
+
+    if id.contains("vignette") {
+        let dx = format!("(X-{cx:.3})/{wf:.3}");
+        let dy = format!("(Y-{cy:.3})/{hf:.3}");
+        let r2 = format!("({dx}*{dx}+{dy}*{dy})");
+        let a = format!("225*clip(({r2}-0.14)*2.4,0,1)*{edge}*{gain:.3}");
+        return mk("8", "10", "14", a);
+    }
+
+    if id.contains("flash") || id.contains("exposure") || id.contains("strobe") || id.contains("flicker") || id.contains("dip_white") {
+        let pulse = "clip(pow(0.5+0.5*sin(T*10.5),3),0,1)";
+        let a = format!("235*{pulse}*{edge}*{gain:.3}");
+        return mk("255", "250", "240", a);
+    }
+
+    if id.contains("kinetic") || id.contains("typewriter") || id.contains("tracking") || id.contains("glow_flicker") {
+        let pulse = "0.75+0.25*sin(T*6.0)";
+        let bar = format!(
+            "clip((1.0-abs(Y-{cy:.3})/{:.3}),0,1)*clip((1.0-abs(X-{cx:.3})/{:.3}),0,1)",
+            (short * 0.14).max(16.0),
+            (wf * 0.34).max(40.0)
+        );
+        let a = format!("240*{bar}*{pulse}*{edge}*{gain:.3}");
+        return mk("255", "255", "255", a);
+    }
+
+    if id.contains("halo") || id.contains("halation") || id.contains("echo") {
         // Atmospheric rose-amber radial halo ring (distinct from flat center dot)
         let dist = format!("sqrt((X-{cx:.3})*(X-{cx:.3})+(Y-{cy:.3})*(Y-{cy:.3}))");
         let ring_r = short * 0.25;
@@ -721,7 +759,7 @@ pub fn alpha_exprs(effect_id: &str, intensity: f32, resolution: (u32, u32)) -> A
         return mk("255", "145", "110", a);
     }
 
-    if id.starts_with("glow_") {
+    if id.starts_with("glow_") || id.contains("deep_glow") || id.contains("neon_edge") {
         // Crisp distinct specular bloom + corner vignette glow (not generic yellow circle)
         let dist = format!("sqrt((X-{cx:.3})*(X-{cx:.3})+(Y-{cy:.3})*(Y-{cy:.3}))");
         let radius = short * 0.28;
@@ -735,7 +773,7 @@ pub fn alpha_exprs(effect_id: &str, intensity: f32, resolution: (u32, u32)) -> A
         return mk("255", "210", "175", a);
     }
 
-    if id.starts_with("glitch_") || id.contains("rgb_split") || id.contains("vhs") || id.contains("crt") || id.contains("scanline") {
+    if id.starts_with("glitch_") || id.contains("rgb_glitch") || id.contains("digital_glitch") || id.contains("rgb_split") || id.contains("vhs") || id.contains("crt") || id.contains("scanline") {
         let band = "floor(Y/12)";
         let scan = if id.contains("crt") || id.contains("scanline") || id.contains("vhs") {
             "gt(mod(Y,4),1)*0.45"
@@ -786,32 +824,88 @@ pub fn alpha_exprs(effect_id: &str, intensity: f32, resolution: (u32, u32)) -> A
         return mk("120", "255", "220", a);
     }
 
-    if id.starts_with("transform_") || id.starts_with("animation_") || id.starts_with("anim_") {
-        let ang = "T*1.2";
-        let rx = format!("((X-{cx:.3})*cos({ang})-(Y-{cy:.3})*sin({ang}))");
-        let ry = format!("((X-{cx:.3})*sin({ang})+(Y-{cy:.3})*cos({ang}))");
-        let size = short * 0.22;
-        let a = format!("255*clip(({size:.3}-(abs({rx})+abs({ry})))/6,0,1)*{edge}");
-        return mk("140", "200", "255", a);
+    if id.contains("luma") || id.contains("dissolve") || id.contains("fade") || id.contains("wipe") {
+        let a = format!("220*clip((W*mod(T*0.5+0.2,1)-X)/80+0.5,0,1)*{edge}*{gain:.3}");
+        return mk("245", "245", "255", a);
     }
 
-    if id.starts_with("transition") || id.contains("wipe") {
-        let a = format!("255*clip((W*mod(T*0.4+0.25,1)-X)/80+0.5,0,1)*{edge}");
-        return mk("90", "160", "255", a);
-    }
-
-    // Stylize / distortion / blur / time / keying / anything else: no
-    // visible content for unrecognized effect IDs — fully transparent so
-    // FilmCraft does not render purple diagnostic diagonal stripes.
-    // Logged so an empty drag result is diagnosable from the Console alone.
+    // Hard Rule (Bug B): Never return a silent R=G=B=A=0 expression as a
+    // renderable overlay. Callers must check `has_alpha_content` or use
+    // `alpha_lavfi_source_checked`.
     crate::app_log::warn(
         "overlay_gen",
         format!(
-            "[WARN] alpha_exprs has no content for '{}' -> R=G=B=A=0 (fully transparent). This effect drags as an empty overlay, not as visible pixels.",
+            "[BLOCKED] '{}' is a native clip effect/transition, not a visual overlay (zero blank R=G=B=A=0 output permitted).",
             effect_id
         ),
     );
     mk("0", "0", "0", "0".to_string())
+}
+
+/// True ONLY when `effect_id` renders genuine non-zero visible overlay pixels.
+/// Clip transforms, shakes, blurs, and native transitions return `false`.
+pub fn has_alpha_content(effect_id: &str) -> bool {
+    let id = effect_id.to_ascii_lowercase();
+    id.contains("flare")
+        || id.contains("glint")
+        || id.contains("aperture")
+        || id.contains("reflection")
+        || id.starts_with("light")
+        || id.contains("leak")
+        || id.contains("burn")
+        || id.contains("halo")
+        || id.contains("halation")
+        || id.contains("pro_mist")
+        || id.contains("bloom")
+        || id.contains("echo")
+        || id.starts_with("glow_")
+        || id.contains("deep_glow")
+        || id.contains("neon_edge")
+        || id.starts_with("glitch_")
+        || id.contains("rgb_glitch")
+        || id.contains("digital_glitch")
+        || id.contains("rgb_split")
+        || id.contains("vhs")
+        || id.contains("crt")
+        || id.contains("scanline")
+        || id.starts_with("noise_")
+        || id.contains("grain")
+        || id.contains("dust")
+        || id.contains("scratch")
+        || id.contains("vignette")
+        || id.contains("flash")
+        || id.contains("exposure")
+        || id.contains("strobe")
+        || id.contains("flicker")
+        || id.contains("dip_white")
+        || id.starts_with("p0_fade")
+        || id.contains("luma")
+        || id.contains("wipe")
+        || id.contains("kinetic")
+        || id.contains("typewriter")
+        || id.contains("tracking")
+        || id.contains("glow_flicker")
+        || id.starts_with("shadow_")
+        || id.starts_with("generators_")
+}
+
+/// Lavfi source string with strict zero-blank-overlay enforcement.
+pub fn alpha_lavfi_source_checked(
+    effect_id: &str,
+    intensity: f32,
+    resolution: (u32, u32),
+    fps: f32,
+    duration: f32,
+) -> Result<String, String> {
+    if !has_alpha_content(effect_id) {
+        let msg = format!(
+            "Open Concat or FilmCraft to apply native effect '{}', or drop a Visual Overlay card",
+            effect_id
+        );
+        crate::app_log::warn("overlay_gen", &msg);
+        return Err(msg);
+    }
+    Ok(alpha_lavfi_source(effect_id, intensity, resolution, fps, duration))
 }
 
 /// Lavfi source string: transparent RGBA color source + per-category geq.
@@ -902,6 +996,36 @@ mod tests {
     fn test_invalid_overlay_type() {
         let r = generate_overlay("x", "invalid", 0.5, (320, 240), 30.0, None);
         assert!(r.is_err());
+    }
+
+    #[test]
+    fn overlay_gen_never_emits_blank_transparent_video() {
+        let dir = std::env::temp_dir().join("insane-fx-no-blank-test");
+        let _ = std::fs::remove_dir_all(&dir);
+        for clip_only in [
+            "viral_whip_pan_left",
+            "blur_gaussian",
+            "fc_beat_camera_shake",
+            "fc_speed_ramp_expo_out",
+            "fc_match_cut_slide",
+        ] {
+            assert!(!has_alpha_content(clip_only), "{} should not be a blank overlay", clip_only);
+            let res = FFmpegModule::render_true_alpha_in(
+                &dir,
+                clip_only,
+                0.7,
+                (320, 180),
+                30.0,
+                1.0,
+                TrueAlphaFormat::Prores,
+            );
+            assert!(res.is_err(), "{} must error instead of producing R=G=B=A=0 video", clip_only);
+        }
+        for visual in ["glow_standard", "viral_white_flash", "viral_film_burn", "viral_cine_vignette", "fc_deep_glow", "viral_35mm_grain"] {
+            assert!(has_alpha_content(visual), "{} should have visible overlay pixels", visual);
+            let e = alpha_exprs(visual, 0.8, (320, 180));
+            assert_ne!(e.a, "0", "{} must have non-zero alpha expression", visual);
+        }
     }
 
     #[test]
