@@ -130,7 +130,8 @@ export const EffectCard = memo(function EffectCard({
     { live: filmcraftLive },
     activeMode
   );
-  const badgeColor = BADGE_COLORS[cap.badge] ?? BADGE_COLORS.Bake;
+  const badgeLabel = canDragFile ? "Drag Clip" : "Drag / Click Apply";
+  const badgeColor = canDragFile ? BADGE_COLORS.Overlay : BADGE_COLORS.Transition;
 
   useEffect(
     () => () => {
@@ -139,27 +140,27 @@ export const EffectCard = memo(function EffectCard({
     []
   );
 
-  // Single click: select + preview in Right Inspector (zero FilmCraft RPCs).
-  const handleCardSelect = useCallback(() => {
-    if (draggingRef.current) {
-      draggingRef.current = false;
-      return;
-    }
-    onOpenTweak(effect);
-  }, [effect, onOpenTweak]);
-
-  // Quick "+ Apply" button or double-click: apply cleanly to FilmCraft or bake.
+  // Quick apply helper: click, double-click, or Apply button triggers native RPC or overlay export.
   const triggerDirectApply = useCallback(() => {
-    if (filmcraftLive && (hasRecipe || filmcraftMapped) && onApplyToFilmCraft) {
-      onApplyToFilmCraft(effect);
-    } else if (onApply) {
+    if (onApply) {
       onApply(effect);
+    } else if (filmcraftLive && (hasRecipe || filmcraftMapped) && onApplyToFilmCraft) {
+      onApplyToFilmCraft(effect);
     } else if (!canDragFile) {
       onBakeToClip?.(effect);
     } else {
       onOpenTweak(effect);
     }
   }, [effect, filmcraftLive, hasRecipe, filmcraftMapped, onApplyToFilmCraft, onApply, canDragFile, onBakeToClip, onOpenTweak]);
+
+  // Single click: applies directly (or focuses card); gear icon opens Inspector drawer.
+  const handleCardSelect = useCallback(() => {
+    if (draggingRef.current) {
+      draggingRef.current = false;
+      return;
+    }
+    triggerDirectApply();
+  }, [triggerDirectApply]);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -181,7 +182,7 @@ export const EffectCard = memo(function EffectCard({
       const threshold = 6;
       if (Math.hypot(dx, dy) >= threshold) {
         draggingRef.current = true;
-        if (!canDragFile && filmcraftLive && onFilmCraftDragStart) {
+        if (!canDragFile && onFilmCraftDragStart) {
           fcPointerDragRef.current = true;
           try {
             (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -294,49 +295,47 @@ export const EffectCard = memo(function EffectCard({
             border: `1px solid ${badgeColor.border}`,
             background: "rgba(13,15,19,0.88)",
             color: badgeColor.text,
-            fontSize: "9px",
+            fontSize: "8.5px",
             fontWeight: 700,
             letterSpacing: "0.02em",
           }}
         >
-          {cap.badge}
+          {badgeLabel}
         </div>
         {(isHovered || isSelected) && (
           <button
             type="button"
-            data-action="quick-apply"
+            data-action="tune-effect"
+            title="Tune parameters, curve & duration"
+            aria-label={`Tune ${effect.name}`}
             onClick={(e) => {
               e.stopPropagation();
-              triggerDirectApply();
+              onOpenTweak(effect);
             }}
             style={{
               position: "absolute",
               bottom: 5,
               right: 5,
               zIndex: 12,
-              padding: "3px 8px",
+              padding: "3px 7px",
               borderRadius: "6px",
-              border: "1px solid rgba(34,211,238,0.7)",
+              border: "1px solid rgba(148,163,184,0.45)",
               background: "rgba(13,15,19,0.92)",
-              color: "#e0f2fe",
+              color: "#e2e8f0",
               fontSize: "10px",
               fontWeight: 700,
               cursor: "pointer",
             }}
           >
-            ⚡ Apply
+            ⚙ Tune
           </button>
         )}
-        {isHovered && (canDragFile || filmcraftLive) && (
+        {isHovered && (
           <span
             title={
-              activeMode === "Concat"
-                ? "Drag ProRes 4444 / Screen MP4 / LUT directly into Concat"
-                : activeMode === "AfterEffects"
-                  ? "Drag .jsx preset or overlay clip"
-                  : canDragFile
-                    ? "Drag playable overlay/LUT to editor"
-                    : "Drag card directly onto FilmCraft"
+              canDragFile
+                ? `Drag visual overlay onto ${activeMode} timeline`
+                : `Drag onto ${activeMode} window or click to apply`
             }
             aria-label="Drag to editor"
             style={{
@@ -349,24 +348,16 @@ export const EffectCard = memo(function EffectCard({
               border: `1px solid ${canDragFile ? "rgba(34,211,238,0.45)" : "rgba(192,132,252,0.55)"}`,
               background: "rgba(13,15,19,0.92)",
               color: canDragFile ? "#67e8f9" : "#e9d5ff",
-              fontSize: "9.5px",
+              fontSize: "9px",
               fontWeight: 700,
               cursor: "grab",
             }}
           >
             {dragPending
-              ? "Rendering…"
-              : activeMode === "Concat"
-                ? effect.delivery_tier === "blend_mp4"
-                  ? "✋ Drag MP4"
-                  : "✋ Drag to Concat"
-                : activeMode === "AfterEffects"
-                  ? effect.delivery_tier === "alpha_mov" || effect.delivery_tier === "blend_mp4"
-                    ? "✋ Drag Overlay"
-                    : "✋ Drag .jsx"
-                  : canDragFile
-                    ? "✋ Drag .mov"
-                    : "✋ Drag to FC"}
+              ? "Preparing…"
+              : canDragFile
+                ? "✋ Drag Overlay"
+                : `✋ Drag to ${activeMode === "Concat" ? "Concat" : "FilmCraft"}`}
           </span>
         )}
       </div>

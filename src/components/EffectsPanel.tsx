@@ -11,17 +11,13 @@ import { studio } from "../styles/studioTheme";
 import { emptyStateStyle, badgeStyle } from "../styles/theme";
 
 export const STUDIO_CATEGORY_TABS = [
-  { id: "viral", label: "🔥 Viral" },
+  { id: "all", label: "All" },
   { id: "transitions", label: "Transitions" },
   { id: "motion_shake", label: "Motion & Shake" },
-  { id: "glitch_digital", label: "Glitch" },
-  { id: "light_glow", label: "Light & Glow" },
-  { id: "blur_focus", label: "Blur" },
-  { id: "color_film", label: "Color & Film" },
-  { id: "text_overlays", label: "Text & Overlays" },
-  { id: "all", label: "All FX" },
+  { id: "glow_looks", label: "Glow & Looks" },
+  { id: "overlays", label: "Overlays" },
+  { id: "text_overlays", label: "Text" },
   { id: "favorites", label: "★ Favorites" },
-  { id: "recent", label: "🕒 Recent" },
 ] as const;
 
 export type StudioCategoryTabId = (typeof STUDIO_CATEGORY_TABS)[number]["id"];
@@ -83,7 +79,7 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
   onFilmCraftDragEnd,
 }) => {
   const [localQuery, setLocalQuery] = useState("");
-  const [localView, setLocalView] = useState<StudioCategoryTabId>("viral");
+  const [localView, setLocalView] = useState<StudioCategoryTabId>("all");
   const query = searchQuery !== undefined ? searchQuery : localQuery;
   const view = activeCategory !== undefined ? activeCategory : localView;
   const setView = useCallback(
@@ -119,20 +115,12 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
     if (hasSearch) {
       return searchEffects(allEffects, query);
     }
-    if (view === "viral") {
-      return allEffects.filter((e) => Boolean(VIRAL_BY_ID[e.id]));
-    }
     if (view === "all") {
+      // Viral/Curated creator presets first, followed by catalog filters
       return allEffects;
     }
     if (view === "favorites") {
       return allEffects.filter((e) => favorites.has(e.id));
-    }
-    if (view === "recent") {
-      const rank = new Map(recentIds.map((id, i) => [id, i]));
-      return allEffects
-        .filter((e) => rank.has(e.id))
-        .sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
     }
     if (view === "transitions") {
       return allEffects.filter(
@@ -141,6 +129,40 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
           e.id.startsWith("p0_") ||
           (e.id.startsWith("p1_") && (e.id.includes("whip") || e.id.includes("zoom") || e.id.includes("flash") || e.id.includes("leak") || e.id.includes("glitch"))) ||
           e.category === "time_based"
+      );
+    }
+    if (view === "motion_shake") {
+      return allEffects.filter(
+        (e) =>
+          e.viralGroup === "Motion & Shake" ||
+          e.category === "transform_motion" ||
+          e.id === "p1_shake"
+      );
+    }
+    if (view === "glow_looks") {
+      return allEffects.filter(
+        (e) =>
+          e.viralGroup === "Light & Glow" ||
+          e.viralGroup === "Color & Film" ||
+          e.viralGroup === "Blur" ||
+          e.category === "light_glow" ||
+          e.category === "color_correction" ||
+          e.category === "blur_focus"
+      );
+    }
+    if (view === "overlays") {
+      return allEffects.filter(
+        (e) =>
+          e.viralGroup === "Glitch" ||
+          e.category === "glitch_digital" ||
+          e.category === "noise_texture" ||
+          e.category === "generators_vfx" ||
+          e.id.includes("burn") ||
+          e.id.includes("leak") ||
+          e.id.includes("flash") ||
+          e.id.includes("vhs") ||
+          e.id.includes("crt") ||
+          e.id.includes("grain")
       );
     }
     if (view === "text_overlays") {
@@ -152,37 +174,6 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
           e.id.startsWith("fc_typewriter") ||
           e.id.startsWith("fc_tracking") ||
           e.id.startsWith("fc_glow_flicker")
-      );
-    }
-    if (view === "motion_shake") {
-      return allEffects.filter(
-        (e) =>
-          e.viralGroup === "Motion & Shake" ||
-          e.category === "transform_motion" ||
-          e.id === "p1_shake"
-      );
-    }
-    if (view === "glitch_digital") {
-      return allEffects.filter(
-        (e) => e.viralGroup === "Glitch" || e.category === "glitch_digital" || e.id.startsWith("dist_rgb")
-      );
-    }
-    if (view === "light_glow") {
-      return allEffects.filter(
-        (e) => e.viralGroup === "Light & Glow" || e.category === "light_glow"
-      );
-    }
-    if (view === "blur_focus") {
-      return allEffects.filter(
-        (e) => e.viralGroup === "Blur" || e.category === "blur_focus"
-      );
-    }
-    if (view === "color_film") {
-      return allEffects.filter(
-        (e) =>
-          e.viralGroup === "Color & Film" ||
-          e.category === "color_correction" ||
-          e.category === "noise_texture"
       );
     }
     return allEffects;
@@ -210,8 +201,8 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
     for (const effect of filtered) {
       const groupName = hasSearch
         ? effect.viralGroup || "Search Results"
-        : view === "viral"
-          ? effect.viralGroup || "Viral Pack"
+        : view === "all"
+          ? effect.viralGroup || "Effects"
           : STUDIO_CATEGORY_TABS.find((t) => t.id === view)?.label ?? effect.category;
       const bucket = map.get(groupName);
       if (bucket) bucket.push(effect);
@@ -230,7 +221,7 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
   const renderRows = useCallback(
     (width: number): VirtualRow[] => {
       // Crisp 3-column studio grid by default when center pane >= 500px; graceful 2 or 1 on narrower widths.
-      const cols = width >= 500 ? 3 : width >= 320 ? 2 : 1;
+      const cols = width >= 540 ? 3 : width >= 250 ? 2 : 1;
       const colWidth = (width - GRID_GAP * (cols - 1)) / cols;
       const cardHeight = Math.ceil((colWidth - 16) * (9 / 16) + 46);
       const rows: VirtualRow[] = [];
@@ -327,26 +318,22 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
   return (
     <div
       data-panel="effects"
-      style={{ display: "flex", height: "100%", minHeight: 0, width: "100%", background: studio.surface0 }}
+      style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, width: "100%", background: studio.surface0 }}
     >
-      {/* Left Narrow Category Sidebar */}
-      <aside
+      {/* Slim Horizontal Pill Tabs (fits 280px+ side-dock cleanly) */}
+      <div
         data-testid="fx-category-sidebar"
         style={{
-          width: 146,
           flexShrink: 0,
-          borderRight: `1px solid ${studio.border}`,
-          background: studio.surface1,
-          padding: "10px 8px",
           display: "flex",
-          flexDirection: "column",
-          gap: 3,
-          overflowY: "auto",
+          alignItems: "center",
+          gap: 4,
+          padding: "6px 10px",
+          borderBottom: `1px solid ${studio.border}`,
+          background: studio.surface1,
+          overflowX: "auto",
         }}
       >
-        <div style={{ fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: studio.muted, padding: "0 6px 4px" }}>
-          Categories
-        </div>
         {STUDIO_CATEGORY_TABS.map((tab) => {
           const active = !hasSearch && view === tab.id;
           return (
@@ -363,48 +350,29 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
                 logEvent("info", "catalog", `[ACTION] category tab "${tab.label}" (${tab.id}) -> view switch`);
               }}
               style={{
-                width: "100%",
-                textAlign: "left",
-                padding: "7px 9px",
-                borderRadius: 7,
-                border: `1px solid ${active ? studio.accent : "transparent"}`,
-                background: active ? "rgba(76,141,255,0.16)" : "transparent",
-                color: active ? studio.text : studio.muted,
-                fontSize: 11.5,
+                padding: "4px 9px",
+                borderRadius: 999,
+                border: `1px solid ${active ? studio.accent : studio.border}`,
+                background: active ? "rgba(76,141,255,0.2)" : studio.surface2,
+                color: active ? "#FFFFFF" : studio.muted,
+                fontSize: 10.5,
                 fontWeight: active ? 700 : 500,
                 cursor: "pointer",
                 whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
+                flexShrink: 0,
               }}
             >
               {tab.label}
             </button>
           );
         })}
-      </aside>
+        <span style={{ ...badgeStyle, marginLeft: "auto", flexShrink: 0 }} data-effect-count={filtered.length}>
+          {filtered.length}
+        </span>
+      </div>
 
-      {/* Center 3-Column Card Grid */}
+      {/* Responsive Card Grid */}
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", minHeight: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "8px 12px 4px",
-            flexShrink: 0,
-          }}
-        >
-          <span style={{ fontSize: 11, fontWeight: 700, color: studio.text }}>
-            {hasSearch
-              ? `Search: "${query.trim()}"`
-              : STUDIO_CATEGORY_TABS.find((t) => t.id === view)?.label ?? "Effects"}
-          </span>
-          <span style={{ ...badgeStyle }} data-effect-count={filtered.length}>
-            {filtered.length} of {allEffects.length} FX
-          </span>
-        </div>
-
         {filtered.length === 0 ? (
           <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "12px" }}>
             <div style={emptyStateStyle} data-empty="effects">
@@ -414,7 +382,7 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
             </div>
           </div>
         ) : (
-          <div style={{ flex: 1, minHeight: 0, padding: "4px 12px 12px", display: "flex" }}>
+          <div style={{ flex: 1, minHeight: 0, padding: "6px 10px 10px", display: "flex" }}>
             <VirtualWindow
               key={`${view}|${query}|${groups.length}`}
               renderRows={renderRows}

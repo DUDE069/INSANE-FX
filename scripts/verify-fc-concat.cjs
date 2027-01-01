@@ -87,10 +87,45 @@ check(
 
 const appTsx = fs.readFileSync(path.join(ROOT, "src", "App.tsx"), "utf8");
 check(
-  "App.tsx puts FilmCraft & Concat first and persists preferredTarget + lastExportDir",
-  appTsx.includes('["FilmCraft", "Concat", "Universal"') &&
+  "App.tsx has slim Concat/FilmCraft dock controls and persists preferredTarget + lastExportDir",
+  appTsx.includes('(["Concat", "FilmCraft"] as const)') &&
     appTsx.includes('"insane-fx.preferredTarget"') &&
-    appTsx.includes('"insane-fx.lastExportDir"')
+    appTsx.includes('"insane-fx.lastExportDir"') &&
+    appTsx.includes('data-action="pin-top"') &&
+    appTsx.includes('data-action="toggle-compact"') &&
+    appTsx.includes('data-action="collapse-pill"') &&
+    appTsx.includes('data-action="toggle-drawer"') &&
+    !appTsx.includes("reason=native_one_click_only")
+);
+
+const tauriBridge = fs.readFileSync(path.join(ROOT, "src", "engine", "tauriBridge.ts"), "utf8");
+check(
+  "Bug A: concatImportMedia sends camelCase { filePath, projectPath }",
+  tauriBridge.includes('invoke<ConcatImportResult>("concat_import_media", { filePath, projectPath })') &&
+    tauriBridge.includes('invoke<ConcatApplyResult>("concat_apply_effect"')
+);
+
+const overlayGen = fs.readFileSync(path.join(ROOT, "src-tauri", "src", "overlay_gen.rs"), "utf8");
+check(
+  "Bug B: overlay_gen.rs blocks blank R=G=B=A=0 overlays",
+  overlayGen.includes("pub fn has_alpha_content(") &&
+    overlayGen.includes("if !has_alpha_content(effect_id)")
+);
+
+const effectCard = fs.readFileSync(path.join(ROOT, "src", "components", "EffectCard.tsx"), "utf8");
+check(
+  "Bug C: EffectCard enables smart drag + Tune drawer button",
+  effectCard.includes("Drag Clip") &&
+    effectCard.includes("Drag / Click Apply") &&
+    effectCard.includes("onOpenTweak(effect)")
+);
+
+const tauriConf = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "tauri.conf.json"), "utf8"));
+const win0 = tauriConf.app?.windows?.[0] || {};
+check(
+  "tauri.conf.json supports slim side-dock (minWidth <= 300, minHeight <= 440)",
+  Number(win0.minWidth) <= 300 && Number(win0.minHeight) <= 440,
+  `${win0.width}x${win0.height} (min ${win0.minWidth}x${win0.minHeight})`
 );
 
 check("HOW-TO-ADD-PREVIEWS.md exists", fs.existsSync(path.join(ROOT, "HOW-TO-ADD-PREVIEWS.md")));

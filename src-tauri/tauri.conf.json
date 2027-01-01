@@ -14,10 +14,10 @@
       {
         "label": "main",
         "title": "INSANE-EFFECTS",
-        "width": 1200,
-        "height": 760,
-        "minWidth": 400,
-        "minHeight": 480,
+        "width": 440,
+        "height": 740,
+        "minWidth": 280,
+        "minHeight": 420,
         "visible": true,
         "resizable": true,
         "backgroundColor": "#0E1014"

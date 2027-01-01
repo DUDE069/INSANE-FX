@@ -48,7 +48,12 @@ import {
   exportMlt as bridgeExportMlt,
   materializeNleArtifact,
   aeApplyEffect,
+  concatStatus,
   concatImportMedia,
+  concatApplyEffect,
+  checkCursorOverConcat,
+  setWindowAlwaysOnTop,
+  setWindowDockMode,
   recommendedBlendMode,
   isDesktop,
   copyFilePath,
@@ -130,46 +135,14 @@ const appStyle: React.CSSProperties = {
   fontSize: 12,
 };
 
-const railButton: React.CSSProperties = {
-  width: 44,
-  height: 40,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 2,
-  border: "none",
-  borderRadius: 8,
-  background: "transparent",
-  color: studio.muted,
-  cursor: "pointer",
-  fontSize: 8.5,
-  position: "relative",
-};
-
-const PARAM_CSS = `
-${slimScrollbars}
-.param-control.slider { display:block; }
-.param-control.slider .slider__range { -webkit-appearance:none; appearance:none; height:16px; }
-.param-control.slider .slider__range::-webkit-slider-runnable-track {
-  height:4px; border-radius:2px;
-  background: linear-gradient(90deg, ${studio.accent} var(--progress,0%), #2B3242 var(--progress,0%));
-}
-.param-control.slider .slider__range::-webkit-slider-thumb {
-  -webkit-appearance:none; appearance:none; width:12px; height:12px; margin-top:-4px;
-  border-radius:50%; background:${studio.text}; border:2px solid ${studio.accent}; cursor:grab;
-}
-`;
-
 type RailTab = "effects" | "animations" | "templates" | "looks" | "batch" | "history" | "extras";
 
-const RAIL: Array<{ id: RailTab; label: string; icon: IconName; legacy?: string }> = [
-  { id: "effects", label: "Effects", icon: "effects", legacy: "effects" },
-  { id: "animations", label: "Animate", icon: "animate", legacy: "animations" },
+const TOOL_TABS: Array<{ id: RailTab; label: string; icon: IconName }> = [
+  { id: "animations", label: "Animate", icon: "animate" },
   { id: "templates", label: "Templates", icon: "templates" },
-  { id: "looks", label: "Looks", icon: "looks", legacy: "presets" },
+  { id: "looks", label: "Looks", icon: "looks" },
   { id: "batch", label: "Batch", icon: "batch" },
-  { id: "extras", label: "Tools", icon: "looks" },
+  { id: "extras", label: "Bundle & Tools", icon: "effects" },
   { id: "history", label: "History", icon: "history" },
 ];
 
@@ -183,9 +156,13 @@ export const App: React.FC = () => {
   const logCounts = useSyncExternalStore(subscribeLogsCb, getLogCountsSnapshot);
 
   const [railTab, setRailTab] = useState<RailTab>("effects");
-  const [activeCategory, setActiveCategory] = useState<StudioCategoryTabId>("viral");
+  const [activeCategory, setActiveCategory] = useState<StudioCategoryTabId>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [consoleOpen, setConsoleOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSection, setDrawerSection] = useState<"tune" | "tools" | "keys" | "console">("tune");
+  const [pinnedOnTop, setPinnedOnTop] = useState(false);
+  const [dockMode, setDockMode] = useState<"normal" | "compact" | "pill">("normal");
   const [status, setStatus] = useState("");
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(getFavorites()));
   const [recentIds, setRecentIds] = useState<string[]>(() => getRecents());
@@ -232,6 +209,7 @@ function saveStoredExportDir(filePath: string): void {
   const [nleMode, setNleModeState] = useState<NleMode>(() => loadStoredTarget() ?? getNleMode());
   const manualModeOverrideRef = useRef(loadStoredTarget() !== null);
   const [filmcraftLive, setFilmcraftLive] = useState<boolean | null>(null);
+  const [concatLive, setConcatLive] = useState<boolean | null>(null);
   const [hostContext, setHostContext] = useState<FilmCraftContextSnapshot>({
     live: false,
     sequenceName: null,
@@ -251,7 +229,8 @@ function saveStoredExportDir(filePath: string): void {
     effect: EffectEntry;
     x: number;
     y: number;
-    overFilmCraft: boolean;
+    overTarget: boolean;
+    targetLabel: "Concat" | "FilmCraft";
   } | null>(null);
   const fcDraggingActiveRef = useRef(false);
   const fcDragPollAtRef = useRef(0);
@@ -408,26 +387,32 @@ function saveStoredExportDir(filePath: string): void {
     []
   );
 
-  // Poll FilmCraft context (8s idle TTL cache in Rust) & auto-switch to FilmCraft Live on connect.
+  // Poll FilmCraft (:9886) and Concat (automation.json JSON-RPC) status every 8s.
   useEffect(() => {
     if (!isDesktop()) return;
     let timer: number | null = null;
     const poll = async () => {
       try {
-        const ctx = await filmcraftContext();
-        if (ctx) {
-          const live = Boolean(ctx.live);
-          setFilmcraftLive(live);
-          setHostContext(ctx);
-          if (live && !manualModeOverrideRef.current && getNleMode() !== "FilmCraft") {
+        const [ctxRes, csRes] = await Promise.allSettled([filmcraftContext(), concatStatus()]);
+        const ctx = ctxRes.status === "fulfilled" ? ctxRes.value : null;
+        const cs = csRes.status === "fulfilled" ? csRes.value : null;
+        const fcLive = Boolean(ctx?.live);
+        const ccLive = Boolean(cs?.running);
+        setFilmcraftLive(fcLive);
+        setConcatLive(ccLive);
+        if (ctx) setHostContext(ctx);
+        if (!manualModeOverrideRef.current) {
+          if (ccLive && !fcLive && getNleMode() !== "Concat") {
+            setAdapterNleMode("Concat");
+            setNleModeState("Concat");
+          } else if (fcLive && getNleMode() !== "FilmCraft") {
             setAdapterNleMode("FilmCraft");
             setNleModeState("FilmCraft");
           }
-        } else {
-          setFilmcraftLive(false);
         }
       } catch {
         setFilmcraftLive(false);
+        setConcatLive(false);
       }
       timer = window.setTimeout(poll, 8000);
     };
@@ -508,8 +493,10 @@ function saveStoredExportDir(filePath: string): void {
   }, [toast]);
 
   const openTweak = useCallback((effect: EffectEntry) => {
-    logEvent("info", "ui", `Click effect card '${effect.name}' (${effect.id})`);
+    logEvent("info", "ui", `Open Tune drawer for '${effect.name}' (${effect.id})`);
     setSelectedTweak(effect);
+    setDrawerSection("tune");
+    setDrawerOpen(true);
     const p = effectToPresetDefinition(effect);
     const isAnimatedMotion =
       isFilmCraftRecipe(effect.id) ||
@@ -786,18 +773,41 @@ function saveStoredExportDir(filePath: string): void {
 
   const handleApplyToClipTarget = useCallback(
     (effect: EffectEntry) => {
+      const canFileDrag = isPlayableFileDraggable(effect, nleMode);
+      const resolved = resolvePresetApplyConfig(
+        effect,
+        perPresetOverridesRef.current,
+        reducedFlash,
+        applyPosition
+      );
       if (nleMode === "Concat") {
-        const blend = recommendedBlendMode(effect);
-        void exportEffect(effect, buildCurrentSliders(effect))
-          .then(async (p) => {
-            saveStoredExportDir(p);
-            await refreshCacheStats();
-            const imp = await concatImportMedia(p);
-            const msg = imp.imported
-              ? `✓ Sent to Concat (Blend: ${blend}) -> ${p}`
-              : `✓ Concat overlay ready (Blend: ${blend}) -> ${p}`;
+        if (canFileDrag) {
+          const blend = recommendedBlendMode(effect);
+          void exportEffect(effect, buildCurrentSliders(effect))
+            .then(async (p) => {
+              saveStoredExportDir(p);
+              await refreshCacheStats();
+              const imp = await concatImportMedia(p);
+              const msg = imp.imported
+                ? `✓ Sent to Concat (Blend: ${blend}) -> ${p}`
+                : `✓ Concat overlay ready (Blend: ${blend}) -> ${p}`;
+              setStatus(msg);
+              showToast(msg, "ok");
+            })
+            .catch((err) => {
+              const msg = err instanceof Error ? err.message : String(err);
+              setStatus(msg);
+              showToast(msg, "error");
+            });
+          return;
+        }
+        void concatApplyEffect(effect.id, resolved.sliders, resolved.durationSec, hostContext.playheadSec)
+          .then((res) => {
+            const msg = res.applied
+              ? `✓ Applied ${effect.name} in Concat (${res.concatId})`
+              : "Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card";
             setStatus(msg);
-            showToast(msg, "ok");
+            showToast(msg, res.applied ? "ok" : "warn");
           })
           .catch((err) => {
             const msg = err instanceof Error ? err.message : String(err);
@@ -807,12 +817,6 @@ function saveStoredExportDir(filePath: string): void {
         return;
       }
       if (nleMode === "AfterEffects") {
-        const resolved = resolvePresetApplyConfig(
-          effect,
-          perPresetOverridesRef.current,
-          reducedFlash,
-          applyPosition
-        );
         const blend = recommendedBlendMode(effect);
         void aeApplyEffect(effect, resolved.sliders, resolved.durationSec, fps)
           .then((res) => {
@@ -831,18 +835,21 @@ function saveStoredExportDir(filePath: string): void {
       }
       if (filmcraftLive) {
         void handleApplyToFilmCraft(effect);
-      } else if (isPlayableFileDraggable(effect, nleMode) && isDesktop()) {
+      } else if (canFileDrag && isDesktop()) {
         void exportEffect(effect, buildCurrentSliders(effect)).then(async (p) => {
+          saveStoredExportDir(p);
           await refreshCacheStats();
           const msg = `✓ Rendered ${effect.name} -> ${p}`;
           setStatus(msg);
           showToast(msg, "ok");
         });
       } else {
-        void handleBakeToClip(effect);
+        const msg = "Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card";
+        setStatus(msg);
+        showToast(msg, "warn");
       }
     },
-    [nleMode, fps, reducedFlash, applyPosition, filmcraftLive, handleApplyToFilmCraft, handleBakeToClip, buildCurrentSliders, refreshCacheStats, showToast]
+    [nleMode, fps, reducedFlash, applyPosition, hostContext.playheadSec, filmcraftLive, handleApplyToFilmCraft, buildCurrentSliders, refreshCacheStats, showToast]
   );
 
   const handleApplyToCutTarget = useCallback(
@@ -932,20 +939,16 @@ function saveStoredExportDir(filePath: string): void {
     (effect: EffectEntry): Promise<void> =>
       (async () => {
         if (!isPlayableFileDraggable(effect, nleMode)) {
-          logEvent(
-            "info",
-            "ui",
-            `Drag attempted on native/keyframe card '${effect.id}' (mode=${nleMode}, reason=native_one_click_only)`
-          );
-          const msg = "Native FilmCraft effects apply with 1 click — click ⚡ Apply to Clip (or double-click card)";
-          setStatus(msg);
-          showToast(msg, "warn");
+          // Non-overlay effects use Universal Smart Pointer Drag (handleFilmCraftDragStart/End)
+          // or direct click-apply. Never produce blank transparent overlays.
+          handleApplyToClipTarget(effect);
           return;
         }
         logEvent("info", "ui", `Drag started on playable overlay '${effect.id}' (mode=${nleMode})`);
         try {
-          showToast("Ready to drop overlay into editor", "ok");
+          showToast("Drag onto Concat or FilmCraft timeline", "ok");
           const path = await startNativeDrag(effect, buildCurrentSliders(effect));
+          saveStoredExportDir(path);
           await refreshCacheStats();
           setStatus(`Drag file: ${path}`);
         } catch (err) {
@@ -955,55 +958,105 @@ function saveStoredExportDir(filePath: string): void {
           showToast(msg, "warn");
         }
       })(),
-    [nleMode, buildCurrentSliders, refreshCacheStats, showToast]
+    [nleMode, buildCurrentSliders, refreshCacheStats, showToast, handleApplyToClipTarget]
   );
+
+  const probeDragTarget = useCallback(async (): Promise<{
+    overTarget: boolean;
+    targetLabel: "Concat" | "FilmCraft";
+  }> => {
+    if (nleMode === "Concat") {
+      const hit = await checkCursorOverConcat();
+      if (hit.overConcat) return { overTarget: true, targetLabel: "Concat" };
+      const fcHit = await checkCursorOverFilmCraft();
+      if (fcHit.overFilmCraft) return { overTarget: true, targetLabel: "FilmCraft" };
+      return { overTarget: false, targetLabel: "Concat" };
+    }
+    const fcHit = await checkCursorOverFilmCraft();
+    if (fcHit.overFilmCraft) return { overTarget: true, targetLabel: "FilmCraft" };
+    const ccHit = await checkCursorOverConcat();
+    if (ccHit.overConcat) return { overTarget: true, targetLabel: "Concat" };
+    return { overTarget: false, targetLabel: "FilmCraft" };
+  }, [nleMode]);
 
   const handleFilmCraftDragStart = useCallback(
     (effect: EffectEntry, x: number, y: number) => {
       fcDraggingActiveRef.current = true;
       fcDragPollAtRef.current = 0;
-      setFcDragState({ effect, x, y, overFilmCraft: false });
-      logEvent("info", "ui", `Drag started on FilmCraft card '${effect.id}' (mode=${nleMode})`);
-      void checkCursorOverFilmCraft().then((hit) => {
+      const defaultTarget: "Concat" | "FilmCraft" = nleMode === "Concat" ? "Concat" : "FilmCraft";
+      setFcDragState({ effect, x, y, overTarget: false, targetLabel: defaultTarget });
+      logEvent("info", "ui", `Smart drag started on '${effect.id}' (mode=${nleMode})`);
+      void probeDragTarget().then((hit) => {
         if (!fcDraggingActiveRef.current) return;
         setFcDragState((prev) =>
-          prev && prev.effect.id === effect.id ? { ...prev, overFilmCraft: hit.overFilmCraft } : prev
+          prev && prev.effect.id === effect.id
+            ? { ...prev, overTarget: hit.overTarget, targetLabel: hit.targetLabel }
+            : prev
         );
       });
     },
-    [nleMode]
+    [nleMode, probeDragTarget]
   );
 
-  const handleFilmCraftDragMove = useCallback((x: number, y: number) => {
-    setFcDragState((prev) => (prev ? { ...prev, x, y } : prev));
-    const now = performance.now();
-    if (now - fcDragPollAtRef.current < 75) return;
-    fcDragPollAtRef.current = now;
-    void checkCursorOverFilmCraft().then((hit) => {
-      if (!fcDraggingActiveRef.current) return;
-      setFcDragState((prev) => (prev ? { ...prev, overFilmCraft: hit.overFilmCraft } : prev));
-    });
-  }, []);
+  const handleFilmCraftDragMove = useCallback(
+    (x: number, y: number) => {
+      setFcDragState((prev) => (prev ? { ...prev, x, y } : prev));
+      const now = performance.now();
+      if (now - fcDragPollAtRef.current < 75) return;
+      fcDragPollAtRef.current = now;
+      void probeDragTarget().then((hit) => {
+        if (!fcDraggingActiveRef.current) return;
+        setFcDragState((prev) =>
+          prev ? { ...prev, overTarget: hit.overTarget, targetLabel: hit.targetLabel } : prev
+        );
+      });
+    },
+    [probeDragTarget]
+  );
 
   const handleFilmCraftDragEnd = useCallback(
     (effect: EffectEntry, _x: number, _y: number, cancelled: boolean) => {
       fcDraggingActiveRef.current = false;
       setFcDragState(null);
       if (cancelled) {
-        logEvent("info", "ui", `Drag cancelled outside FilmCraft (${effect.id})`);
+        logEvent("info", "ui", `Smart drag cancelled (${effect.id})`);
         return;
       }
       void (async () => {
-        const hit = await checkCursorOverFilmCraft();
-        if (hit.overFilmCraft) {
-          logEvent("info", "ui", `Dropped '${effect.id}' onto FilmCraft window -> applied`);
-          await handleApplyToFilmCraft(effect);
+        const hit = await probeDragTarget();
+        if (hit.overTarget) {
+          if (hit.targetLabel === "Concat") {
+            const resolved = resolvePresetApplyConfig(
+              effect,
+              perPresetOverridesRef.current,
+              reducedFlash,
+              applyPosition
+            );
+            const res = await concatApplyEffect(
+              effect.id,
+              resolved.sliders,
+              resolved.durationSec,
+              hostContext.playheadSec
+            );
+            const msg = res.applied
+              ? `✓ Dropped '${effect.name}' on Concat (${res.concatId})`
+              : "Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card";
+            setStatus(msg);
+            showToast(msg, res.applied ? "ok" : "warn");
+          } else if (filmcraftLive) {
+            logEvent("info", "ui", `Dropped '${effect.id}' onto FilmCraft window -> applied`);
+            await handleApplyToFilmCraft(effect);
+          } else {
+            const msg = "Open Concat or FilmCraft to apply native transitions, or drop a Visual Overlay card";
+            setStatus(msg);
+            showToast(msg, "warn");
+          }
         } else {
-          logEvent("info", "ui", `Drag cancelled outside FilmCraft (${effect.id})`);
+          logEvent("info", "ui", `Smart drag released outside editor (${effect.id})`);
         }
       })();
     },
-    [handleApplyToFilmCraft]
+    [probeDragTarget, reducedFlash, applyPosition, hostContext.playheadSec, filmcraftLive, handleApplyToFilmCraft, showToast]
   );
 
   const handleCopyFile = useCallback(async (effect: EffectEntry) => {
@@ -1338,537 +1391,759 @@ function saveStoredExportDir(filePath: string): void {
   }, [setEasing, applyTemplate, saveAnimatedPreset, previewMode, selectNleMode, consoleOpen, setPreviewMode]);
 
   const cacheMb = cacheStats ? (cacheStats.totalBytes / (1024 * 1024)).toFixed(1) : "0.0";
-  const concernsCount = getConcerns().length;
+  const concernsCount = getConcerns().length + logCounts.errors;
+  const activeTargetLive = nleMode === "Concat" ? concatLive === true : filmcraftLive === true;
+
+  const toggleAlwaysOnTop = useCallback(() => {
+    setPinnedOnTop((prev) => {
+      const next = !prev;
+      void setWindowAlwaysOnTop(next);
+      return next;
+    });
+  }, []);
+
+  const switchDockMode = useCallback((next: "normal" | "compact" | "pill") => {
+    setDockMode(next);
+    if (next === "pill") setDrawerOpen(false);
+    void setWindowDockMode(next);
+  }, []);
+
+  if (dockMode === "pill") {
+    return (
+      <div
+        data-testid="dock-pill-view"
+        style={{
+          ...appStyle,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 10px",
+          gap: 8,
+          background: studio.surface0,
+          border: `1px solid ${studio.border}`,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: 999,
+              background: activeTargetLive ? studio.ok : studio.muted,
+              flexShrink: 0,
+            }}
+          />
+          <span style={{ fontWeight: 800, fontSize: 11.5, letterSpacing: "0.06em", whiteSpace: "nowrap" }}>
+            INSANE-<span style={{ color: studio.accent }}>FX</span>
+          </span>
+          <span style={{ fontSize: 10.5, color: studio.muted, whiteSpace: "nowrap" }}>· {nleMode}</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <button
+            type="button"
+            data-action="pin-top"
+            onClick={toggleAlwaysOnTop}
+            title={pinnedOnTop ? "Unpin Always on Top" : "Pin Always on Top"}
+            style={{
+              height: 26,
+              padding: "0 7px",
+              borderRadius: 6,
+              border: `1px solid ${pinnedOnTop ? studio.accent : studio.border}`,
+              background: pinnedOnTop ? "rgba(76,141,255,0.2)" : studio.surface2,
+              color: studio.text,
+              fontSize: 11,
+              cursor: "pointer",
+            }}
+          >
+            📌
+          </button>
+          <button
+            type="button"
+            data-action="expand-dock"
+            onClick={() => switchDockMode("compact")}
+            style={{
+              height: 26,
+              padding: "0 10px",
+              borderRadius: 6,
+              border: `1px solid ${studio.accent}`,
+              background: studio.accent,
+              color: "#fff",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Expand
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={appStyle}>
-      <style>{PARAM_CSS}</style>
-
-      {/* Compact 48px Studio Top Bar (NO Always-on-Top / Pin button) */}
+      {/* Slim CapCut-Style Companion Top Bar */}
       <header
         data-testid="studio-topbar"
         style={{
-          height: 48,
+          height: 42,
           flexShrink: 0,
           display: "flex",
           alignItems: "center",
-          gap: 8,
-          padding: "0 12px",
+          justifyContent: "space-between",
+          gap: 6,
+          padding: "0 8px",
           borderBottom: `1px solid ${studio.border}`,
           background: studio.surface0,
         }}
       >
-        <span data-brand="insane-effects" style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.07em", color: studio.text, whiteSpace: "nowrap" }}>
-          INSANE-<span style={{ color: studio.accent }}>EFFECTS</span>
-        </span>
-
-        {/* Live Host Status Pill */}
-        <button
-          type="button"
-          data-action="filmcraft-status"
-          data-testid="host-status-bar"
-          onClick={() => {
-            void filmcraftContext().then((ctx) => {
-              const live = Boolean(ctx?.live);
-              setFilmcraftLive(live);
-              if (ctx) setHostContext(ctx);
-              if (live && !manualModeOverrideRef.current) selectNleMode("FilmCraft", false);
-            });
-          }}
-          title="Refresh FilmCraft :9886 connection context"
-          style={{
-            height: 28,
-            padding: "0 10px",
-            borderRadius: 999,
-            border: `1px solid ${filmcraftLive === true ? "rgba(52,211,153,0.5)" : studio.border}`,
-            background: filmcraftLive === true ? "rgba(52,211,153,0.12)" : studio.surface2,
-            color: filmcraftLive === true ? studio.ok : studio.muted,
-            fontSize: 11,
-            fontWeight: 600,
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span>{filmcraftLive === true ? "🟢" : "⚪"}</span>
-          <span>
-            {filmcraftLive === true
-              ? `FilmCraft · ${hostContext.sequenceName ?? "Active Seq"} · ${hostContext.fps || fps}fps`
-              : "Offline (Export)"}
-          </span>
-        </button>
-
-        {/* Clean Mode Switch + NLE target pills */}
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            borderRadius: 7,
-            border: `1px solid ${studio.border}`,
-            background: studio.surface1,
-            padding: 2,
-            gap: 2,
-          }}
-        >
-          {(["FilmCraft", "Concat", "Universal", "Premiere", "Kdenlive", "CapCut"] as const).map((m) => {
-            const active = nleMode === m;
-            return (
-              <button
-                key={m}
-                type="button"
-                data-nle-mode={m}
-                data-active={active ? "true" : "false"}
-                onClick={() => selectNleMode(m, true)}
-                title={NLE_CAPABILITIES[m].note}
-                style={{
-                  height: 22,
-                  padding: "0 7px",
-                  borderRadius: 5,
-                  border: "none",
-                  background: active ? studio.accent : "transparent",
-                  color: active ? "#fff" : studio.muted,
-                  fontSize: 10,
-                  fontWeight: active ? 700 : 500,
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {m === "FilmCraft" ? "FilmCraft Live" : m === "Concat" ? "Concat" : m === "Universal" ? "Export" : m}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Prominent Search Box */}
-        <div style={{ flex: "1 1 140px", minWidth: 120, maxWidth: 300, position: "relative", overflow: "hidden" }}>
-          <input
-            ref={searchRef}
-            data-testid="effects-search"
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              if (railTab !== "effects") setRailTab("effects");
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setSearchQuery("");
-            }}
-            placeholder="Search shake, whip, glitch, velocity… (Ctrl+K)"
-            aria-label="Search effects"
+        <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+          <span
+            data-brand="insane-effects"
             style={{
-              boxSizing: "border-box",
-              width: "100%",
-              height: 30,
-              borderRadius: 7,
-              border: `1px solid ${searchQuery ? studio.accent : studio.border}`,
-              background: studio.surface2,
+              fontWeight: 800,
+              fontSize: 12,
+              letterSpacing: "0.06em",
               color: studio.text,
-              padding: "0 26px 0 10px",
-              fontSize: 11.5,
-              outline: "none",
+              whiteSpace: "nowrap",
             }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              style={{
-                position: "absolute",
-                right: 6,
-                top: 5,
-                border: "none",
-                background: "transparent",
-                color: studio.muted,
-                cursor: "pointer",
-                fontSize: 12,
-              }}
-            >
-              ✕
-            </button>
-          )}
+          >
+            INSANE-<span style={{ color: studio.accent }}>FX</span>
+          </span>
+
+          {/* Target Segmented Toggle: [ Concat | FilmCraft ] */}
+          <div
+            data-testid="host-status-bar"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              borderRadius: 7,
+              border: `1px solid ${studio.border}`,
+              background: studio.surface1,
+              padding: 2,
+              gap: 2,
+            }}
+          >
+            {(["Concat", "FilmCraft"] as const).map((m) => {
+              const active = nleMode === m;
+              const live = m === "Concat" ? concatLive === true : filmcraftLive === true;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  data-nle-mode={m}
+                  data-active={active ? "true" : "false"}
+                  onClick={() => {
+                    selectNleMode(m, true);
+                    if (m === "Concat") {
+                      void concatStatus().then((cs) => setConcatLive(Boolean(cs?.running)));
+                    } else {
+                      void filmcraftContext().then((ctx) => {
+                        setFilmcraftLive(Boolean(ctx?.live));
+                        if (ctx) setHostContext(ctx);
+                      });
+                    }
+                  }}
+                  title={NLE_CAPABILITIES[m].note}
+                  style={{
+                    height: 24,
+                    padding: "0 8px",
+                    borderRadius: 5,
+                    border: "none",
+                    background: active ? studio.accent : "transparent",
+                    color: active ? "#fff" : studio.muted,
+                    fontSize: 10.5,
+                    fontWeight: active ? 700 : 600,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: 999,
+                      background: live ? "#34D399" : "#64748B",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>{m}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Cache Meter + Clear Cache */}
-        <div
-          data-testid="cache-meter"
-          style={{
-            flexShrink: 0,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 5,
-            height: 28,
-            padding: "0 8px",
-            borderRadius: 7,
-            border: `1px solid ${studio.border}`,
-            background: studio.surface1,
-            fontSize: 10,
-            color: studio.muted,
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span>Cache: {cacheMb} MB</span>
+        {/* Right Window Controls: Always-on-Top, Compact/Collapse Dock, Tools Drawer */}
+        <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
           <button
             type="button"
-            data-action="clear-cache"
-            onClick={() => void handleClearCache()}
+            data-action="pin-top"
+            data-active={pinnedOnTop ? "true" : "false"}
+            onClick={toggleAlwaysOnTop}
+            title={pinnedOnTop ? "Unpin Always-on-Top" : "Pin Always-on-Top beside editor"}
             style={{
-              border: "none",
-              borderRadius: 4,
-              background: studio.surface2,
-              color: studio.text,
-              fontSize: 9.5,
-              fontWeight: 700,
-              padding: "2px 6px",
+              height: 26,
+              padding: "0 7px",
+              borderRadius: 6,
+              border: `1px solid ${pinnedOnTop ? studio.accent : studio.border}`,
+              background: pinnedOnTop ? "rgba(76,141,255,0.22)" : studio.surface2,
+              color: pinnedOnTop ? "#fff" : studio.muted,
+              fontSize: 11,
               cursor: "pointer",
             }}
           >
-            Clear
+            📌
           </button>
-        </div>
 
-        {/* Compact Drawer Buttons */}
-        <button
-          type="button"
-          onClick={() => setRailTab(railTab === "extras" ? "effects" : "extras")}
-          style={{
-            height: 28,
-            padding: "0 9px",
-            borderRadius: 7,
-            border: `1px solid ${railTab === "extras" ? studio.accent : studio.border}`,
-            background: railTab === "extras" ? "rgba(76,141,255,0.18)" : studio.surface2,
-            color: studio.text,
-            fontSize: 10.5,
-            fontWeight: 600,
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Power Tools
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setRailTab("extras");
-            patchWorkspaceState({ activeTab: "extras", extrasTab: "bundle" });
-          }}
-          style={{
-            height: 28,
-            padding: "0 9px",
-            borderRadius: 7,
-            border: `1px solid ${studio.border}`,
-            background: studio.surface2,
-            color: studio.cyan,
-            fontSize: 10.5,
-            fontWeight: 700,
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Export Bundle
-        </button>
-
-        <button
-          type="button"
-          data-action="toggle-console"
-          data-testid="console-toggle"
-          onClick={() => setConsoleOpen((v) => !v)}
-          style={{
-            height: 28,
-            padding: "0 9px",
-            borderRadius: 7,
-            border: `1px solid ${consoleOpen ? studio.accent : concernsCount > 0 || logCounts.errors > 0 ? studio.danger : studio.border}`,
-            background: consoleOpen ? "rgba(76,141,255,0.18)" : studio.surface2,
-            color: studio.text,
-            fontSize: 10.5,
-            fontWeight: 600,
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 5,
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span>Console</span>
-          {(concernsCount > 0 || logCounts.errors > 0) && (
-            <span
-              data-testid="status-concern-count"
-              style={{
-                background: studio.danger,
-                color: "#fff",
-                borderRadius: 999,
-                padding: "0 5px",
-                fontSize: 9,
-                fontWeight: 700,
-              }}
-            >
-              {concernsCount + logCounts.errors}
-            </span>
-          )}
-        </button>
-      </header>
-
-      {/* Main 3-Pane Studio Body */}
-      <div style={{ flex: 1, minHeight: 0, display: "flex", position: "relative" }}>
-        {/* Compact Icon Tool Rail */}
-        <nav
-          data-panel="rail"
-          style={{
-            width: 54,
-            flexShrink: 0,
-            borderRight: `1px solid ${studio.border}`,
-            background: studio.surface1,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            paddingTop: 8,
-            gap: 4,
-          }}
-        >
-          {RAIL.map((item) => {
-            const active = railTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                data-left-tab={item.legacy ?? item.id}
-                data-rail-tab={item.id}
-                aria-label={item.label}
-                title={item.label}
-                onClick={() => {
-                  setRailTab(item.id);
-                  patchWorkspaceState({ activeTab: item.id });
-                }}
-                style={{
-                  ...railButton,
-                  color: active ? studio.accent : studio.muted,
-                  background: active ? "rgba(76,141,255,0.14)" : "transparent",
-                }}
-              >
-                <Icon name={item.icon} size={17} active={active} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-          <span style={{ flex: 1 }} />
           <button
             type="button"
-            data-action="toggle-timeline"
-            title="Toggle keyframe timeline"
-            onClick={() => setTimelineOpen((v) => !v)}
-            style={{ ...railButton, color: timelineOpen ? studio.keyframe : studio.muted }}
+            data-action="toggle-compact"
+            onClick={() => switchDockMode(dockMode === "compact" ? "normal" : "compact")}
+            title={dockMode === "compact" ? "Restore wider view" : "Snap to slim side-dock (340px)"}
+            style={{
+              height: 26,
+              padding: "0 7px",
+              borderRadius: 6,
+              border: `1px solid ${dockMode === "compact" ? studio.accent : studio.border}`,
+              background: dockMode === "compact" ? "rgba(76,141,255,0.18)" : studio.surface2,
+              color: studio.text,
+              fontSize: 10.5,
+              fontWeight: 600,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
           >
-            <Icon name="keyframe" size={17} />
-            <span>Keys</span>
+            {dockMode === "compact" ? "Wide" : "Dock"}
           </button>
-        </nav>
 
-        {/* Center Studio Stage (EffectsPanel has Left Category Rail + 3-Col Grid) */}
-        <main
-          data-panel="center"
-          style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", minHeight: 0, position: "relative" }}
-        >
-          <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
-            {railTab === "effects" && (
-              <EffectsPanel
-                scene="portrait"
-                favorites={favorites}
-                recentIds={recentIds}
-                selectedEffectId={selectedTweak?.id ?? null}
-                activeCategory={activeCategory}
-                onCategoryChange={setActiveCategory}
-                searchQuery={searchQuery}
-                onSearchQueryChange={setSearchQuery}
-                onToggleFavorite={toggleFavorite}
-                onHover={handleHover}
-                onApply={(eff) => handleApplyToClipTarget(eff)}
-                onOpenTweak={openTweak}
-                onCopyFile={handleCopyFile}
-                onRevealFile={handleRevealFile}
-                onDragStart={handleDragStart}
-                onHoverWarm={handleHoverWarm}
-                searchRef={searchRef}
-                filmcraftLive={filmcraftLive === true}
-                nleMode={nleMode}
-                extraEffects={userPresets}
-                onApplyToFilmCraft={(eff) => void handleApplyToFilmCraft(eff)}
-                onBakeToClip={handleBakeToClip}
-                onFilmCraftDragStart={handleFilmCraftDragStart}
-                onFilmCraftDragMove={handleFilmCraftDragMove}
-                onFilmCraftDragEnd={handleFilmCraftDragEnd}
-              />
-            )}
-            {railTab === "animations" && <div style={{ flex: 1, padding: 12, overflowY: "auto" }}><AnimationsPanel onStatus={setStatus} /></div>}
-            {railTab === "templates" && <div style={{ flex: 1, padding: 12, overflowY: "auto" }}><TemplatesPanel onApply={applyTemplate} /></div>}
-            {railTab === "looks" && <div style={{ flex: 1, padding: 12, overflowY: "auto" }}><LooksPanel doc={doc} onApply={applyDocument} /></div>}
-            {railTab === "batch" && <div style={{ flex: 1, padding: 12, overflowY: "auto" }}><BatchPanel doc={doc} onStatus={setStatus} /></div>}
-            {railTab === "history" && <div style={{ flex: 1, padding: 12, overflowY: "auto" }}><HistoryPanel doc={doc} onApply={applyDocument} /></div>}
-            {railTab === "extras" && (
-              <div style={{ flex: 1, overflowY: "auto" }}>
-                <ExtrasPanel
-                  onStatus={setStatus}
-                  doc={doc}
-                  selectedEffect={selectedEffect}
-                  frame={frame}
-                  onScrub={setFrame}
-                  onToggleKf={() => setTimelineOpen(true)}
-                  filmcraftLive={filmcraftLive === true}
-                  hostContext={hostContext}
-                  workspaceState={workspaceState}
-                  onWorkspacePatch={patchWorkspaceState}
-                  nleMode={nleMode}
-                />
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            data-action="collapse-pill"
+            onClick={() => switchDockMode("pill")}
+            title="Collapse to mini floating bar"
+            style={{
+              height: 26,
+              padding: "0 7px",
+              borderRadius: 6,
+              border: `1px solid ${studio.border}`,
+              background: studio.surface2,
+              color: studio.muted,
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            ▬
+          </button>
 
-          {status && (
-            <div
-              data-status-line
-              style={{
-                padding: "4px 12px",
-                borderTop: `1px solid ${studio.border}`,
-                background: studio.surface1,
-                fontSize: 10,
-                color: studio.muted,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {status}
-            </div>
-          )}
-
-          {timelineOpen && (
-            <div style={{ height: 160, flexShrink: 0, borderTop: `1px solid ${studio.border}` }}>
-              <TimelinePanel
-                doc={doc}
-                frame={frame}
-                playing={playing}
-                loop={false}
-                onScrub={setFrame}
-                onTogglePlay={() => setPlaying((p) => !p)}
-                onToggleLoop={() => undefined}
-                onSetEasing={setEasing}
-                onAddKeyframe={() => {
-                  if (!selectedEffect) return;
-                  const key = Object.keys(selectedEffect.params)[0];
-                  if (key) addKeyframe(key, selectedEffect.params[key].value);
+          <button
+            type="button"
+            data-action="toggle-drawer"
+            data-testid="drawer-toggle"
+            onClick={() => setDrawerOpen((v) => !v)}
+            title="Open Inspector, Curves, Bundle & Console Drawer"
+            style={{
+              height: 26,
+              padding: "0 8px",
+              borderRadius: 6,
+              border: `1px solid ${drawerOpen ? studio.accent : concernsCount > 0 ? studio.danger : studio.border}`,
+              background: drawerOpen ? "rgba(76,141,255,0.22)" : studio.surface2,
+              color: studio.text,
+              fontSize: 10.5,
+              fontWeight: 600,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span>⚙</span>
+            {concernsCount > 0 && (
+              <span
+                data-testid="status-concern-count"
+                style={{
+                  background: studio.danger,
+                  color: "#fff",
+                  borderRadius: 999,
+                  padding: "0 4px",
+                  fontSize: 9,
+                  fontWeight: 700,
                 }}
-              />
-            </div>
-          )}
+              >
+                {concernsCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </header>
 
-          {consoleOpen && (
-            <div style={{ height: 210, flexShrink: 0, borderTop: `1px solid ${studio.border}` }}>
-              <ConsolePanel onClose={() => setConsoleOpen(false)} />
-            </div>
-          )}
+      {/* Compact Search Bar */}
+      <div
+        style={{
+          flexShrink: 0,
+          padding: "6px 8px 4px",
+          background: studio.surface0,
+          borderBottom: `1px solid ${studio.border}`,
+          position: "relative",
+        }}
+      >
+        <input
+          ref={searchRef}
+          data-testid="effects-search"
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setSearchQuery("");
+          }}
+          placeholder="Search shake, whip, zoom, glow, VHS… (Ctrl+K)"
+          aria-label="Search effects"
+          style={{
+            boxSizing: "border-box",
+            width: "100%",
+            height: 29,
+            borderRadius: 7,
+            border: `1px solid ${searchQuery ? studio.accent : studio.border}`,
+            background: studio.surface2,
+            color: studio.text,
+            padding: "0 26px 0 10px",
+            fontSize: 11.5,
+            outline: "none",
+          }}
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery("")}
+            aria-label="Clear search"
+            style={{
+              position: "absolute",
+              right: 14,
+              top: 10,
+              border: "none",
+              background: "transparent",
+              color: studio.muted,
+              cursor: "pointer",
+              fontSize: 12,
+            }}
+          >
+            ✕
+          </button>
+        )}
+      </div>
 
-          {toast && (
-            <div
-              data-testid="fx-toast"
-              role="status"
+      {/* Main Clean Companion Body (Effects Grid 100% height by default) */}
+      <main
+        data-panel="center"
+        style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", position: "relative" }}
+      >
+        <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
+          <EffectsPanel
+            scene="portrait"
+            favorites={favorites}
+            recentIds={recentIds}
+            selectedEffectId={selectedTweak?.id ?? null}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            onToggleFavorite={toggleFavorite}
+            onHover={handleHover}
+            onApply={(eff) => handleApplyToClipTarget(eff)}
+            onOpenTweak={openTweak}
+            onCopyFile={handleCopyFile}
+            onRevealFile={handleRevealFile}
+            onDragStart={handleDragStart}
+            onHoverWarm={handleHoverWarm}
+            searchRef={searchRef}
+            filmcraftLive={filmcraftLive === true}
+            nleMode={nleMode}
+            extraEffects={userPresets}
+            onApplyToFilmCraft={(eff) => void handleApplyToFilmCraft(eff)}
+            onBakeToClip={handleBakeToClip}
+            onFilmCraftDragStart={handleFilmCraftDragStart}
+            onFilmCraftDragMove={handleFilmCraftDragMove}
+            onFilmCraftDragEnd={handleFilmCraftDragEnd}
+          />
+        </div>
+
+        {status && (
+          <div
+            data-status-line
+            style={{
+              padding: "4px 10px",
+              borderTop: `1px solid ${studio.border}`,
+              background: studio.surface1,
+              fontSize: 10,
+              color: studio.muted,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {status}
+          </div>
+        )}
+
+        {toast && (
+          <div
+            data-testid="fx-toast"
+            role="status"
+            style={{
+              position: "absolute",
+              bottom: 14,
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 45,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              padding: "7px 12px",
+              borderRadius: 8,
+              border: `1px solid ${toast.tone === "ok" ? studio.ok : toast.tone === "error" ? studio.danger : studio.amber}`,
+              background: "rgba(14, 16, 20, 0.96)",
+              color: studio.text,
+              fontSize: 11.5,
+              fontWeight: 600,
+              boxShadow: "0 8px 24px rgba(0,0,0,0.55)",
+              maxWidth: "92%",
+            }}
+          >
+            <span>{toast.message}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss notification"
+              style={{ border: "none", background: "transparent", color: studio.muted, cursor: "pointer" }}
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        {/* Hidden-by-Default Slide-Over Drawer (Inspector / Power Tools / Keyframes / Console) */}
+        {drawerOpen && (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 35,
+              background: "rgba(0,0,0,0.45)",
+              display: "flex",
+              justifyContent: "flex-end",
+            }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setDrawerOpen(false);
+            }}
+          >
+            <aside
+              data-panel="right"
               style={{
-                position: "absolute",
-                bottom: 14,
-                left: "50%",
-                transform: "translateX(-50%)",
-                zIndex: 40,
+                width: "min(344px, 94vw)",
+                height: "100%",
+                background: studio.surface0,
+                borderLeft: `1px solid ${studio.border}`,
+                boxShadow: "-12px 0 32px rgba(0,0,0,0.65)",
                 display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "8px 14px",
-                borderRadius: 8,
-                border: `1px solid ${toast.tone === "ok" ? studio.ok : toast.tone === "error" ? studio.danger : studio.amber}`,
-                background: "rgba(14, 16, 20, 0.95)",
-                color: studio.text,
-                fontSize: 12,
-                fontWeight: 600,
-                boxShadow: "0 8px 24px rgba(0,0,0,0.5)",
-                maxWidth: "88%",
+                flexDirection: "column",
+                minHeight: 0,
               }}
             >
-              <span>{toast.message}</span>
-              <button
-                type="button"
-                onClick={() => setToast(null)}
-                aria-label="Dismiss notification"
-                style={{ border: "none", background: "transparent", color: studio.muted, cursor: "pointer" }}
+              {/* Drawer Section Header */}
+              <div
+                style={{
+                  height: 36,
+                  flexShrink: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "0 8px",
+                  borderBottom: `1px solid ${studio.border}`,
+                  background: studio.surface1,
+                }}
               >
-                ✕
-              </button>
-            </div>
-          )}
-        </main>
+                {(
+                  [
+                    { id: "tune", label: "Tune" },
+                    { id: "tools", label: "Tools" },
+                    { id: "keys", label: "Keys" },
+                    { id: "console", label: `Console${concernsCount > 0 ? ` (${concernsCount})` : ""}` },
+                  ] as const
+                ).map((tab) => {
+                  const active = drawerSection === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      data-action={tab.id === "console" ? "toggle-console" : `drawer-${tab.id}`}
+                      data-testid={tab.id === "console" ? "console-toggle" : undefined}
+                      onClick={() => {
+                        setDrawerSection(tab.id);
+                        setConsoleOpen(tab.id === "console");
+                        setTimelineOpen(tab.id === "keys");
+                      }}
+                      style={{
+                        height: 24,
+                        padding: "0 8px",
+                        borderRadius: 5,
+                        border: "none",
+                        background: active ? studio.accent : "transparent",
+                        color: active ? "#fff" : studio.muted,
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+                <span style={{ flex: 1 }} />
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close drawer"
+                  style={{
+                    border: "none",
+                    background: "transparent",
+                    color: studio.muted,
+                    fontSize: 13,
+                    cursor: "pointer",
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
 
-        {/* Right Fixed-Width Inspector */}
-        <aside
-          data-panel="right"
-          style={{
-            width: 336,
-            flexShrink: 0,
-            borderLeft: `1px solid ${studio.border}`,
-            minHeight: 0,
-          }}
-        >
-          <Inspector
-            effect={selectedTweak}
-            instance={selectedEffect}
-            doc={doc}
-            frame={frame}
-            playing={playing}
-            previewMode={previewMode}
-            onPreviewModeChange={setPreviewMode}
-            onTogglePlay={() => setPlaying((p) => !p)}
-            onSetPlaying={setPlaying}
-            fps={fps}
-            nleMode={nleMode}
-            filmcraftLive={filmcraftLive === true}
-            selectedClipId={hostContext.selectedClip}
-            selectedClipName={hostContext.selectedClipName}
-            playheadSec={hostContext.playheadSec}
-            applyPosition={applyPosition}
-            onApplyPositionChange={setApplyPosition}
-            reducedFlash={reducedFlash}
-            presetDurationSec={activePresetConfig?.durationSec}
-            presetEasing={activePresetConfig?.easing}
-            sliderOverrides={activePresetConfig?.sliders ?? {}}
-            appliedFilmcraft={appliedFilmcraft}
-            onRemoveFromFilmCraft={(item) => void handleRemoveFromFilmCraft(item)}
-            onJumpToEffect={(item) => void handleJumpToFilmCraftEffect(item)}
-            onSliderOverrideChange={(key, value) => setParam(key, value)}
-            onReducedFlashChange={(next) => {
-              setReducedFlash(next);
-              persistPrefs(favorites, recentIds, next);
-            }}
-            onPresetDurationChange={(sec) => {
-              if (!selectedTweak) return;
-              updateScopedPresetOverride(selectedTweak.id, (prev) => ({ ...prev, durationSec: sec }));
-            }}
-            onPresetEasingChange={(easing) => {
-              if (!selectedTweak) return;
-              updateScopedPresetOverride(selectedTweak.id, (prev) => ({ ...prev, easing }));
-            }}
-            onScrubFrame={setFrame}
-            onApplyToClipTarget={handleApplyToClipTarget}
-            onApplyToCutTarget={(eff) => void handleApplyToCutTarget(eff)}
-            onApplyToPlayheadTarget={(eff) => void handleApplyToPlayheadTarget(eff)}
-            onSaveUserPreset={(eff) => void handleSaveUserPreset(eff)}
-            onClose={() => setSelectedTweak(null)}
-            onSelectEffect={setSelectedEffectId}
-            onToggleEffect={(id) => dispatchCommand({ type: "toggle_effect", effectInstanceId: id })}
-            onSetParam={setParam}
-            onAddKeyframe={addKeyframe}
-            onResetParam={resetParam}
-            onSaveAnimatedPreset={saveAnimatedPreset}
-          />
-        </aside>
-      </div>
+              {/* Drawer Body */}
+              <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                {drawerSection === "tune" && (
+                  <Inspector
+                    effect={selectedTweak}
+                    instance={selectedEffect}
+                    doc={doc}
+                    frame={frame}
+                    playing={playing}
+                    previewMode={previewMode}
+                    onPreviewModeChange={setPreviewMode}
+                    onTogglePlay={() => setPlaying((p) => !p)}
+                    onSetPlaying={setPlaying}
+                    fps={fps}
+                    nleMode={nleMode}
+                    filmcraftLive={filmcraftLive === true}
+                    selectedClipId={hostContext.selectedClip}
+                    selectedClipName={hostContext.selectedClipName}
+                    playheadSec={hostContext.playheadSec}
+                    applyPosition={applyPosition}
+                    onApplyPositionChange={setApplyPosition}
+                    reducedFlash={reducedFlash}
+                    presetDurationSec={activePresetConfig?.durationSec}
+                    presetEasing={activePresetConfig?.easing}
+                    sliderOverrides={activePresetConfig?.sliders ?? {}}
+                    appliedFilmcraft={appliedFilmcraft}
+                    onRemoveFromFilmCraft={(item) => void handleRemoveFromFilmCraft(item)}
+                    onJumpToEffect={(item) => void handleJumpToFilmCraftEffect(item)}
+                    onSliderOverrideChange={(key, value) => setParam(key, value)}
+                    onReducedFlashChange={(next) => {
+                      setReducedFlash(next);
+                      persistPrefs(favorites, recentIds, next);
+                    }}
+                    onPresetDurationChange={(sec) => {
+                      if (!selectedTweak) return;
+                      updateScopedPresetOverride(selectedTweak.id, (prev) => ({ ...prev, durationSec: sec }));
+                    }}
+                    onPresetEasingChange={(easing) => {
+                      if (!selectedTweak) return;
+                      updateScopedPresetOverride(selectedTweak.id, (prev) => ({ ...prev, easing }));
+                    }}
+                    onScrubFrame={setFrame}
+                    onApplyToClipTarget={handleApplyToClipTarget}
+                    onApplyToCutTarget={(eff) => void handleApplyToCutTarget(eff)}
+                    onApplyToPlayheadTarget={(eff) => void handleApplyToPlayheadTarget(eff)}
+                    onSaveUserPreset={(eff) => void handleSaveUserPreset(eff)}
+                    onClose={() => setDrawerOpen(false)}
+                    onSelectEffect={setSelectedEffectId}
+                    onToggleEffect={(id) => dispatchCommand({ type: "toggle_effect", effectInstanceId: id })}
+                    onSetParam={setParam}
+                    onAddKeyframe={addKeyframe}
+                    onResetParam={resetParam}
+                    onSaveAnimatedPreset={saveAnimatedPreset}
+                  />
+                )}
+
+                {drawerSection === "tools" && (
+                  <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                    {/* Sub-tools bar + Cache + Other Targets */}
+                    <div
+                      style={{
+                        padding: "8px",
+                        borderBottom: `1px solid ${studio.border}`,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 6,
+                      }}
+                    >
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                        {TOOL_TABS.map((t) => {
+                          const active = railTab === t.id;
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => {
+                                setRailTab(t.id);
+                                patchWorkspaceState({ activeTab: t.id });
+                              }}
+                              style={{
+                                height: 24,
+                                padding: "0 8px",
+                                borderRadius: 5,
+                                border: `1px solid ${active ? studio.accent : studio.border}`,
+                                background: active ? "rgba(76,141,255,0.18)" : studio.surface1,
+                                color: studio.text,
+                                fontSize: 10.5,
+                                fontWeight: 600,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                            >
+                              <Icon name={t.icon} size={12} active={active} />
+                              <span>{t.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                        <span style={{ fontSize: 10, color: studio.muted }}>Target:</span>
+                        {(["Concat", "FilmCraft", "Universal", "Premiere", "Kdenlive", "CapCut"] as const).map((m) => (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => selectNleMode(m, true)}
+                            style={{
+                              height: 20,
+                              padding: "0 6px",
+                              borderRadius: 4,
+                              border: `1px solid ${nleMode === m ? studio.accent : studio.border}`,
+                              background: nleMode === m ? studio.accent : studio.surface1,
+                              color: nleMode === m ? "#fff" : studio.muted,
+                              fontSize: 9.5,
+                              fontWeight: 600,
+                              cursor: "pointer",
+                            }}
+                          >
+                            {m}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div
+                        data-testid="cache-meter"
+                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 10, color: studio.muted }}
+                      >
+                        <span>Cache: {cacheMb} MB</span>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button
+                            type="button"
+                            data-action="clear-cache"
+                            onClick={() => void handleClearCache()}
+                            style={{
+                              border: `1px solid ${studio.border}`,
+                              borderRadius: 4,
+                              background: studio.surface2,
+                              color: studio.text,
+                              fontSize: 9.5,
+                              fontWeight: 700,
+                              padding: "2px 7px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            Clear Cache
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExportOpen(true)}
+                            style={{
+                              border: `1px solid ${studio.border}`,
+                              borderRadius: 4,
+                              background: studio.surface2,
+                              color: studio.cyan,
+                              fontSize: 9.5,
+                              fontWeight: 700,
+                              padding: "2px 7px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            Export Modal…
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: railTab === "extras" ? 0 : 10 }}>
+                      {railTab === "animations" && <AnimationsPanel onStatus={setStatus} />}
+                      {railTab === "templates" && <TemplatesPanel onApply={applyTemplate} />}
+                      {railTab === "looks" && <LooksPanel doc={doc} onApply={applyDocument} />}
+                      {railTab === "batch" && <BatchPanel doc={doc} onStatus={setStatus} />}
+                      {railTab === "history" && <HistoryPanel doc={doc} onApply={applyDocument} />}
+                      {(railTab === "extras" || railTab === "effects") && (
+                        <ExtrasPanel
+                          onStatus={setStatus}
+                          doc={doc}
+                          selectedEffect={selectedEffect}
+                          frame={frame}
+                          onScrub={setFrame}
+                          onToggleKf={() => setDrawerSection("keys")}
+                          filmcraftLive={filmcraftLive === true}
+                          hostContext={hostContext}
+                          workspaceState={workspaceState}
+                          onWorkspacePatch={patchWorkspaceState}
+                          nleMode={nleMode}
+                        />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {drawerSection === "keys" && (
+                  <div style={{ flex: 1, minHeight: 0 }}>
+                    <TimelinePanel
+                      doc={doc}
+                      frame={frame}
+                      playing={playing}
+                      loop={false}
+                      onScrub={setFrame}
+                      onTogglePlay={() => setPlaying((p) => !p)}
+                      onToggleLoop={() => undefined}
+                      onSetEasing={setEasing}
+                      onAddKeyframe={() => {
+                        if (!selectedEffect) return;
+                        const key = Object.keys(selectedEffect.params)[0];
+                        if (key) addKeyframe(key, selectedEffect.params[key].value);
+                      }}
+                    />
+                  </div>
+                )}
+
+                {drawerSection === "console" && (
+                  <div style={{ flex: 1, minHeight: 0 }}>
+                    <ConsolePanel onClose={() => setDrawerOpen(false)} />
+                  </div>
+                )}
+              </div>
+            </aside>
+          </div>
+        )}
+      </main>
 
       <ExportModal
         open={exportOpen}
@@ -1880,13 +2155,15 @@ function saveStoredExportDir(filePath: string): void {
         onOpenUniversalBundle={() => {
           patchWorkspaceState({ activeTab: "extras", extrasTab: "bundle" });
           setRailTab("extras");
+          setDrawerSection("tools");
+          setDrawerOpen(true);
         }}
       />
 
       {fcDragState && (
         <div
           data-testid="filmcraft-drag-pill"
-          data-over-filmcraft={fcDragState.overFilmCraft ? "true" : "false"}
+          data-over-filmcraft={fcDragState.overTarget ? "true" : "false"}
           style={{
             position: "fixed",
             left: Math.min(window.innerWidth - 240, Math.max(8, fcDragState.x + 14)),
@@ -1898,9 +2175,9 @@ function saveStoredExportDir(filePath: string): void {
             gap: 8,
             padding: "6px 12px",
             borderRadius: 999,
-            border: `1px solid ${fcDragState.overFilmCraft ? studio.ok : studio.cyan}`,
-            background: fcDragState.overFilmCraft ? "rgba(6, 78, 59, 0.95)" : "rgba(14, 18, 28, 0.95)",
-            color: fcDragState.overFilmCraft ? "#A7F3D0" : "#E0F2FE",
+            border: `1px solid ${fcDragState.overTarget ? studio.ok : studio.cyan}`,
+            background: fcDragState.overTarget ? "rgba(6, 78, 59, 0.95)" : "rgba(14, 18, 28, 0.95)",
+            color: fcDragState.overTarget ? "#A7F3D0" : "#E0F2FE",
             fontSize: 11,
             fontWeight: 700,
             boxShadow: "0 10px 26px rgba(0,0,0,0.55)",
@@ -1909,7 +2186,9 @@ function saveStoredExportDir(filePath: string): void {
         >
           <span>⚡ {fcDragState.effect.name}</span>
           <span style={{ opacity: 0.9 }}>
-            {fcDragState.overFilmCraft ? "✓ Release to Drop on FilmCraft" : "↗ Drag onto FilmCraft…"}
+            {fcDragState.overTarget
+              ? `✓ Release to Apply on ${fcDragState.targetLabel}`
+              : `↗ Drag onto ${fcDragState.targetLabel}…`}
           </span>
         </div>
       )}
