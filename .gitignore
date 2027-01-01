@@ -2,6 +2,10 @@
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+*.keystore
+*.jks
 
 # Logs
 *.log
@@ -26,7 +30,11 @@ exports/
 # Binaries & archives
 *.exe
 *.msi
+*.pdb
 *.zip
+*.mov
+*.mp4
+inbox/
 
 # Runtime user caches & queues
 data/start_apps_cache.json
