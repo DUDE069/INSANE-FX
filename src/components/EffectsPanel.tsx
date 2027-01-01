@@ -11,13 +11,14 @@ import { studio } from "../styles/studioTheme";
 import { emptyStateStyle, badgeStyle } from "../styles/theme";
 
 export const STUDIO_CATEGORY_TABS = [
-  { id: "viral", label: "🔥 Viral" },
+  { id: "viral", label: "🔥 Viral & AE" },
   { id: "transitions", label: "Transitions" },
   { id: "motion_shake", label: "Motion & Shake" },
   { id: "glitch_digital", label: "Glitch" },
   { id: "light_glow", label: "Light & Glow" },
   { id: "blur_focus", label: "Blur" },
   { id: "color_film", label: "Color & Film" },
+  { id: "text_overlays", label: "Text & Overlays" },
   { id: "all", label: "All FX" },
   { id: "favorites", label: "★ Favorites" },
   { id: "recent", label: "🕒 Recent" },
@@ -140,6 +141,11 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
           e.id.startsWith("p0_") ||
           (e.id.startsWith("p1_") && (e.id.includes("whip") || e.id.includes("zoom") || e.id.includes("flash") || e.id.includes("leak") || e.id.includes("glitch"))) ||
           e.category === "time_based"
+      );
+    }
+    if (view === "text_overlays") {
+      return allEffects.filter(
+        (e) => e.viralGroup === "Text & Overlays" || e.category === "ae_text" || e.id.startsWith("ae_kinetic") || e.id.startsWith("ae_typewriter") || e.id.startsWith("ae_tracking") || e.id.startsWith("ae_glow_flicker")
       );
     }
     if (view === "motion_shake") {

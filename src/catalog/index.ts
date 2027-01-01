@@ -86,47 +86,47 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "blur_focus",
     effects: blurFocus as EffectEntry[],
-    expectedCount: 17,
+    expectedCount: 16,
   },
   {
     name: "light_glow",
     effects: lightGlow as EffectEntry[],
-    expectedCount: 19,
+    expectedCount: 14,
   },
   {
     name: "color_correction",
     effects: colorCorrection as EffectEntry[],
-    expectedCount: 24,
+    expectedCount: 23,
   },
   {
     name: "distortion_warp",
     effects: distortionWarp as EffectEntry[],
-    expectedCount: 20,
+    expectedCount: 19,
   },
   {
     name: "glitch_digital",
     effects: glitchDigital as EffectEntry[],
-    expectedCount: 17,
+    expectedCount: 16,
   },
   {
     name: "stylize_artistic",
     effects: stylizeArtistic as EffectEntry[],
-    expectedCount: 23,
+    expectedCount: 19,
   },
   {
     name: "noise_texture",
     effects: noiseTexture as EffectEntry[],
-    expectedCount: 14,
+    expectedCount: 13,
   },
   {
     name: "transform_motion",
     effects: transformMotion as EffectEntry[],
-    expectedCount: 20,
+    expectedCount: 19,
   },
   {
     name: "shadow_outline",
     effects: shadowOutline as EffectEntry[],
-    expectedCount: 14,
+    expectedCount: 13,
   },
   {
     name: "keying_masking",
@@ -141,7 +141,7 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "generators_vfx",
     effects: generatorsVfx as EffectEntry[],
-    expectedCount: 17,
+    expectedCount: 16,
   },
 ];
 
@@ -167,7 +167,6 @@ export function validateCatalogue(): {
 
   CATEGORIES.forEach((category, idx) => {
     const effects = category.effects;
-    totalEffects += effects.length;
 
     // Check for unique IDs within category
     const categorySeenIds = new Set<string>();

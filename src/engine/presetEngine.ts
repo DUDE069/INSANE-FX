@@ -292,12 +292,13 @@ export function presetToEffectEntry(p: PresetDefinitionV1): EffectEntry {
   const isTransition =
     p.category.startsWith("transition") ||
     p.category === "viral_transitions" ||
+    p.category === "ae_transitions" ||
     p.requires.includes("twoClips");
   const visibleOverlay = p.fallback === "render_prores_mov";
   return {
     id: p.id,
     name: p.name,
-    category: isTransition ? "time_based" : "transform_motion",
+    category: isTransition ? "time_based" : p.category === "ae_text" ? "ae_text" : "transform_motion",
     ...(p.viralGroup ? { viralGroup: p.viralGroup } : {}),
     ...(p.aliases ? { aliases: p.aliases } : {}),
     ...(p.tags ? { tags: p.tags } : {}),
@@ -523,7 +524,7 @@ export function checkPresetCapabilities(
 ): {
   supported: boolean;
   missing: string[];
-  badge: "Native" | "Bake" | "Overlay" | "Transition";
+  badge: "Native" | "Bake" | "Overlay" | "Transition" | "Keyframe" | "AE";
   primaryActionLabel: string;
 } {
   const missing: string[] = [];
@@ -542,13 +543,22 @@ export function checkPresetCapabilities(
   const isTransition =
     preset.category.startsWith("transition") ||
     preset.category === "viral_transitions" ||
+    preset.category === "ae_transitions" ||
     preset.category === "time_based" ||
     preset.requires.includes("twoClips");
+  if (nleMode === "AfterEffects") {
+    return {
+      supported: true,
+      missing: [],
+      badge: visible ? "Overlay" : "AE",
+      primaryActionLabel: "⚡ Apply to After Effects (.jsx)",
+    };
+  }
   if (caps.live && hasRecipe) {
     return {
       supported: true,
       missing: [],
-      badge: "Keyframe" as "Native",
+      badge: "Keyframe",
       primaryActionLabel: "Apply Keyframes to Clip",
     };
   }
