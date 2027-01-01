@@ -1357,28 +1357,42 @@ impl FilmCraftBridge {
     ) -> Result<Value, String> {
         self.send_command(
             "timeline.place",
-            serde_json::json!({ "item": item, "track": track, "time": seconds }),
+            serde_json::json!({ "item": parse_id_value(item), "track": track, "seconds": seconds }),
         )
     }
 
     /// Import & place a ProRes 4444 .mov overlay directly at the playhead.
-    /// Convenience wrapper: file.import → timeline.place.
+    /// Uses `file.import` -> `timeline.place` when item id is returned, else `graphics.newFromFile`.
     pub fn place_prores_overlay(&mut self, mov_path: &str, track: &str, seconds: f64) -> Result<Value, String> {
-        self.file_import(vec![mov_path.to_string()])?;
-        // After import, FilmCraft assigns an item id; we don't know it yet, so
-        // we place by path reference where supported. Fall back to placing the
-        // just-imported item if the host resolves it; otherwise the caller
-        // must supply the item id from `effects.list`/`project.items`.
-        self.timeline_place(mov_path, track, seconds)
+        if let Ok(imported) = self.file_import(vec![mov_path.to_string()]) {
+            let item_id = imported
+                .get("items")
+                .or_else(|| imported.get("imported"))
+                .and_then(|v| v.as_array())
+                .and_then(|arr| arr.first())
+                .and_then(|first| {
+                    first
+                        .as_u64()
+                        .map(|n| n.to_string())
+                        .or_else(|| first.get("id").and_then(|id| id.as_u64()).map(|n| n.to_string()))
+                });
+            if let Some(id) = item_id {
+                return self.timeline_place(&id, track, seconds);
+            }
+        }
+        self.graphics_new_from_file_at(mov_path, Some(seconds), None)
     }
 
     /// Install the current INSANE-FX preset collection to FilmCraft's preset dir.
     pub fn install_preset(&self, preset_path: &Path) -> Result<(), String> {
-        let home = std::env::var("HOME").unwrap_or_default();
+        let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_default();
         #[cfg(target_os = "macos")]
         let filmcraft_preset_dir = format!("{}/Library/Application Support/FilmCraft/Effect Presets/INSANE-FX/", home);
         #[cfg(target_os = "windows")]
-        let filmcraft_preset_dir = format!("{}/AppData/Roaming/FilmCraft/Effect Presets/INSANE-FX/", home);
+        let filmcraft_preset_dir = {
+            let appdata = std::env::var("APPDATA").unwrap_or_else(|_| format!("{}\\AppData\\Roaming", home));
+            format!("{}\\FilmCraft\\Effect Presets\\INSANE-FX\\", appdata)
+        };
         #[cfg(target_os = "linux")]
         let filmcraft_preset_dir = format!("{}/.config/FilmCraft/Effect Presets/INSANE-FX/", home);
 

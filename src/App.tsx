@@ -48,6 +48,7 @@ import {
   exportMlt as bridgeExportMlt,
   materializeNleArtifact,
   aeApplyEffect,
+  concatImportMedia,
   recommendedBlendMode,
   isDesktop,
   copyFilePath,
@@ -195,8 +196,41 @@ export const App: React.FC = () => {
   const [exportOpen, setExportOpen] = useState(false);
   const [exportProgress, setExportProgress] = useState<{ done: number; total: number } | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [nleMode, setNleModeState] = useState<NleMode>(() => getNleMode());
-  const manualModeOverrideRef = useRef(false);
+const FX_TARGET_STORAGE_KEY = "insane-fx.preferredTarget";
+const FX_EXPORT_DIR_STORAGE_KEY = "insane-fx.lastExportDir";
+
+function loadStoredTarget(): NleMode | null {
+  try {
+    const raw = window.localStorage.getItem(FX_TARGET_STORAGE_KEY);
+    if (
+      raw === "FilmCraft" ||
+      raw === "Concat" ||
+      raw === "Universal" ||
+      raw === "Premiere" ||
+      raw === "Kdenlive" ||
+      raw === "CapCut" ||
+      raw === "FilmForth" ||
+      raw === "AfterEffects"
+    ) {
+      return raw;
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  return null;
+}
+
+function saveStoredExportDir(filePath: string): void {
+  try {
+    const dir = filePath.replace(/[\\/][^\\/]+$/, "");
+    if (dir) window.localStorage.setItem(FX_EXPORT_DIR_STORAGE_KEY, dir);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+  const [nleMode, setNleModeState] = useState<NleMode>(() => loadStoredTarget() ?? getNleMode());
+  const manualModeOverrideRef = useRef(loadStoredTarget() !== null);
   const [filmcraftLive, setFilmcraftLive] = useState<boolean | null>(null);
   const [hostContext, setHostContext] = useState<FilmCraftContextSnapshot>({
     live: false,
@@ -289,7 +323,14 @@ export const App: React.FC = () => {
 
   const selectNleMode = useCallback(
     (mode: NleMode, manual = true) => {
-      if (manual) manualModeOverrideRef.current = true;
+      if (manual) {
+        manualModeOverrideRef.current = true;
+        try {
+          window.localStorage.setItem(FX_TARGET_STORAGE_KEY, mode);
+        } catch {
+          /* ignore */
+        }
+      }
       setAdapterNleMode(mode);
       setNleModeState(mode);
       patchWorkspaceState({ nleMode: mode });
@@ -334,13 +375,15 @@ export const App: React.FC = () => {
           setRailTab(savedWs.activeTab as RailTab);
         }
         if (
-          savedWs.nleMode === "AfterEffects" ||
-          savedWs.nleMode === "Universal" ||
-          savedWs.nleMode === "FilmForth" ||
-          savedWs.nleMode === "Kdenlive" ||
-          savedWs.nleMode === "Premiere" ||
-          savedWs.nleMode === "CapCut" ||
-          savedWs.nleMode === "FilmCraft"
+          !loadStoredTarget() &&
+          (savedWs.nleMode === "FilmCraft" ||
+            savedWs.nleMode === "Concat" ||
+            savedWs.nleMode === "Universal" ||
+            savedWs.nleMode === "Premiere" ||
+            savedWs.nleMode === "Kdenlive" ||
+            savedWs.nleMode === "CapCut" ||
+            savedWs.nleMode === "FilmForth" ||
+            savedWs.nleMode === "AfterEffects")
         ) {
           setAdapterNleMode(savedWs.nleMode);
           setNleModeState(savedWs.nleMode);
@@ -743,6 +786,26 @@ export const App: React.FC = () => {
 
   const handleApplyToClipTarget = useCallback(
     (effect: EffectEntry) => {
+      if (nleMode === "Concat") {
+        const blend = recommendedBlendMode(effect);
+        void exportEffect(effect, buildCurrentSliders(effect))
+          .then(async (p) => {
+            saveStoredExportDir(p);
+            await refreshCacheStats();
+            const imp = await concatImportMedia(p);
+            const msg = imp.imported
+              ? `✓ Sent to Concat (Blend: ${blend}) -> ${p}`
+              : `✓ Concat overlay ready (Blend: ${blend}) -> ${p}`;
+            setStatus(msg);
+            showToast(msg, "ok");
+          })
+          .catch((err) => {
+            const msg = err instanceof Error ? err.message : String(err);
+            setStatus(msg);
+            showToast(msg, "error");
+          });
+        return;
+      }
       if (nleMode === "AfterEffects") {
         const resolved = resolvePresetApplyConfig(
           effect,
@@ -1116,12 +1179,15 @@ export const App: React.FC = () => {
         const sliders = buildCurrentSliders(activeEffect);
         if (sel.format === "cube") {
           const path = await bridgeExportLut(activeEffect, sliders, sel.fps);
+          saveStoredExportDir(path);
           setStatus(`LUT exported: ${path}`);
         } else if (sel.format === "mlt") {
           const path = await bridgeExportMlt(activeEffect, sliders, sel.fps);
+          saveStoredExportDir(path);
           setStatus(`MLT exported: ${path}`);
         } else if (sel.format === "prfpset") {
           const path = await materializeNleArtifact(activeEffect, sliders, "Premiere", "prfpset", sel.fps);
+          saveStoredExportDir(path);
           setStatus(`Preset exported: ${path}`);
         } else {
           const opts: CompositionExportOptions = {
@@ -1134,6 +1200,7 @@ export const App: React.FC = () => {
             backgroundMode: sel.format === "mp4" && sel.blackBackground ? "black" : undefined,
           };
           const result = await exportComposition(store.getState(), opts, (done, total) => setExportProgress({ done, total }));
+          saveStoredExportDir(result.path);
           setStatus(`Exported ${result.frames} frames: ${result.path}`);
         }
         await refreshCacheStats();
@@ -1345,7 +1412,7 @@ export const App: React.FC = () => {
             gap: 2,
           }}
         >
-          {(["AfterEffects", "Universal", "FilmCraft", "FilmForth", "Kdenlive", "Premiere", "CapCut"] as const).map((m) => {
+          {(["FilmCraft", "Concat", "Universal", "Premiere", "Kdenlive", "CapCut"] as const).map((m) => {
             const active = nleMode === m;
             return (
               <button
@@ -1368,7 +1435,7 @@ export const App: React.FC = () => {
                   whiteSpace: "nowrap",
                 }}
               >
-                {m === "AfterEffects" ? "After Effects" : m === "FilmCraft" ? "FilmCraft Live" : m === "Universal" ? "Export" : m}
+                {m === "FilmCraft" ? "FilmCraft Live" : m === "Concat" ? "Concat" : m === "Universal" ? "Export" : m}
               </button>
             );
           })}

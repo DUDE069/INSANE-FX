@@ -637,3 +637,33 @@ pub fn check_cursor_over_filmcraft() -> serde_json::Value {
         "processName": ""
     })
 }
+
+#[cfg(test)]
+mod fc_concat_tests {
+    use super::*;
+
+    #[test]
+    fn drag_materialize_produces_valid_files_for_filmcraft_and_concat() {
+        let base = std::env::temp_dir().join(format!("insane-fx-drag-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+
+        // Color LUT materialization works cleanly for both FilmCraft & Concat without external binaries
+        for target in ["FilmCraft", "Concat"] {
+            let art = materialize_drag_artifact(
+                &base,
+                "color_contrast",
+                target,
+                &[0.65],
+                (1920, 1080),
+                30.0,
+                None,
+            )
+            .unwrap_or_else(|e| panic!("{} drag materialize failed: {}", target, e));
+            assert!(art.path.is_file(), "{} drag path missing", target);
+            assert!(std::fs::metadata(&art.path).unwrap().len() > 1000, "{} drag file too small", target);
+            assert!(art.filename.ends_with(".cube"), "{} expected .cube, got {}", target, art.filename);
+        }
+
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}

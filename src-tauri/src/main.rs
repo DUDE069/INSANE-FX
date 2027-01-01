@@ -6,6 +6,7 @@
 mod ae_bridge;
 mod app_log;
 mod cache;
+mod concat_bridge;
 mod drag_out;
 mod export_bundle;
 mod extras;
@@ -1235,13 +1236,14 @@ fn materialize_nle_artifact(
 fn nle_capabilities() -> Vec<nle_matrix::NleCapability> {
     use nle_matrix::{capability_for, TargetNle};
     vec![
-        capability_for(TargetNle::AfterEffects),
-        capability_for(TargetNle::Universal),
-        capability_for(TargetNle::FilmForth),
-        capability_for(TargetNle::Kdenlive),
-        capability_for(TargetNle::Premiere),
-        capability_for(TargetNle::CapCut),
         capability_for(TargetNle::FilmCraft),
+        capability_for(TargetNle::Concat),
+        capability_for(TargetNle::Universal),
+        capability_for(TargetNle::Premiere),
+        capability_for(TargetNle::Kdenlive),
+        capability_for(TargetNle::CapCut),
+        capability_for(TargetNle::FilmForth),
+        capability_for(TargetNle::AfterEffects),
     ]
 }
 
@@ -1308,13 +1310,17 @@ fn resolve_dropin_previews() -> Vec<DropinPreviewItem> {
             scan_preview_dir(&exe_dir.join("previews"), true, &mut found);
         }
     }
+    scan_preview_dir(&cache::cache_base().join("previews"), true, &mut found);
     scan_preview_dir(&preview_cache_dir(), false, &mut found);
     found.into_values().collect()
 }
 
 #[tauri::command]
 fn read_dropin_preview_manifest() -> Option<String> {
-    let mut candidates = vec![preview_cache_dir().join("preview_manifest.json")];
+    let mut candidates = vec![
+        cache::cache_base().join("previews").join("preview_manifest.json"),
+        preview_cache_dir().join("preview_manifest.json"),
+    ];
     if let Ok(exe) = std::env::current_exe() {
         if let Some(exe_dir) = exe.parent() {
             candidates.push(exe_dir.join("previews").join("preview_manifest.json"));
@@ -2124,6 +2130,8 @@ fn main() {
             ae_generate_jsx,
             ae_apply_effect,
             ae_materialize_preset,
+            concat_bridge::concat_status,
+            concat_bridge::concat_import_media,
         ])
         .run(tauri::generate_context!())
         .expect("error running tauri application");

@@ -409,7 +409,14 @@ export function isPlayableFileDraggable(effect: EffectEntry, nleMode: NleMode): 
   if (effect.id.startsWith("color_") || tier === "lute" || tier === "lut" || tier === "cube") {
     return true;
   }
-  if (nleMode === "AfterEffects" || nleMode === "Premiere" || nleMode === "Kdenlive" || nleMode === "FilmForth") {
+  if (
+    nleMode === "Concat" ||
+    nleMode === "Premiere" ||
+    nleMode === "Kdenlive" ||
+    nleMode === "CapCut" ||
+    nleMode === "FilmForth" ||
+    nleMode === "AfterEffects"
+  ) {
     return true;
   }
   return isVisiblePixelEffect(effect.id);

@@ -18,37 +18,40 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum TargetNle {
-    AfterEffects,
-    FilmForth,
-    Kdenlive,
-    Premiere,
-    CapCut,
     FilmCraft,
+    Concat,
     Universal,
+    Premiere,
+    Kdenlive,
+    CapCut,
+    FilmForth,
+    AfterEffects,
 }
 
 impl TargetNle {
     pub fn parse(raw: Option<&str>) -> Self {
-        match raw.unwrap_or("Universal").trim().to_ascii_lowercase().as_str() {
+        match raw.unwrap_or("FilmCraft").trim().to_ascii_lowercase().as_str() {
+            "filmcraft" | "film_craft" | "artcraft" => Self::FilmCraft,
+            "concat" | "concatapp" => Self::Concat,
             "aftereffects" | "after_effects" | "after effects" | "ae" => Self::AfterEffects,
             "filmforth" | "film_forth" => Self::FilmForth,
             "kdenlive" | "shotcut" | "mlt" => Self::Kdenlive,
             "premiere" | "premiere_pro" | "premierepro" => Self::Premiere,
             "capcut" | "filmora" | "davinci" | "resolve" => Self::CapCut,
-            "filmcraft" | "film_craft" => Self::FilmCraft,
             _ => Self::Universal,
         }
     }
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::AfterEffects => "AfterEffects",
-            Self::FilmForth => "FilmForth",
-            Self::Kdenlive => "Kdenlive",
-            Self::Premiere => "Premiere",
-            Self::CapCut => "CapCut",
             Self::FilmCraft => "FilmCraft",
+            Self::Concat => "Concat",
             Self::Universal => "Universal",
+            Self::Premiere => "Premiere",
+            Self::Kdenlive => "Kdenlive",
+            Self::CapCut => "CapCut",
+            Self::FilmForth => "FilmForth",
+            Self::AfterEffects => "AfterEffects",
         }
     }
 }
@@ -90,6 +93,20 @@ pub struct NleCapability {
 
 pub fn capability_for(nle: TargetNle) -> NleCapability {
     match nle {
+        TargetNle::FilmCraft => NleCapability {
+            nle: "FilmCraft",
+            primary: vec!["mov", "webm"],
+            fallback: vec!["cube", "mp4"],
+            supports_straight_alpha: true,
+            preferred_alpha_container: "mov",
+        },
+        TargetNle::Concat => NleCapability {
+            nle: "Concat",
+            primary: vec!["mov", "webm", "mp4"],
+            fallback: vec!["cube"],
+            supports_straight_alpha: true,
+            preferred_alpha_container: "mov",
+        },
         TargetNle::AfterEffects => NleCapability {
             nle: "AfterEffects",
             primary: vec!["jsx", "ffx", "mov"],
@@ -122,13 +139,6 @@ pub fn capability_for(nle: TargetNle) -> NleCapability {
             nle: "CapCut",
             primary: vec!["mov", "webm"],
             fallback: vec!["mp4", "cube"],
-            supports_straight_alpha: true,
-            preferred_alpha_container: "mov",
-        },
-        TargetNle::FilmCraft => NleCapability {
-            nle: "FilmCraft",
-            primary: vec!["mov", "webm"],
-            fallback: vec!["cube", "mp4"],
             supports_straight_alpha: true,
             preferred_alpha_container: "mov",
         },
@@ -274,13 +284,13 @@ pub fn resolve_artifact_kind(
                 Ok(ArtifactKind::AlphaMov)
             }
         }
-        TargetNle::FilmCraft | TargetNle::Universal => {
+        TargetNle::FilmCraft | TargetNle::Concat | TargetNle::Universal => {
             if is_color {
                 Ok(ArtifactKind::CubeLut)
+            } else if tier_l == "blend_mp4" && nle == TargetNle::Concat {
+                Ok(ArtifactKind::BlackBlendMp4)
             } else {
-                // ProRes 4444, not WebM VP9: a default-decoded VP9 alpha WebM
-                // reports `yuv420p`/`A=255` and paints an opaque black box on
-                // the host timeline. `yuva444p*` decodes everywhere.
+                // ProRes 4444 .mov decodes cleanly with alpha in both FilmCraft & Concat.
                 Ok(ArtifactKind::AlphaMov)
             }
         }

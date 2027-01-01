@@ -27,7 +27,7 @@ export interface ExportModalProps {
 }
 
 const formats: Array<{ id: GpuExportFormat; label: string; hint: string }> = [
-  { id: "mp4", label: "MP4", hint: "yuv420p · FilmForth / Screen" },
+  { id: "mp4", label: "MP4", hint: "yuv420p · Concat / Screen" },
   { id: "webm", label: "WebM", hint: "VP9 yuva420p · straight alpha" },
   { id: "mov", label: "ProRes 4444", hint: ".mov · straight alpha" },
   { id: "png", label: "PNG sequence", hint: "frame_%04d.png" },
@@ -60,7 +60,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [fps, setFps] = useState<24 | 25 | 30 | 50 | 60>(30);
   const [quality, setQuality] = useState<GpuExportQuality>("Better");
   const [name, setName] = useState("INSANE-EFFECTS composition");
-  const [blackBackground, setBlackBackground] = useState(nleMode === "FilmForth");
+  const [blackBackground, setBlackBackground] = useState(nleMode === "FilmForth" || nleMode === "Concat");
 
   if (!open) return null;
   const cap = getNleCapability(nleMode);
@@ -162,6 +162,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               if (next === "FilmForth") {
                 setFormat("mp4");
                 setBlackBackground(true);
+              } else if (next === "Concat" || next === "FilmCraft") {
+                setFormat("mov");
+                setBlackBackground(false);
               } else if (next === "Kdenlive") {
                 setFormat("mlt");
               } else if (next === "Premiere") {
@@ -209,7 +212,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               checked={blackBackground}
               onChange={(e) => setBlackBackground(e.target.checked)}
             />
-            Pure #000000 Black background (for Screen / Add blend mode in FilmForth & NLEs)
+            Pure #000000 Black background (for Screen / Add blend mode in Concat & NLEs)
           </label>
         )}
 

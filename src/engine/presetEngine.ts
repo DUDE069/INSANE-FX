@@ -298,7 +298,7 @@ export function presetToEffectEntry(p: PresetDefinitionV1): EffectEntry {
   return {
     id: p.id,
     name: p.name,
-    category: isTransition ? "time_based" : p.category === "ae_text" ? "ae_text" : "transform_motion",
+    category: isTransition ? "time_based" : (p.category === "viral_text" || p.category === "ae_text") ? "viral_text" : "transform_motion",
     ...(p.viralGroup ? { viralGroup: p.viralGroup } : {}),
     ...(p.aliases ? { aliases: p.aliases } : {}),
     ...(p.tags ? { tags: p.tags } : {}),
@@ -524,7 +524,7 @@ export function checkPresetCapabilities(
 ): {
   supported: boolean;
   missing: string[];
-  badge: "Native" | "Bake" | "Overlay" | "Transition" | "Keyframe" | "AE";
+  badge: "Native" | "Bake" | "Overlay" | "Transition" | "Keyframe" | "Concat" | "AE";
   primaryActionLabel: string;
 } {
   const missing: string[] = [];
@@ -546,12 +546,20 @@ export function checkPresetCapabilities(
     preset.category === "ae_transitions" ||
     preset.category === "time_based" ||
     preset.requires.includes("twoClips");
+  if (nleMode === "Concat") {
+    return {
+      supported: true,
+      missing: [],
+      badge: visible ? "Overlay" : isTransition ? "Transition" : "Concat",
+      primaryActionLabel: visible ? "Send Overlay to Concat" : "Send to Concat / Render",
+    };
+  }
   if (nleMode === "AfterEffects") {
     return {
       supported: true,
       missing: [],
       badge: visible ? "Overlay" : "AE",
-      primaryActionLabel: "⚡ Apply to After Effects (.jsx)",
+      primaryActionLabel: "Export .jsx (After Effects)",
     };
   }
   if (caps.live && hasRecipe) {

@@ -810,12 +810,14 @@ export const Inspector: React.FC<InspectorProps> = ({
               borderRadius: 8,
               border: "none",
               background:
-                nleMode === "AfterEffects"
-                  ? "linear-gradient(135deg, #7C3AED, #2563EB)"
-                  : filmcraftLive
-                    ? "linear-gradient(135deg, #2563EB, #06B6D4)"
-                    : "linear-gradient(135deg, #D97706, #F59E0B)",
-              color: nleMode === "AfterEffects" || filmcraftLive ? "#FFFFFF" : "#111827",
+                nleMode === "Concat"
+                  ? "linear-gradient(135deg, #0284C7, #06B6D4)"
+                  : nleMode === "AfterEffects"
+                    ? "linear-gradient(135deg, #7C3AED, #2563EB)"
+                    : filmcraftLive
+                      ? "linear-gradient(135deg, #2563EB, #06B6D4)"
+                      : "linear-gradient(135deg, #D97706, #F59E0B)",
+              color: nleMode === "Concat" || nleMode === "AfterEffects" || filmcraftLive ? "#FFFFFF" : "#111827",
               fontSize: 11.5,
               fontWeight: 800,
               letterSpacing: "0.02em",
@@ -831,19 +833,21 @@ export const Inspector: React.FC<InspectorProps> = ({
               padding: "0 10px",
             }}
           >
-            {nleMode === "AfterEffects"
-              ? capCheck?.primaryActionLabel ?? "⚡ Apply to After Effects (.jsx)"
-              : filmcraftLive
-                ? !selectedClipId && !selectedClipName
-                  ? "Select a clip in FilmCraft first"
-                  : `⚡ Apply to Clip "${selectedClipName ?? `clip ${selectedClipId}`}" (${
-                      applyPosition === "playhead"
-                        ? `at ${fmtTimeSec(playheadSec)}`
-                        : applyPosition === "start"
-                          ? "at Clip Start"
-                          : "at Clip End"
-                    })`
-                : capCheck?.primaryActionLabel ?? "Apply to Clip (bake)"}
+            {nleMode === "Concat"
+              ? capCheck?.primaryActionLabel ?? "Send to Concat / Render"
+              : nleMode === "AfterEffects"
+                ? capCheck?.primaryActionLabel ?? "Export .jsx (After Effects)"
+                : filmcraftLive
+                  ? !selectedClipId && !selectedClipName
+                    ? "Select a clip in FilmCraft first"
+                    : `⚡ Apply to Clip "${selectedClipName ?? `clip ${selectedClipId}`}" (${
+                        applyPosition === "playhead"
+                          ? `at ${fmtTimeSec(playheadSec)}`
+                          : applyPosition === "start"
+                            ? "at Clip Start"
+                            : "at Clip End"
+                      })`
+                  : capCheck?.primaryActionLabel ?? "Apply to Clip (bake)"}
           </button>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 5 }}>

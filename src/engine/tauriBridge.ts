@@ -122,6 +122,38 @@ export function recommendedBlendMode(effect: EffectEntry): "Screen" | "Add" | "O
   return "Normal";
 }
 
+export interface ConcatStatus {
+  running: boolean;
+  address: string | null;
+  projects: unknown[];
+  message: string;
+}
+
+export interface ConcatImportResult {
+  imported: boolean;
+  path: string;
+  address: string | null;
+  projectId: string | null;
+  message: string;
+}
+
+export async function concatStatus(): Promise<ConcatStatus> {
+  if (!isDesktop()) {
+    return { running: false, address: null, projects: [], message: "Desktop Tauri host offline" };
+  }
+  return invoke<ConcatStatus>("concat_status");
+}
+
+export async function concatImportMedia(
+  path: string,
+  projectId?: string
+): Promise<ConcatImportResult> {
+  if (!isDesktop()) {
+    return { imported: false, path, address: null, projectId: null, message: "Desktop Tauri host offline" };
+  }
+  return invoke<ConcatImportResult>("concat_import_media", { path, projectId });
+}
+
 export async function aeStatus(): Promise<AeStatus> {
   if (!isDesktop()) {
     return { installed: false, exePath: null, version: null, scriptsDir: "", ffxDir: "" };
@@ -227,6 +259,9 @@ export async function exportEffect(
   format?: MaterializeFormat
 ): Promise<string> {
   const mode = getNleMode();
+  if (mode === "Concat") {
+    return materializeNleArtifact(effect, sliders, "Concat", format);
+  }
   if (!format && mode === "AfterEffects") {
     if (effect.delivery_tier === "lute") return exportLut(effect, sliders);
     if (effect.delivery_tier === "alpha_mov" || effect.delivery_tier === "blend_mp4") {

@@ -1,18 +1,19 @@
 /** NLE mode adapter for INSANE-FX
  * 
  * Maps effect categories and parameters to NLE (Non-Linear Editor) formats.
- * Supports Universal, FilmCraft, and Premiere Pro modes.
+ * Primary first-class targets: FilmCraft and Concat (+ Universal/Premiere/Kdenlive/CapCut).
  */
 
 // Supported NLE modes
 export type NleMode =
-  | "AfterEffects"
+  | "FilmCraft"
+  | "Concat"
   | "Universal"
-  | "FilmForth"
-  | "Kdenlive"
   | "Premiere"
+  | "Kdenlive"
   | "CapCut"
-  | "FilmCraft";
+  | "FilmForth"
+  | "AfterEffects";
 
 export interface NleCapabilityInfo {
   mode: NleMode;
@@ -24,13 +25,21 @@ export interface NleCapabilityInfo {
 }
 
 export const NLE_CAPABILITIES: Record<NleMode, NleCapabilityInfo> = {
-  AfterEffects: {
-    mode: "AfterEffects",
-    label: "After Effects",
-    primaryFormats: ["ExtendScript (.jsx)", "Preset (.ffx)", "ProRes 4444 (.mov)"],
-    fallbackFormats: ["H.264 Screen/Add (.mp4)", "33³ LUT (.cube)"],
+  FilmCraft: {
+    mode: "FilmCraft",
+    label: "FilmCraft Live",
+    primaryFormats: ["ProRes 4444 (.mov)", "VP9 Alpha (.webm)"],
+    fallbackFormats: ["33³ LUT (.cube)", "H.264 Black (.mp4)"],
     supportsStraightAlpha: true,
-    note: "Direct AfterFX.exe -r .jsx playhead apply, .ffx/.jsx drag-out & Screen/Add overlays.",
+    note: "Live TCP :9886 engine.execute, ProRes 4444 / VP9 alpha overlays & 3D LUTs.",
+  },
+  Concat: {
+    mode: "Concat",
+    label: "Concat",
+    primaryFormats: ["ProRes 4444 (.mov)", "VP9 Alpha (.webm)", "H.264 Screen/Add (.mp4)"],
+    fallbackFormats: ["33³ LUT (.cube)"],
+    supportsStraightAlpha: true,
+    note: "Concat JSON-RPC media.import & drag-out overlays (ProRes 4444 / Screen MP4 / .cube LUT).",
   },
   Universal: {
     mode: "Universal",
@@ -40,13 +49,13 @@ export const NLE_CAPABILITIES: Record<NleMode, NleCapabilityInfo> = {
     supportsStraightAlpha: true,
     note: "Best all-around straight alpha ProRes 4444 & 3D LUT delivery.",
   },
-  FilmForth: {
-    mode: "FilmForth",
-    label: "FilmForth",
-    primaryFormats: ["H.264 Black Screen/Add (.mp4)", "Chroma Green (.mp4)"],
-    fallbackFormats: ["33³ LUT (.cube)", "Premiere Preset (.prfpset)"],
-    supportsStraightAlpha: false,
-    note: "Pure #000000 Screen/Add overlays & #00B140 chroma key MP4s + .cube LUTs.",
+  Premiere: {
+    mode: "Premiere",
+    label: "Premiere Pro",
+    primaryFormats: ["PremiereData v3 (.prfpset)", "ProRes 4444 (.mov)"],
+    fallbackFormats: ["33³ LUT (.cube)", "H.264 Black (.mp4)"],
+    supportsStraightAlpha: true,
+    note: "Native PremiereData XML presets + straight-alpha ProRes 4444.",
   },
   Kdenlive: {
     mode: "Kdenlive",
@@ -56,14 +65,6 @@ export const NLE_CAPABILITIES: Record<NleMode, NleCapabilityInfo> = {
     supportsStraightAlpha: true,
     note: "Native frei0r/avfilter/qtblend .mlt presets + straight-alpha MOV/WebM.",
   },
-  Premiere: {
-    mode: "Premiere",
-    label: "Premiere Pro",
-    primaryFormats: ["PremiereData v3 (.prfpset)", "ProRes 4444 (.mov)"],
-    fallbackFormats: ["33³ LUT (.cube)", "H.264 Black (.mp4)"],
-    supportsStraightAlpha: true,
-    note: "Native PremiereData XML presets + straight-alpha ProRes 4444.",
-  },
   CapCut: {
     mode: "CapCut",
     label: "CapCut / Filmora / Resolve",
@@ -72,22 +73,30 @@ export const NLE_CAPABILITIES: Record<NleMode, NleCapabilityInfo> = {
     supportsStraightAlpha: true,
     note: "Straight-alpha MOV/WebM overlays + Screen MP4 fallback + 33³ LUT.",
   },
-  FilmCraft: {
-    mode: "FilmCraft",
-    label: "FilmCraft",
-    primaryFormats: ["ProRes 4444 (.mov)", "VP9 Alpha (.webm)"],
-    fallbackFormats: ["33³ LUT (.cube)", "H.264 Black (.mp4)"],
+  FilmForth: {
+    mode: "FilmForth",
+    label: "FilmForth (Legacy)",
+    primaryFormats: ["H.264 Black Screen/Add (.mp4)", "Chroma Green (.mp4)"],
+    fallbackFormats: ["33³ LUT (.cube)", "Premiere Preset (.prfpset)"],
+    supportsStraightAlpha: false,
+    note: "Pure #000000 Screen/Add overlays & #00B140 chroma key MP4s + .cube LUTs.",
+  },
+  AfterEffects: {
+    mode: "AfterEffects",
+    label: "After Effects (Secondary)",
+    primaryFormats: ["ExtendScript (.jsx)", "Preset (.ffx)", "ProRes 4444 (.mov)"],
+    fallbackFormats: ["H.264 Screen/Add (.mp4)", "33³ LUT (.cube)"],
     supportsStraightAlpha: true,
-    note: "ProRes 4444 .mov / VP9 alpha overlays, native effects.apply & 3D LUTs.",
+    note: "Secondary ExtendScript (.jsx) & ProRes 4444 overlay export.",
   },
 };
 
 export function getNleCapability(mode: NleMode = currentMode): NleCapabilityInfo {
-  return NLE_CAPABILITIES[mode] ?? NLE_CAPABILITIES.Universal;
+  return NLE_CAPABILITIES[mode] ?? NLE_CAPABILITIES.FilmCraft;
 }
 
-// Current NLE mode setting
-let currentMode: NleMode = "AfterEffects";
+// Current NLE mode setting (FilmCraft primary default)
+let currentMode: NleMode = "FilmCraft";
 
 // NLE mode switcher
 export function setNleMode(mode: NleMode): void {
@@ -161,6 +170,7 @@ export function getCategoryName(category: string, mode: NleMode = currentMode): 
     case "Premiere":
       return premiereMappings[category] || category;
     case "FilmCraft":
+    case "Concat":
     case "FilmForth":
       return filmCraftMappings[category] || category;
     case "Kdenlive":

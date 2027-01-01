@@ -120,7 +120,7 @@ export const ExtrasPanel: React.FC<ExtrasPanelProps> = ({
 
   const [bundleName, setBundleName] = useState("INSANE_Universal_Bundle");
   const [bundleHostTarget, setBundleHostTarget] = useState<string>(
-    nleMode === "FilmForth" ? "FilmForth" : "Universal"
+    nleMode === "Concat" ? "Concat" : nleMode === "FilmForth" ? "FilmForth" : "FilmCraft"
   );
   const [bundleFps, setBundleFps] = useState<number>(
     hostContext?.live && hostContext.fps > 0 ? hostContext.fps : doc?.fps || 30
@@ -210,8 +210,10 @@ export const ExtrasPanel: React.FC<ExtrasPanelProps> = ({
         }));
 
       const targetMap: Record<string, string> = {
-        FilmForth: "FilmForth",
+        FilmCraft: "FilmCraft",
+        Concat: "Concat",
         Universal: "Universal",
+        FilmForth: "FilmForth",
         "CapCut Desktop": "CapCut",
         "Filmora Desktop": "CapCut",
         "DaVinci Resolve": "CapCut",
@@ -703,12 +705,14 @@ export const ExtrasPanel: React.FC<ExtrasPanelProps> = ({
               value={bundleHostTarget}
               onChange={(e) => setBundleHostTarget(e.target.value)}
             >
-              <option value="Universal">FilmForth / Universal</option>
+              <option value="FilmCraft">FilmCraft (ProRes / VP9 Alpha + Live)</option>
+              <option value="Concat">Concat (ProRes / Screen MP4 + LUT)</option>
+              <option value="Universal">Universal (OTIO + EDL + FCPXML)</option>
               <option value="CapCut Desktop">CapCut Desktop</option>
               <option value="Filmora Desktop">Filmora Desktop</option>
               <option value="DaVinci Resolve">DaVinci Resolve</option>
               <option value="Adobe Premiere Pro">Adobe Premiere Pro</option>
-              <option value="FilmForth">FilmForth (Screen MP4 + SRT)</option>
+              <option value="FilmForth">FilmForth (Legacy Screen MP4)</option>
             </select>
             <select
               data-testid="bundle-fps-select"

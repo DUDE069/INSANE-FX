@@ -11,7 +11,7 @@ import { studio } from "../styles/studioTheme";
 import { emptyStateStyle, badgeStyle } from "../styles/theme";
 
 export const STUDIO_CATEGORY_TABS = [
-  { id: "viral", label: "🔥 Viral & AE" },
+  { id: "viral", label: "🔥 Viral" },
   { id: "transitions", label: "Transitions" },
   { id: "motion_shake", label: "Motion & Shake" },
   { id: "glitch_digital", label: "Glitch" },
@@ -145,7 +145,13 @@ export const EffectsPanel: React.FC<EffectsPanelProps> = ({
     }
     if (view === "text_overlays") {
       return allEffects.filter(
-        (e) => e.viralGroup === "Text & Overlays" || e.category === "ae_text" || e.id.startsWith("ae_kinetic") || e.id.startsWith("ae_typewriter") || e.id.startsWith("ae_tracking") || e.id.startsWith("ae_glow_flicker")
+        (e) =>
+          e.viralGroup === "Text & Overlays" ||
+          e.category === "viral_text" ||
+          e.id.startsWith("fc_kinetic") ||
+          e.id.startsWith("fc_typewriter") ||
+          e.id.startsWith("fc_tracking") ||
+          e.id.startsWith("fc_glow_flicker")
       );
     }
     if (view === "motion_shake") {
