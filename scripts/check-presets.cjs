@@ -18,6 +18,8 @@ const VALID_EASING = new Set([
   "linear",
   "easeIn",
   "easeOut",
+  "easeOutExpo",
+  "backOvershoot",
   "easeInOut",
   "easeInOutCubic",
   "elastic",
@@ -79,6 +81,12 @@ function evalEasing(p, easing) {
   if (easing === "linear") return t;
   if (easing === "easeIn") return t * t;
   if (easing === "easeOut") return 1 - (1 - t) * (1 - t);
+  if (easing === "easeOutExpo") return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+  if (easing === "backOvershoot") {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
   if (easing === "easeInOut" || easing === "easeInOutCubic") return t * t * (3 - 2 * t);
   if (easing === "elastic") return clamp01(1 - Math.exp(-5.5 * t) * Math.cos(Math.PI * 2.8 * t));
   if (easing === "bounce") return clamp01(Math.sin(t * Math.PI * 0.5));

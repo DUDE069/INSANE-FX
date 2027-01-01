@@ -386,8 +386,13 @@ export function evaluateAnimation(
   if (!spec) return {};
   const p = normalizeAnimationParams(params);
   let t = progressAt(spec.group, frame, fps, p);
-  if (p.easing && p.easing !== "linear") {
-    t = interpolate(0, 1, t, p.easing);
+  const rawEased = p.easing
+    ? p.easing
+    : spec.group === "in" || spec.group === "out"
+      ? ("ease_out" as Interp)
+      : ("linear" as Interp);
+  if (rawEased !== "linear") {
+    t = interpolate(0, 1, t, rawEased);
   }
   return spec.apply(clamp(t, 0, 1), p);
 }

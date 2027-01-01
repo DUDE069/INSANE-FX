@@ -25,6 +25,8 @@ export type PresetEasingName =
   | "linear"
   | "easeIn"
   | "easeOut"
+  | "easeOutExpo"
+  | "backOvershoot"
   | "easeInOut"
   | "easeInOutCubic"
   | "elastic"
@@ -134,6 +136,8 @@ export const EASING_OPTIONS: readonly PresetEasingName[] = [
   "linear",
   "easeIn",
   "easeOut",
+  "easeOutExpo",
+  "backOvershoot",
   "easeInOut",
   "easeInOutCubic",
   "elastic",
@@ -168,6 +172,10 @@ export function evaluateEasing(p: number, easing: PresetEasingName): number {
       return cubicBezierEase(t, 0.42, 0, 1, 1);
     case "easeOut":
       return cubicBezierEase(t, 0, 0, 0.58, 1);
+    case "easeOutExpo":
+      return cubicBezierEase(t, 0.16, 1, 0.3, 1);
+    case "backOvershoot":
+      return cubicBezierEase(t, 0.34, 1.45, 0.64, 1);
     case "easeInOut":
       return cubicBezierEase(t, 0.42, 0, 0.58, 1);
     case "easeInOutCubic":

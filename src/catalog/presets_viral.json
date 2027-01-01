@@ -9,19 +9,63 @@
     "durationSeconds": 0.3,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.6,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "blurStrength": { "label": "Blur Strength", "default": 75, "min": 0, "max": 100, "step": 1, "unit": "%" },
-      "overscanPct": { "label": "Overscan", "default": 115, "min": 100, "max": 150, "step": 1, "unit": "%" }
+      "blurStrength": {
+        "label": "Blur Strength",
+        "default": 75,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "overscanPct": {
+        "label": "Overscan",
+        "default": 115,
+        "min": 100,
+        "max": 150,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["translate", "directionalBlur", "scale", "composite"],
-    "requires": ["twoClips", "transform", "blur"],
+    "operations": [
+      "translate",
+      "directionalBlur",
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform",
+      "blur"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["whip", "swish pan", "whoosh left", "fast pan", "capcut whip"],
-    "tags": ["viral", "transition", "whip", "pan", "esports", "reels", "tiktok", "capcut", "montage"]
+    "aliases": [
+      "whip",
+      "swish pan",
+      "whoosh left",
+      "fast pan",
+      "capcut whip"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "whip",
+      "pan",
+      "esports",
+      "reels",
+      "tiktok",
+      "capcut",
+      "montage"
+    ]
   },
   {
     "id": "viral_whip_pan_right",
@@ -33,19 +77,58 @@
     "durationSeconds": 0.3,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.6,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "blurStrength": { "label": "Blur Strength", "default": 75, "min": 0, "max": 100, "step": 1, "unit": "%" },
-      "overscanPct": { "label": "Overscan", "default": 115, "min": 100, "max": 150, "step": 1, "unit": "%" }
+      "blurStrength": {
+        "label": "Blur Strength",
+        "default": 75,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "overscanPct": {
+        "label": "Overscan",
+        "default": 115,
+        "min": 100,
+        "max": 150,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["translate", "directionalBlur", "scale", "composite"],
-    "requires": ["twoClips", "transform", "blur"],
+    "operations": [
+      "translate",
+      "directionalBlur",
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform",
+      "blur"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["whip right", "swish right", "whoosh right"],
-    "tags": ["viral", "transition", "whip", "pan", "reels", "capcut"]
+    "aliases": [
+      "whip right",
+      "swish right",
+      "whoosh right"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "whip",
+      "pan",
+      "reels",
+      "capcut"
+    ]
   },
   {
     "id": "viral_whip_pan_up",
@@ -57,18 +140,49 @@
     "durationSeconds": 0.3,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.6,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "blurStrength": { "label": "Blur Strength", "default": 75, "min": 0, "max": 100, "step": 1, "unit": "%" }
+      "blurStrength": {
+        "label": "Blur Strength",
+        "default": 75,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["translate", "directionalBlur", "composite"],
-    "requires": ["twoClips", "transform", "blur"],
+    "operations": [
+      "translate",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform",
+      "blur"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["whip up", "vertical whip", "swipe up"],
-    "tags": ["viral", "transition", "whip", "up", "reels", "shorts"]
+    "aliases": [
+      "whip up",
+      "vertical whip",
+      "swipe up"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "whip",
+      "up",
+      "reels",
+      "shorts"
+    ]
   },
   {
     "id": "viral_whip_pan_down",
@@ -80,18 +194,48 @@
     "durationSeconds": 0.3,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.6,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "blurStrength": { "label": "Blur Strength", "default": 75, "min": 0, "max": 100, "step": 1, "unit": "%" }
+      "blurStrength": {
+        "label": "Blur Strength",
+        "default": 75,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["translate", "directionalBlur", "composite"],
-    "requires": ["twoClips", "transform", "blur"],
+    "operations": [
+      "translate",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform",
+      "blur"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["whip down", "drop transition", "swipe down"],
-    "tags": ["viral", "transition", "whip", "down", "reels"]
+    "aliases": [
+      "whip down",
+      "drop transition",
+      "swipe down"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "whip",
+      "down",
+      "reels"
+    ]
   },
   {
     "id": "viral_cross_zoom",
@@ -103,19 +247,58 @@
     "durationSeconds": 0.35,
     "minDurationSeconds": 0.2,
     "maxDurationSeconds": 0.8,
-    "easing": "easeInOutCubic",
+    "easing": "backOvershoot",
     "parameters": {
-      "zoomStrength": { "label": "Zoom Punch", "default": 0.72, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" },
-      "blurStrength": { "label": "Motion Blur", "default": 65, "min": 0, "max": 100, "step": 1, "unit": "%" }
+      "zoomStrength": {
+        "label": "Zoom Punch",
+        "default": 0.72,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      },
+      "blurStrength": {
+        "label": "Motion Blur",
+        "default": 65,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "zoomBlur", "composite"],
-    "requires": ["twoClips", "transform"],
+    "operations": [
+      "scale",
+      "zoomBlur",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://gl-transitions.com/editor/CrossZoom",
-    "aliases": ["zoom cut", "hyper zoom", "smooth zoom transition", "capcut zoom"],
-    "tags": ["viral", "transition", "zoom", "esports", "montage", "gaming", "capcut"]
+    "aliases": [
+      "zoom cut",
+      "hyper zoom",
+      "smooth zoom transition",
+      "capcut zoom"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "zoom",
+      "esports",
+      "montage",
+      "gaming",
+      "capcut"
+    ]
   },
   {
     "id": "viral_zoom_blur",
@@ -127,18 +310,48 @@
     "durationSeconds": 0.35,
     "minDurationSeconds": 0.2,
     "maxDurationSeconds": 0.8,
-    "easing": "easeInOutCubic",
+    "easing": "backOvershoot",
     "parameters": {
-      "zoomStrength": { "label": "Radial Pull", "default": 0.8, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "zoomStrength": {
+        "label": "Radial Pull",
+        "default": 0.8,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["scale", "zoomBlur", "composite"],
-    "requires": ["transform", "blur"],
+    "operations": [
+      "scale",
+      "zoomBlur",
+      "composite"
+    ],
+    "requires": [
+      "transform",
+      "blur"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://gl-transitions.com/editor/CrossZoom",
-    "aliases": ["radial zoom", "warp zoom", "speed zoom"],
-    "tags": ["viral", "transition", "zoom", "blur", "gaming", "montage"]
+    "aliases": [
+      "radial zoom",
+      "warp zoom",
+      "speed zoom"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "zoom",
+      "blur",
+      "gaming",
+      "montage"
+    ]
   },
   {
     "id": "viral_spin_zoom",
@@ -150,19 +363,56 @@
     "durationSeconds": 0.4,
     "minDurationSeconds": 0.2,
     "maxDurationSeconds": 0.9,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "angleDeg": { "label": "Spin Angle", "default": 90, "min": 15, "max": 360, "step": 5, "unit": "deg" },
-      "zoomPct": { "label": "Zoom Overshoot", "default": 124, "min": 100, "max": 160, "step": 1, "unit": "%" }
+      "angleDeg": {
+        "label": "Spin Angle",
+        "default": 90,
+        "min": 15,
+        "max": 360,
+        "step": 5,
+        "unit": "deg"
+      },
+      "zoomPct": {
+        "label": "Zoom Overshoot",
+        "default": 124,
+        "min": 100,
+        "max": 160,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["rotate", "scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "rotate",
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["rotate zoom", "twirl cut", "spin transition"],
-    "tags": ["viral", "transition", "spin", "rotate", "zoom", "tiktok", "capcut"]
+    "aliases": [
+      "rotate zoom",
+      "twirl cut",
+      "spin transition"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "spin",
+      "rotate",
+      "zoom",
+      "tiktok",
+      "capcut"
+    ]
   },
   {
     "id": "viral_white_flash",
@@ -174,19 +424,51 @@
     "durationSeconds": 0.22,
     "minDurationSeconds": 0.1,
     "maxDurationSeconds": 0.5,
-    "easing": "easeOut",
+    "easing": "easeOutExpo",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Exposure Peak", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "unit": "0-1" }
+      "intensity": {
+        "label": "Exposure Peak",
+        "default": 0.85,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "unit": "0-1"
+      }
     },
-    "operations": ["opacity", "colorTint", "composite"],
-    "requires": ["opacity"],
+    "operations": [
+      "opacity",
+      "colorTint",
+      "composite"
+    ],
+    "requires": [
+      "opacity"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["flash", "beat flash", "exposure flash", "camera flash", "hit flash"],
-    "tags": ["viral", "transition", "flash", "esports", "montage", "beat", "capcut"]
+    "aliases": [
+      "flash",
+      "beat flash",
+      "exposure flash",
+      "camera flash",
+      "hit flash"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "flash",
+      "esports",
+      "montage",
+      "beat",
+      "capcut"
+    ]
   },
   {
     "id": "viral_film_burn",
@@ -200,16 +482,48 @@
     "maxDurationSeconds": 1.2,
     "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Leak Brightness", "default": 0.78, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Leak Brightness",
+        "default": 0.78,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["lightLeak", "colorTint", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "lightLeak",
+      "colorTint",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["light leak", "burn", "film burn", "amber leak", "vintage burn"],
-    "tags": ["viral", "transition", "burn", "leak", "cinematic", "aesthetic", "reels"]
+    "aliases": [
+      "light leak",
+      "burn",
+      "film burn",
+      "amber leak",
+      "vintage burn"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "burn",
+      "leak",
+      "cinematic",
+      "aesthetic",
+      "reels"
+    ]
   },
   {
     "id": "viral_rgb_glitch",
@@ -221,19 +535,50 @@
     "durationSeconds": 0.3,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.6,
-    "easing": "linear",
+    "easing": "easeOutExpo",
     "reducedFlashSafe": true,
     "parameters": {
-      "rgbSplitPx": { "label": "RGB Offset", "default": 18, "min": 2, "max": 48, "step": 1, "unit": "px" }
+      "rgbSplitPx": {
+        "label": "RGB Offset",
+        "default": 18,
+        "min": 2,
+        "max": 48,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["rgbSplit", "shake", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "rgbSplit",
+      "shake",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://gl-transitions.com/editor/GlitchMemories",
-    "aliases": ["glitch", "rgb split", "chromatic glitch", "cyber cut"],
-    "tags": ["viral", "transition", "glitch", "rgb", "gaming", "esports", "capcut"]
+    "aliases": [
+      "glitch",
+      "rgb split",
+      "chromatic glitch",
+      "cyber cut"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "glitch",
+      "rgb",
+      "gaming",
+      "esports",
+      "capcut"
+    ]
   },
   {
     "id": "viral_shake_cut",
@@ -245,18 +590,47 @@
     "durationSeconds": 0.35,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.7,
-    "easing": "easeOut",
+    "easing": "elastic",
     "parameters": {
-      "amplitude": { "label": "Shake Power", "default": 28, "min": 4, "max": 70, "step": 1, "unit": "px" }
+      "amplitude": {
+        "label": "Shake Power",
+        "default": 28,
+        "min": 4,
+        "max": 70,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["shake", "directionalBlur", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "shake",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["shake transition", "hit cut", "bass drop cut"],
-    "tags": ["viral", "transition", "shake", "esports", "gaming", "montage"]
+    "aliases": [
+      "shake transition",
+      "hit cut",
+      "bass drop cut"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "shake",
+      "esports",
+      "gaming",
+      "montage"
+    ]
   },
   {
     "id": "viral_luma_fade",
@@ -270,16 +644,45 @@
     "maxDurationSeconds": 1.5,
     "easing": "easeInOut",
     "parameters": {
-      "softness": { "label": "Luma Softness", "default": 55, "min": 5, "max": 100, "step": 1, "unit": "%" }
+      "softness": {
+        "label": "Luma Softness",
+        "default": 55,
+        "min": 5,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["maskWipe", "opacity", "composite"],
-    "requires": ["twoClips", "opacity"],
+    "operations": [
+      "maskWipe",
+      "opacity",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "opacity"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html#xfade",
-    "aliases": ["luma wipe", "cinema fade", "highlight fade"],
-    "tags": ["viral", "transition", "fade", "luma", "cinematic"]
+    "aliases": [
+      "luma wipe",
+      "cinema fade",
+      "highlight fade"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "fade",
+      "luma",
+      "cinematic"
+    ]
   },
   {
     "id": "viral_smooth_slide",
@@ -291,18 +694,46 @@
     "durationSeconds": 0.45,
     "minDurationSeconds": 0.25,
     "maxDurationSeconds": 0.9,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "distancePx": { "label": "Slide Travel", "default": 1920, "min": 320, "max": 3840, "step": 10, "unit": "px" }
+      "distancePx": {
+        "label": "Slide Travel",
+        "default": 1920,
+        "min": 320,
+        "max": 3840,
+        "step": 10,
+        "unit": "px"
+      }
     },
-    "operations": ["translate", "maskWipe", "composite"],
-    "requires": ["twoClips", "transform"],
+    "operations": [
+      "translate",
+      "maskWipe",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://www.mltframework.org/docs/framework/",
-    "aliases": ["slide transition", "clean slide"],
-    "tags": ["viral", "transition", "slide", "clean", "reels"]
+    "aliases": [
+      "slide transition",
+      "clean slide"
+    ],
+    "tags": [
+      "viral",
+      "transition",
+      "slide",
+      "clean",
+      "reels"
+    ]
   },
   {
     "id": "viral_impact_shake",
@@ -314,19 +745,60 @@
     "durationSeconds": 0.4,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 1.2,
-    "easing": "easeOut",
+    "easing": "elastic",
     "parameters": {
-      "amplitude": { "label": "Impact Force", "default": 32, "min": 5, "max": 80, "step": 1, "unit": "px" },
-      "frequency": { "label": "Frequency", "default": 0.75, "min": 0.2, "max": 1, "step": 0.05, "unit": "0-1" }
+      "amplitude": {
+        "label": "Impact Force",
+        "default": 32,
+        "min": 5,
+        "max": 80,
+        "step": 1,
+        "unit": "px"
+      },
+      "frequency": {
+        "label": "Frequency",
+        "default": 0.75,
+        "min": 0.2,
+        "max": 1,
+        "step": 0.05,
+        "unit": "0-1"
+      }
     },
-    "operations": ["shake", "directionalBlur", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "shake",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["shake", "bass shake", "beat shake", "kick shake", "rebound shake", "jump"],
-    "tags": ["viral", "motion", "shake", "esports", "gaming", "montage", "capcut", "tiktok"]
+    "aliases": [
+      "shake",
+      "bass shake",
+      "beat shake",
+      "kick shake",
+      "rebound shake",
+      "jump"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "shake",
+      "esports",
+      "gaming",
+      "montage",
+      "capcut",
+      "tiktok"
+    ]
   },
   {
     "id": "viral_earthquake",
@@ -337,19 +809,49 @@
     "version": 1,
     "durationSeconds": 0.7,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 2.0,
+    "maxDurationSeconds": 2,
     "easing": "easeInOut",
     "parameters": {
-      "amplitude": { "label": "Rumble Intensity", "default": 44, "min": 10, "max": 90, "step": 1, "unit": "px" }
+      "amplitude": {
+        "label": "Rumble Intensity",
+        "default": 44,
+        "min": 10,
+        "max": 90,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["shake", "scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "shake",
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["quake", "tremor", "heavy shake", "camera rumble"],
-    "tags": ["viral", "motion", "earthquake", "shake", "gaming", "esports"]
+    "aliases": [
+      "quake",
+      "tremor",
+      "heavy shake",
+      "camera rumble"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "earthquake",
+      "shake",
+      "gaming",
+      "esports"
+    ]
   },
   {
     "id": "viral_punch_zoom",
@@ -361,18 +863,50 @@
     "durationSeconds": 0.38,
     "minDurationSeconds": 0.18,
     "maxDurationSeconds": 0.9,
-    "easing": "easeOut",
+    "easing": "backOvershoot",
     "parameters": {
-      "zoomPct": { "label": "Punch Scale", "default": 124, "min": 105, "max": 165, "step": 1, "unit": "%" }
+      "zoomPct": {
+        "label": "Punch Scale",
+        "default": 124,
+        "min": 105,
+        "max": 165,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["impact zoom", "beat zoom", "zoom pulse", "pump zoom", "rebound"],
-    "tags": ["viral", "motion", "zoom", "punch", "esports", "montage", "reels", "capcut"]
+    "aliases": [
+      "impact zoom",
+      "beat zoom",
+      "zoom pulse",
+      "pump zoom",
+      "rebound"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "zoom",
+      "punch",
+      "esports",
+      "montage",
+      "reels",
+      "capcut"
+    ]
   },
   {
     "id": "viral_zoom_in",
@@ -384,18 +918,45 @@
     "durationSeconds": 0.8,
     "minDurationSeconds": 0.3,
     "maxDurationSeconds": 2.5,
-    "easing": "easeInOutCubic",
+    "easing": "backOvershoot",
     "parameters": {
-      "scalePct": { "label": "Target Scale", "default": 120, "min": 102, "max": 180, "step": 1, "unit": "%" }
+      "scalePct": {
+        "label": "Target Scale",
+        "default": 120,
+        "min": 102,
+        "max": 180,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["push in", "zoom in", "focus zoom"],
-    "tags": ["viral", "motion", "zoom", "reels", "youtube"]
+    "aliases": [
+      "push in",
+      "zoom in",
+      "focus zoom"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "zoom",
+      "reels",
+      "youtube"
+    ]
   },
   {
     "id": "viral_zoom_out",
@@ -407,18 +968,45 @@
     "durationSeconds": 0.8,
     "minDurationSeconds": 0.3,
     "maxDurationSeconds": 2.5,
-    "easing": "easeInOutCubic",
+    "easing": "backOvershoot",
     "parameters": {
-      "scalePct": { "label": "Start Scale", "default": 122, "min": 102, "max": 180, "step": 1, "unit": "%" }
+      "scalePct": {
+        "label": "Start Scale",
+        "default": 122,
+        "min": 102,
+        "max": 180,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["pull out", "zoom out", "reveal zoom"],
-    "tags": ["viral", "motion", "zoom", "youtube", "reels"]
+    "aliases": [
+      "pull out",
+      "zoom out",
+      "reveal zoom"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "zoom",
+      "youtube",
+      "reels"
+    ]
   },
   {
     "id": "viral_velocity_ramp",
@@ -429,19 +1017,52 @@
     "version": 1,
     "durationSeconds": 1.1,
     "minDurationSeconds": 0.4,
-    "maxDurationSeconds": 3.0,
-    "easing": "easeInOutCubic",
+    "maxDurationSeconds": 3,
+    "easing": "easeOutExpo",
     "parameters": {
-      "peakSpeedPct": { "label": "Peak Speed", "default": 240, "min": 110, "max": 400, "step": 10, "unit": "%" }
+      "peakSpeedPct": {
+        "label": "Peak Speed",
+        "default": 240,
+        "min": 110,
+        "max": 400,
+        "step": 10,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["velocity", "speed ramp", "twixtor feel", "fast slow ramp", "beat velocity"],
-    "tags": ["viral", "motion", "velocity", "speed", "ramp", "esports", "montage", "tiktok", "capcut"]
+    "aliases": [
+      "velocity",
+      "speed ramp",
+      "twixtor feel",
+      "fast slow ramp",
+      "beat velocity"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "velocity",
+      "speed",
+      "ramp",
+      "esports",
+      "montage",
+      "tiktok",
+      "capcut"
+    ]
   },
   {
     "id": "viral_bounce_pop",
@@ -452,19 +1073,48 @@
     "version": 1,
     "durationSeconds": 0.45,
     "minDurationSeconds": 0.2,
-    "maxDurationSeconds": 1.0,
+    "maxDurationSeconds": 1,
     "easing": "bounce",
     "parameters": {
-      "scalePct": { "label": "Overshoot", "default": 112, "min": 100, "max": 140, "step": 1, "unit": "%" }
+      "scalePct": {
+        "label": "Overshoot",
+        "default": 112,
+        "min": 100,
+        "max": 140,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["bounce", "pop in", "bounce scale", "hop"],
-    "tags": ["viral", "motion", "bounce", "pop", "reels", "shorts"]
+    "aliases": [
+      "bounce",
+      "pop in",
+      "bounce scale",
+      "hop"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "bounce",
+      "pop",
+      "reels",
+      "shorts"
+    ]
   },
   {
     "id": "viral_elastic_pop",
@@ -478,16 +1128,44 @@
     "maxDurationSeconds": 1.1,
     "easing": "elastic",
     "parameters": {
-      "scalePct": { "label": "Spring Peak", "default": 116, "min": 102, "max": 145, "step": 1, "unit": "%" }
+      "scalePct": {
+        "label": "Spring Peak",
+        "default": 116,
+        "min": 102,
+        "max": 145,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["elastic", "spring pop", "snappy pop"],
-    "tags": ["viral", "motion", "elastic", "spring", "pop", "capcut"]
+    "aliases": [
+      "elastic",
+      "spring pop",
+      "snappy pop"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "elastic",
+      "spring",
+      "pop",
+      "capcut"
+    ]
   },
   {
     "id": "viral_flicker",
@@ -499,19 +1177,49 @@
     "durationSeconds": 0.5,
     "minDurationSeconds": 0.2,
     "maxDurationSeconds": 1.5,
-    "easing": "linear",
+    "easing": "easeInOut",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Flicker Depth", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "unit": "0-1" }
+      "intensity": {
+        "label": "Flicker Depth",
+        "default": 0.75,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "unit": "0-1"
+      }
     },
-    "operations": ["opacity", "composite"],
-    "requires": ["opacity"],
+    "operations": [
+      "opacity",
+      "composite"
+    ],
+    "requires": [
+      "opacity"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["strobe", "flicker", "beat flicker", "flash pulse"],
-    "tags": ["viral", "motion", "flicker", "strobe", "flash", "esports", "montage"]
+    "aliases": [
+      "strobe",
+      "flicker",
+      "beat flicker",
+      "flash pulse"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "flicker",
+      "strobe",
+      "flash",
+      "esports",
+      "montage"
+    ]
   },
   {
     "id": "viral_spin_impact",
@@ -523,18 +1231,47 @@
     "durationSeconds": 0.35,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.8,
-    "easing": "easeOut",
+    "easing": "elastic",
     "parameters": {
-      "angleDeg": { "label": "Tilt Kick", "default": 16, "min": 4, "max": 45, "step": 1, "unit": "deg" }
+      "angleDeg": {
+        "label": "Tilt Kick",
+        "default": 16,
+        "min": 4,
+        "max": 45,
+        "step": 1,
+        "unit": "deg"
+      }
     },
-    "operations": ["rotate", "scale", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "rotate",
+      "scale",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["tilt kick", "impact spin", "dutch hit"],
-    "tags": ["viral", "motion", "spin", "impact", "esports", "gaming"]
+    "aliases": [
+      "tilt kick",
+      "impact spin",
+      "dutch hit"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "spin",
+      "impact",
+      "esports",
+      "gaming"
+    ]
   },
   {
     "id": "viral_ken_burns",
@@ -543,21 +1280,49 @@
     "viralGroup": "Motion & Shake",
     "priority": "P0",
     "version": 1,
-    "durationSeconds": 2.0,
+    "durationSeconds": 2,
     "minDurationSeconds": 0.8,
-    "maxDurationSeconds": 5.0,
-    "easing": "linear",
+    "maxDurationSeconds": 5,
+    "easing": "easeInOut",
     "parameters": {
-      "scalePct": { "label": "Drift Scale", "default": 112, "min": 103, "max": 135, "step": 1, "unit": "%" }
+      "scalePct": {
+        "label": "Drift Scale",
+        "default": 112,
+        "min": 103,
+        "max": 135,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "translate", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "translate",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["documentary zoom", "slow push", "ken burns"],
-    "tags": ["viral", "motion", "ken burns", "documentary", "youtube"]
+    "aliases": [
+      "documentary zoom",
+      "slow push",
+      "ken burns"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "ken burns",
+      "documentary",
+      "youtube"
+    ]
   },
   {
     "id": "viral_handheld_drift",
@@ -568,19 +1333,48 @@
     "version": 1,
     "durationSeconds": 1.5,
     "minDurationSeconds": 0.5,
-    "maxDurationSeconds": 4.0,
+    "maxDurationSeconds": 4,
     "easing": "easeInOut",
     "parameters": {
-      "amplitude": { "label": "Drift Amount", "default": 14, "min": 2, "max": 40, "step": 1, "unit": "px" }
+      "amplitude": {
+        "label": "Drift Amount",
+        "default": 14,
+        "min": 2,
+        "max": 40,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["shake", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "shake",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["camera float", "wiggle", "handheld cam", "vlog float"],
-    "tags": ["viral", "motion", "handheld", "wiggle", "vlog", "cinematic"]
+    "aliases": [
+      "camera float",
+      "wiggle",
+      "handheld cam",
+      "vlog float"
+    ],
+    "tags": [
+      "viral",
+      "motion",
+      "handheld",
+      "wiggle",
+      "vlog",
+      "cinematic"
+    ]
   },
   {
     "id": "viral_pro_mist",
@@ -589,21 +1383,52 @@
     "viralGroup": "Light & Glow",
     "priority": "P1",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
+    "maxDurationSeconds": 3,
     "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Bloom Strength", "default": 0.65, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Bloom Strength",
+        "default": 0.65,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["gaussianBlur", "shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "gaussianBlur",
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["halation", "bloom", "pro mist", "dream glow", "highlight bloom"],
-    "tags": ["viral", "glow", "halation", "bloom", "cinematic", "aesthetic"]
+    "aliases": [
+      "halation",
+      "bloom",
+      "pro mist",
+      "dream glow",
+      "highlight bloom"
+    ],
+    "tags": [
+      "viral",
+      "glow",
+      "halation",
+      "bloom",
+      "cinematic",
+      "aesthetic"
+    ]
   },
   {
     "id": "viral_chromatic",
@@ -615,18 +1440,47 @@
     "durationSeconds": 0.8,
     "minDurationSeconds": 0.2,
     "maxDurationSeconds": 2.5,
-    "easing": "linear",
+    "easing": "easeInOut",
     "parameters": {
-      "rgbSplitPx": { "label": "Fringe Width", "default": 12, "min": 1, "max": 40, "step": 1, "unit": "px" }
+      "rgbSplitPx": {
+        "label": "Fringe Width",
+        "default": 12,
+        "min": 1,
+        "max": 40,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["rgbSplit", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "rgbSplit",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["rgb split", "color fringe", "lens fringe", "chromatic"],
-    "tags": ["viral", "glitch", "rgb", "chromatic", "gaming", "music"]
+    "aliases": [
+      "rgb split",
+      "color fringe",
+      "lens fringe",
+      "chromatic"
+    ],
+    "tags": [
+      "viral",
+      "glitch",
+      "rgb",
+      "chromatic",
+      "gaming",
+      "music"
+    ]
   },
   {
     "id": "viral_vhs",
@@ -637,20 +1491,52 @@
     "version": 1,
     "durationSeconds": 1.2,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
-    "easing": "linear",
+    "maxDurationSeconds": 3,
+    "easing": "easeInOut",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Tape Wear", "default": 0.72, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Tape Wear",
+        "default": 0.72,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["rgbSplit", "shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "rgbSplit",
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["vhs", "retro tape", "90s camcorder", "vintage vhs", "analog"],
-    "tags": ["viral", "glitch", "vhs", "retro", "vintage", "aesthetic", "capcut"]
+    "aliases": [
+      "vhs",
+      "retro tape",
+      "90s camcorder",
+      "vintage vhs",
+      "analog"
+    ],
+    "tags": [
+      "viral",
+      "glitch",
+      "vhs",
+      "retro",
+      "vintage",
+      "aesthetic",
+      "capcut"
+    ]
   },
   {
     "id": "viral_crt",
@@ -659,22 +1545,51 @@
     "viralGroup": "Glitch",
     "priority": "P1",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
-    "easing": "linear",
+    "maxDurationSeconds": 3,
+    "easing": "easeInOut",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Scanline Depth", "default": 0.68, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Scanline Depth",
+        "default": 0.68,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["crt", "tv lines", "monitor scanlines", "arcade"],
-    "tags": ["viral", "glitch", "crt", "scanlines", "retro", "gaming"]
+    "aliases": [
+      "crt",
+      "tv lines",
+      "monitor scanlines",
+      "arcade"
+    ],
+    "tags": [
+      "viral",
+      "glitch",
+      "crt",
+      "scanlines",
+      "retro",
+      "gaming"
+    ]
   },
   {
     "id": "viral_digital_glitch",
@@ -685,20 +1600,51 @@
     "version": 1,
     "durationSeconds": 0.6,
     "minDurationSeconds": 0.15,
-    "maxDurationSeconds": 2.0,
-    "easing": "linear",
+    "maxDurationSeconds": 2,
+    "easing": "easeInOut",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Glitch Power", "default": 0.8, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Glitch Power",
+        "default": 0.8,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["rgbSplit", "shake", "shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "rgbSplit",
+      "shake",
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["glitch", "corrupt", "cyber glitch", "data tear"],
-    "tags": ["viral", "glitch", "esports", "gaming", "capcut", "tiktok"]
+    "aliases": [
+      "glitch",
+      "corrupt",
+      "cyber glitch",
+      "data tear"
+    ],
+    "tags": [
+      "viral",
+      "glitch",
+      "esports",
+      "gaming",
+      "capcut",
+      "tiktok"
+    ]
   },
   {
     "id": "viral_35mm_grain",
@@ -707,21 +1653,50 @@
     "viralGroup": "Color & Film",
     "priority": "P1",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
-    "easing": "linear",
+    "maxDurationSeconds": 3,
+    "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Grain Amount", "default": 0.55, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Grain Amount",
+        "default": 0.55,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["film grain", "kodak grain", "35mm", "analog texture"],
-    "tags": ["viral", "film", "grain", "cinematic", "aesthetic", "texture"]
+    "aliases": [
+      "film grain",
+      "kodak grain",
+      "35mm",
+      "analog texture"
+    ],
+    "tags": [
+      "viral",
+      "film",
+      "grain",
+      "cinematic",
+      "aesthetic",
+      "texture"
+    ]
   },
   {
     "id": "viral_cine_vignette",
@@ -730,21 +1705,48 @@
     "viralGroup": "Color & Film",
     "priority": "P0",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
+    "maxDurationSeconds": 3,
     "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Vignette Depth", "default": 0.65, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Vignette Depth",
+        "default": 0.65,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["vignette", "composite"],
-    "requires": ["color"],
+    "operations": [
+      "vignette",
+      "composite"
+    ],
+    "requires": [
+      "color"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["vignette", "dark corners", "cinema frame"],
-    "tags": ["viral", "color", "vignette", "cinematic", "film"]
+    "aliases": [
+      "vignette",
+      "dark corners",
+      "cinema frame"
+    ],
+    "tags": [
+      "viral",
+      "color",
+      "vignette",
+      "cinematic",
+      "film"
+    ]
   },
   {
     "id": "viral_neon_edge",
@@ -758,16 +1760,45 @@
     "maxDurationSeconds": 2.5,
     "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Neon Glow", "default": 0.78, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Neon Glow",
+        "default": 0.78,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["neon glow", "edge glow", "cyber outline", "valorant glow"],
-    "tags": ["viral", "glow", "neon", "gaming", "esports", "montage"]
+    "aliases": [
+      "neon glow",
+      "edge glow",
+      "cyber outline",
+      "valorant glow"
+    ],
+    "tags": [
+      "viral",
+      "glow",
+      "neon",
+      "gaming",
+      "esports",
+      "montage"
+    ]
   },
   {
     "id": "viral_dreamy_focus",
@@ -781,16 +1812,45 @@
     "maxDurationSeconds": 2.5,
     "easing": "easeInOut",
     "parameters": {
-      "blurriness": { "label": "Soft Blur", "default": 18, "min": 1, "max": 60, "step": 1, "unit": "px" }
+      "blurriness": {
+        "label": "Soft Blur",
+        "default": 18,
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["gaussianBlur", "composite"],
-    "requires": ["blur"],
+    "operations": [
+      "gaussianBlur",
+      "composite"
+    ],
+    "requires": [
+      "blur"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["soft focus", "orton effect", "dreamy blur", "aesthetic blur"],
-    "tags": ["viral", "blur", "dreamy", "aesthetic", "cinematic", "reels"]
+    "aliases": [
+      "soft focus",
+      "orton effect",
+      "dreamy blur",
+      "aesthetic blur"
+    ],
+    "tags": [
+      "viral",
+      "blur",
+      "dreamy",
+      "aesthetic",
+      "cinematic",
+      "reels"
+    ]
   },
   {
     "id": "viral_prism_warp",
@@ -801,19 +1861,49 @@
     "version": 1,
     "durationSeconds": 0.7,
     "minDurationSeconds": 0.2,
-    "maxDurationSeconds": 2.0,
+    "maxDurationSeconds": 2,
     "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Warp Curve", "default": 0.62, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Warp Curve",
+        "default": 0.62,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["rgbSplit", "shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "rgbSplit",
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["prism", "fisheye", "lens warp", "music video warp"],
-    "tags": ["viral", "warp", "prism", "lens", "music", "capcut"]
+    "aliases": [
+      "prism",
+      "fisheye",
+      "lens warp",
+      "music video warp"
+    ],
+    "tags": [
+      "viral",
+      "warp",
+      "prism",
+      "lens",
+      "music",
+      "capcut"
+    ]
   },
   {
     "id": "fc_smooth_zoom_in",
@@ -824,20 +1914,58 @@
     "version": 1,
     "durationSeconds": 0.4,
     "minDurationSeconds": 0.15,
-    "maxDurationSeconds": 1.0,
-    "easing": "easeInOutCubic",
+    "maxDurationSeconds": 1,
+    "easing": "backOvershoot",
     "parameters": {
-      "zoomPct": { "label": "Zoom Scale", "default": 180, "min": 110, "max": 300, "step": 5, "unit": "%" },
-      "blurStrength": { "label": "Optics Motion Blur", "default": 70, "min": 0, "max": 100, "step": 1, "unit": "%" }
+      "zoomPct": {
+        "label": "Zoom Scale",
+        "default": 180,
+        "min": 110,
+        "max": 300,
+        "step": 5,
+        "unit": "%"
+      },
+      "blurStrength": {
+        "label": "Optics Motion Blur",
+        "default": 70,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "zoomBlur", "directionalBlur", "composite"],
-    "requires": ["twoClips", "transform"],
+    "operations": [
+      "scale",
+      "zoomBlur",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["smooth zoom in", "optics zoom", "transform zoom"],
-    "tags": ["filmcraft", "concat", "transition", "zoom", "motion blur", "reels"]
+    "aliases": [
+      "smooth zoom in",
+      "optics zoom",
+      "transform zoom"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "transition",
+      "zoom",
+      "motion blur",
+      "reels"
+    ]
   },
   {
     "id": "fc_smooth_zoom_out",
@@ -848,20 +1976,58 @@
     "version": 1,
     "durationSeconds": 0.4,
     "minDurationSeconds": 0.15,
-    "maxDurationSeconds": 1.0,
-    "easing": "easeInOutCubic",
+    "maxDurationSeconds": 1,
+    "easing": "backOvershoot",
     "parameters": {
-      "zoomPct": { "label": "Start Overshoot", "default": 210, "min": 115, "max": 320, "step": 5, "unit": "%" },
-      "blurStrength": { "label": "Optics Motion Blur", "default": 68, "min": 0, "max": 100, "step": 1, "unit": "%" }
+      "zoomPct": {
+        "label": "Start Overshoot",
+        "default": 210,
+        "min": 115,
+        "max": 320,
+        "step": 5,
+        "unit": "%"
+      },
+      "blurStrength": {
+        "label": "Optics Motion Blur",
+        "default": 68,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "zoomBlur", "directionalBlur", "composite"],
-    "requires": ["twoClips", "transform"],
+    "operations": [
+      "scale",
+      "zoomBlur",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["smooth zoom out", "pull out zoom", "zoom out cut"],
-    "tags": ["filmcraft", "concat", "transition", "zoom", "motion blur", "reels"]
+    "aliases": [
+      "smooth zoom out",
+      "pull out zoom",
+      "zoom out cut"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "transition",
+      "zoom",
+      "motion blur",
+      "reels"
+    ]
   },
   {
     "id": "fc_swish_rotation",
@@ -873,19 +2039,58 @@
     "durationSeconds": 0.38,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.9,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "angleDeg": { "label": "Swish Angle", "default": 180, "min": 30, "max": 360, "step": 15, "unit": "deg" },
-      "blurStrength": { "label": "Motion Blur", "default": 75, "min": 0, "max": 100, "step": 1, "unit": "%" }
+      "angleDeg": {
+        "label": "Swish Angle",
+        "default": 180,
+        "min": 30,
+        "max": 360,
+        "step": 15,
+        "unit": "deg"
+      },
+      "blurStrength": {
+        "label": "Motion Blur",
+        "default": 75,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["rotate", "scale", "directionalBlur", "composite"],
-    "requires": ["twoClips", "transform"],
+    "operations": [
+      "rotate",
+      "scale",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["swish rotation", "spin cut", "whip rotate", "360 spin"],
-    "tags": ["filmcraft", "concat", "transition", "spin", "rotation", "montage"]
+    "aliases": [
+      "swish rotation",
+      "spin cut",
+      "whip rotate",
+      "360 spin"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "transition",
+      "spin",
+      "rotation",
+      "montage"
+    ]
   },
   {
     "id": "fc_exposure_dip",
@@ -897,19 +2102,49 @@
     "durationSeconds": 0.3,
     "minDurationSeconds": 0.1,
     "maxDurationSeconds": 0.8,
-    "easing": "easeOut",
+    "easing": "easeOutExpo",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Exposure Peak", "default": 0.9, "min": 0.2, "max": 1, "step": 0.05, "unit": "0-1" }
+      "intensity": {
+        "label": "Exposure Peak",
+        "default": 0.9,
+        "min": 0.2,
+        "max": 1,
+        "step": 0.05,
+        "unit": "0-1"
+      }
     },
-    "operations": ["opacity", "colorTint", "composite"],
-    "requires": ["twoClips", "opacity"],
+    "operations": [
+      "opacity",
+      "colorTint",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "opacity"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["exposure flash", "flash dip", "camera flash cut"],
-    "tags": ["filmcraft", "concat", "transition", "flash", "exposure", "beat"]
+    "aliases": [
+      "exposure flash",
+      "flash dip",
+      "camera flash cut"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "transition",
+      "flash",
+      "exposure",
+      "beat"
+    ]
   },
   {
     "id": "fc_match_cut_slide",
@@ -921,19 +2156,57 @@
     "durationSeconds": 0.35,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 0.9,
-    "easing": "easeInOutCubic",
+    "easing": "easeOutExpo",
     "parameters": {
-      "blurStrength": { "label": "Slide Motion Blur", "default": 60, "min": 0, "max": 100, "step": 1, "unit": "%" },
-      "overscanPct": { "label": "Tile Overscan", "default": 115, "min": 100, "max": 140, "step": 1, "unit": "%" }
+      "blurStrength": {
+        "label": "Slide Motion Blur",
+        "default": 60,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%"
+      },
+      "overscanPct": {
+        "label": "Tile Overscan",
+        "default": 115,
+        "min": 100,
+        "max": 140,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["translate", "directionalBlur", "composite"],
-    "requires": ["twoClips", "transform"],
+    "operations": [
+      "translate",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "transform"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["match cut slide", "push slide", "seamless slide", "motion tile slide"],
-    "tags": ["filmcraft", "concat", "transition", "slide", "match cut", "reels"]
+    "aliases": [
+      "match cut slide",
+      "push slide",
+      "seamless slide",
+      "motion tile slide"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "transition",
+      "slide",
+      "match cut",
+      "reels"
+    ]
   },
   {
     "id": "fc_lens_distortion_warp",
@@ -944,19 +2217,51 @@
     "version": 1,
     "durationSeconds": 0.4,
     "minDurationSeconds": 0.15,
-    "maxDurationSeconds": 1.0,
+    "maxDurationSeconds": 1,
     "easing": "easeInOutCubic",
     "parameters": {
-      "intensity": { "label": "Optics Compensation", "default": 0.78, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Optics Compensation",
+        "default": 0.78,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["scale", "shader", "rgbSplit", "composite"],
-    "requires": ["twoClips", "shader"],
+    "operations": [
+      "scale",
+      "shader",
+      "rgbSplit",
+      "composite"
+    ],
+    "requires": [
+      "twoClips",
+      "shader"
+    ],
     "fallback": "apply_to_selected_cut",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["optics compensation", "lens warp", "bulge warp", "fisheye cut"],
-    "tags": ["filmcraft", "concat", "transition", "lens", "distortion", "warp"]
+    "aliases": [
+      "optics compensation",
+      "lens warp",
+      "bulge warp",
+      "fisheye cut"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "transition",
+      "lens",
+      "distortion",
+      "warp"
+    ]
   },
   {
     "id": "fc_beat_camera_shake",
@@ -968,19 +2273,58 @@
     "durationSeconds": 0.35,
     "minDurationSeconds": 0.12,
     "maxDurationSeconds": 1.2,
-    "easing": "easeOut",
+    "easing": "elastic",
     "parameters": {
-      "amplitude": { "label": "Shake Amplitude", "default": 42, "min": 5, "max": 120, "step": 1, "unit": "px" },
-      "frequency": { "label": "Beat Frequency", "default": 18, "min": 4, "max": 40, "step": 1, "unit": "0-1" }
+      "amplitude": {
+        "label": "Shake Amplitude",
+        "default": 42,
+        "min": 5,
+        "max": 120,
+        "step": 1,
+        "unit": "px"
+      },
+      "frequency": {
+        "label": "Beat Frequency",
+        "default": 18,
+        "min": 4,
+        "max": 40,
+        "step": 1,
+        "unit": "0-1"
+      }
     },
-    "operations": ["shake", "scale", "directionalBlur", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "shake",
+      "scale",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["beat shake", "impact hit", "wiggle impact", "bass hit"],
-    "tags": ["filmcraft", "concat", "motion", "shake", "beat", "impact", "montage"]
+    "aliases": [
+      "beat shake",
+      "impact hit",
+      "wiggle impact",
+      "bass hit"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "motion",
+      "shake",
+      "beat",
+      "impact",
+      "montage"
+    ]
   },
   {
     "id": "fc_speed_ramp_expo_out",
@@ -991,19 +2335,49 @@
     "version": 1,
     "durationSeconds": 0.6,
     "minDurationSeconds": 0.2,
-    "maxDurationSeconds": 2.0,
-    "easing": "easeOut",
+    "maxDurationSeconds": 2,
+    "easing": "easeOutExpo",
     "parameters": {
-      "speedPeak": { "label": "Peak Velocity", "default": 280, "min": 120, "max": 600, "step": 10, "unit": "%" }
+      "speedPeak": {
+        "label": "Peak Velocity",
+        "default": 280,
+        "min": 120,
+        "max": 600,
+        "step": 10,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "directionalBlur", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["expo out", "velocity graph", "time remap expo", "fast to slow"],
-    "tags": ["filmcraft", "concat", "velocity", "speed ramp", "expo", "montage"]
+    "aliases": [
+      "expo out",
+      "velocity graph",
+      "time remap expo",
+      "fast to slow"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "velocity",
+      "speed ramp",
+      "expo",
+      "montage"
+    ]
   },
   {
     "id": "fc_speed_ramp_overshoot",
@@ -1015,18 +2389,46 @@
     "durationSeconds": 0.55,
     "minDurationSeconds": 0.2,
     "maxDurationSeconds": 1.8,
-    "easing": "elastic",
+    "easing": "backOvershoot",
     "parameters": {
-      "speedPeak": { "label": "Overshoot Snap", "default": 240, "min": 110, "max": 500, "step": 10, "unit": "%" }
+      "speedPeak": {
+        "label": "Overshoot Snap",
+        "default": 240,
+        "min": 110,
+        "max": 500,
+        "step": 10,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "directionalBlur", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["overshoot ease", "elastic ramp", "spring velocity"],
-    "tags": ["filmcraft", "concat", "velocity", "overshoot", "speed ramp"]
+    "aliases": [
+      "overshoot ease",
+      "elastic ramp",
+      "spring velocity"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "velocity",
+      "overshoot",
+      "speed ramp"
+    ]
   },
   {
     "id": "fc_speed_ramp_snappy",
@@ -1038,18 +2440,47 @@
     "durationSeconds": 0.45,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 1.5,
-    "easing": "easeInOutCubic",
+    "easing": "backOvershoot",
     "parameters": {
-      "speedPeak": { "label": "Snap Boost", "default": 320, "min": 120, "max": 700, "step": 10, "unit": "%" }
+      "speedPeak": {
+        "label": "Snap Boost",
+        "default": 320,
+        "min": 120,
+        "max": 700,
+        "step": 10,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "directionalBlur", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "directionalBlur",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["snappy ease", "graph editor ease", "twixtor snap"],
-    "tags": ["filmcraft", "concat", "velocity", "snappy", "speed ramp", "gaming"]
+    "aliases": [
+      "snappy ease",
+      "graph editor ease",
+      "twixtor snap"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "velocity",
+      "snappy",
+      "speed ramp",
+      "gaming"
+    ]
   },
   {
     "id": "fc_parallax_zoom",
@@ -1063,16 +2494,45 @@
     "maxDurationSeconds": 3.5,
     "easing": "easeInOut",
     "parameters": {
-      "zoomPct": { "label": "Camera Z Push", "default": 125, "min": 105, "max": 180, "step": 1, "unit": "%" }
+      "zoomPct": {
+        "label": "Camera Z Push",
+        "default": 125,
+        "min": 105,
+        "max": 180,
+        "step": 1,
+        "unit": "%"
+      }
     },
-    "operations": ["scale", "translate", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "translate",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["parallax zoom", "3d camera push", "depth zoom"],
-    "tags": ["filmcraft", "concat", "motion", "parallax", "zoom", "3d"]
+    "aliases": [
+      "parallax zoom",
+      "3d camera push",
+      "depth zoom"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "motion",
+      "parallax",
+      "zoom",
+      "3d"
+    ]
   },
   {
     "id": "fc_deep_glow",
@@ -1081,22 +2541,58 @@
     "viralGroup": "Light & Glow",
     "priority": "P0",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
+    "maxDurationSeconds": 3,
     "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Glow Exposure", "default": 0.72, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" },
-      "radius": { "label": "Spread Radius", "default": 48, "min": 5, "max": 160, "step": 1, "unit": "px" }
+      "intensity": {
+        "label": "Glow Exposure",
+        "default": 0.72,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      },
+      "radius": {
+        "label": "Spread Radius",
+        "default": 48,
+        "min": 5,
+        "max": 160,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["gaussianBlur", "shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "gaussianBlur",
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["deep glow", "soft bloom", "optical glow"],
-    "tags": ["filmcraft", "concat", "glow", "bloom", "light", "cinematic"]
+    "aliases": [
+      "deep glow",
+      "soft bloom",
+      "optical glow"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "glow",
+      "bloom",
+      "light",
+      "cinematic"
+    ]
   },
   {
     "id": "fc_halation",
@@ -1105,21 +2601,51 @@
     "viralGroup": "Light & Glow",
     "priority": "P1",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
+    "maxDurationSeconds": 3,
     "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Red Halation", "default": 0.64, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Red Halation",
+        "default": 0.64,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["gaussianBlur", "colorTint", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "gaussianBlur",
+      "colorTint",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["halation", "35mm halation", "red glow", "film glow"],
-    "tags": ["filmcraft", "concat", "halation", "film", "glow", "cinematic"]
+    "aliases": [
+      "halation",
+      "35mm halation",
+      "red glow",
+      "film glow"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "halation",
+      "film",
+      "glow",
+      "cinematic"
+    ]
   },
   {
     "id": "fc_film_grain_vignette",
@@ -1128,21 +2654,50 @@
     "viralGroup": "Color & Film",
     "priority": "P0",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
-    "easing": "linear",
+    "maxDurationSeconds": 3,
+    "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Grain & Vignette", "default": 0.58, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Grain & Vignette",
+        "default": 0.58,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["vignette", "shader", "composite"],
-    "requires": ["color"],
+    "operations": [
+      "vignette",
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "color"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["film grain vignette", "add grain", "cine grain"],
-    "tags": ["filmcraft", "concat", "film", "grain", "vignette", "color"]
+    "aliases": [
+      "film grain vignette",
+      "add grain",
+      "cine grain"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "film",
+      "grain",
+      "vignette",
+      "color"
+    ]
   },
   {
     "id": "fc_focus_pull",
@@ -1153,19 +2708,48 @@
     "version": 1,
     "durationSeconds": 0.65,
     "minDurationSeconds": 0.2,
-    "maxDurationSeconds": 2.0,
-    "easing": "easeOut",
+    "maxDurationSeconds": 2,
+    "easing": "easeOutExpo",
     "parameters": {
-      "blurriness": { "label": "Initial Blur", "default": 42, "min": 4, "max": 120, "step": 1, "unit": "px" }
+      "blurriness": {
+        "label": "Initial Blur",
+        "default": 42,
+        "min": 4,
+        "max": 120,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["gaussianBlur", "composite"],
-    "requires": ["blur"],
+    "operations": [
+      "gaussianBlur",
+      "composite"
+    ],
+    "requires": [
+      "blur"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["focus pull", "blur to sharp", "rack focus", "camera lens blur"],
-    "tags": ["filmcraft", "concat", "blur", "focus", "intro", "reels"]
+    "aliases": [
+      "focus pull",
+      "blur to sharp",
+      "rack focus",
+      "camera lens blur"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "blur",
+      "focus",
+      "intro",
+      "reels"
+    ]
   },
   {
     "id": "fc_twitch_strobe",
@@ -1177,19 +2761,51 @@
     "durationSeconds": 0.5,
     "minDurationSeconds": 0.15,
     "maxDurationSeconds": 1.5,
-    "easing": "linear",
+    "easing": "easeInOut",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Twitch Power", "default": 0.78, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Twitch Power",
+        "default": 0.78,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["shake", "opacity", "rgbSplit", "composite"],
-    "requires": ["opacity", "transform"],
+    "operations": [
+      "shake",
+      "opacity",
+      "rgbSplit",
+      "composite"
+    ],
+    "requires": [
+      "opacity",
+      "transform"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["twitch", "strobe flash", "slide flicker", "beat twitch"],
-    "tags": ["filmcraft", "concat", "twitch", "strobe", "flash", "montage"]
+    "aliases": [
+      "twitch",
+      "strobe flash",
+      "slide flicker",
+      "beat twitch"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "twitch",
+      "strobe",
+      "flash",
+      "montage"
+    ]
   },
   {
     "id": "fc_turbulent_heat_displace",
@@ -1198,21 +2814,49 @@
     "viralGroup": "Glitch",
     "priority": "P1",
     "version": 1,
-    "durationSeconds": 1.0,
+    "durationSeconds": 1,
     "minDurationSeconds": 0.25,
-    "maxDurationSeconds": 3.0,
-    "easing": "linear",
+    "maxDurationSeconds": 3,
+    "easing": "easeInOut",
     "parameters": {
-      "intensity": { "label": "Turbulent Amount", "default": 0.65, "min": 0.1, "max": 1, "step": 0.02, "unit": "0-1" }
+      "intensity": {
+        "label": "Turbulent Amount",
+        "default": 0.65,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.02,
+        "unit": "0-1"
+      }
     },
-    "operations": ["shader", "composite"],
-    "requires": ["shader"],
+    "operations": [
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "shader"
+    ],
     "fallback": "apply_to_bound_clip",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["turbulent displace", "heat distortion", "ripple heat"],
-    "tags": ["filmcraft", "concat", "turbulent", "displace", "heat", "distortion"]
+    "aliases": [
+      "turbulent displace",
+      "heat distortion",
+      "ripple heat"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "turbulent",
+      "displace",
+      "heat",
+      "distortion"
+    ]
   },
   {
     "id": "fc_kinetic_slam",
@@ -1226,17 +2870,55 @@
     "maxDurationSeconds": 1.5,
     "easing": "bounce",
     "parameters": {
-      "scalePct": { "label": "Slam Scale", "default": 220, "min": 120, "max": 400, "step": 5, "unit": "%" },
-      "amplitude": { "label": "Impact Shake", "default": 18, "min": 0, "max": 60, "step": 1, "unit": "px" }
+      "scalePct": {
+        "label": "Slam Scale",
+        "default": 220,
+        "min": 120,
+        "max": 400,
+        "step": 5,
+        "unit": "%"
+      },
+      "amplitude": {
+        "label": "Impact Shake",
+        "default": 18,
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["scale", "shake", "opacity", "composite"],
-    "requires": ["transform"],
+    "operations": [
+      "scale",
+      "shake",
+      "opacity",
+      "composite"
+    ],
+    "requires": [
+      "transform"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["kinetic slam", "text slam", "title drop", "text punch"],
-    "tags": ["filmcraft", "concat", "text", "kinetic", "slam", "title"]
+    "aliases": [
+      "kinetic slam",
+      "text slam",
+      "title drop",
+      "text punch"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "text",
+      "kinetic",
+      "slam",
+      "title"
+    ]
   },
   {
     "id": "fc_typewriter_glitch",
@@ -1247,20 +2929,49 @@
     "version": 1,
     "durationSeconds": 0.9,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
-    "easing": "linear",
+    "maxDurationSeconds": 3,
+    "easing": "easeInOut",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Glitch Jitter", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "unit": "0-1" }
+      "intensity": {
+        "label": "Glitch Jitter",
+        "default": 0.7,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "unit": "0-1"
+      }
     },
-    "operations": ["rgbSplit", "opacity", "composite"],
-    "requires": ["opacity"],
+    "operations": [
+      "rgbSplit",
+      "opacity",
+      "composite"
+    ],
+    "requires": [
+      "opacity"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["typewriter glitch", "decoder text", "cyber text"],
-    "tags": ["filmcraft", "concat", "text", "typewriter", "glitch", "title"]
+    "aliases": [
+      "typewriter glitch",
+      "decoder text",
+      "cyber text"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "text",
+      "typewriter",
+      "glitch",
+      "title"
+    ]
   },
   {
     "id": "fc_tracking_expand",
@@ -1271,19 +2982,48 @@
     "version": 1,
     "durationSeconds": 1.1,
     "minDurationSeconds": 0.3,
-    "maxDurationSeconds": 3.0,
-    "easing": "easeOut",
+    "maxDurationSeconds": 3,
+    "easing": "easeOutExpo",
     "parameters": {
-      "spreadPx": { "label": "Tracking Amount", "default": 36, "min": 5, "max": 120, "step": 1, "unit": "px" }
+      "spreadPx": {
+        "label": "Tracking Amount",
+        "default": 36,
+        "min": 5,
+        "max": 120,
+        "step": 1,
+        "unit": "px"
+      }
     },
-    "operations": ["scale", "opacity", "composite"],
-    "requires": ["opacity"],
+    "operations": [
+      "scale",
+      "opacity",
+      "composite"
+    ],
+    "requires": [
+      "opacity"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["tracking expand", "letter spacing", "cinematic title"],
-    "tags": ["filmcraft", "concat", "text", "tracking", "cinematic", "title"]
+    "aliases": [
+      "tracking expand",
+      "letter spacing",
+      "cinematic title"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "text",
+      "tracking",
+      "cinematic",
+      "title"
+    ]
   },
   {
     "id": "fc_glow_flicker",
@@ -1295,18 +3035,48 @@
     "durationSeconds": 0.8,
     "minDurationSeconds": 0.2,
     "maxDurationSeconds": 2.5,
-    "easing": "linear",
+    "easing": "easeInOut",
     "reducedFlashSafe": true,
     "parameters": {
-      "intensity": { "label": "Neon Flicker", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "unit": "0-1" }
+      "intensity": {
+        "label": "Neon Flicker",
+        "default": 0.75,
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "unit": "0-1"
+      }
     },
-    "operations": ["opacity", "shader", "composite"],
-    "requires": ["opacity", "shader"],
+    "operations": [
+      "opacity",
+      "shader",
+      "composite"
+    ],
+    "requires": [
+      "opacity",
+      "shader"
+    ],
     "fallback": "render_prores_mov",
     "license": "clean-room-original",
-    "hostStatus": { "filmcraft": "supported", "premiere": "planned", "resolve": "planned", "export": "supported" },
+    "hostStatus": {
+      "filmcraft": "supported",
+      "premiere": "planned",
+      "resolve": "planned",
+      "export": "supported"
+    },
     "sourceUrl": "https://ffmpeg.org/ffmpeg-filters.html",
-    "aliases": ["glow flicker", "neon text flicker", "sign flicker"],
-    "tags": ["filmcraft", "concat", "text", "glow", "flicker", "neon"]
+    "aliases": [
+      "glow flicker",
+      "neon text flicker",
+      "sign flicker"
+    ],
+    "tags": [
+      "filmcraft",
+      "concat",
+      "text",
+      "glow",
+      "flicker",
+      "neon"
+    ]
   }
 ]
