@@ -15,6 +15,13 @@ import {
   sceneUrl,
 } from "../engine/kernels/scenes";
 import { ensureThumbnail, onThumbnailChange, resolveThumbSpec, thumbnailUrl } from "../engine/kernels/thumbs";
+import {
+  ensurePreviewManifestLoaded,
+  onPreviewManifestChange,
+  resolvePreviewAsset,
+  warmRemotePreview,
+  type ResolvedPreviewAsset,
+} from "../engine/previewManifest";
 import { logEvent } from "../services/consoleLog";
 
 /** Each distinct preview URL is logged once (a card remount must not spam). */
@@ -42,17 +49,18 @@ function logPreviewOnce(
 }
 
 /**
- * Effect card preview (Spec 010 Phase A).
+ * Effect card preview — Pre-Rendered Preview Asset Pipeline (Phase 1.1).
  *
- * Resting state: ONE baked hero thumbnail per effect slug (processed by its
- * real GPU kernel over its assigned CC0 scene at heroU), loaded lazily and
- * served from the bounded RAM LRU / desktop preview cache. Before the bake
- * completes the assigned scene photograph itself is shown, so every card is
- * never "same-same" and no per-card video decoder element exists.
+ * Primary path:
+ *  - Loads looping `.webm` (VP9), `.mp4` (H.264), or `.gif` previews from
+ *    `preview_manifest.json`, drop-in cache (`$LOCALDATA/INSANE-FX/preview-cache/`),
+ *    or `<exe>/previews/` with zero custom PixiJS/WebGL shader execution.
+ *  - At rest, renders a lightweight poster or metadata-only frame (zero decode loop).
+ *  - On hover (`previewing === true`), plays the looping `.webm`/`.mp4`/`.gif`.
  *
- * Hover state: a single 2D display canvas on the hovered card only, fed by
- * the ONE shared PixiJS WebGL renderer at a capped 30 fps; the rAF loop stops
- * the moment the pointer leaves (idle CPU = 0).
+ * Optional fallback:
+ *  - Only when no pre-made preview asset exists for `effect.id`, falls back to the
+ *    legacy PixiJS `renderKernel` thumbnail/hover canvas.
  */
 const wrapStyle: React.CSSProperties = {
   position: "relative",
@@ -107,24 +115,79 @@ const downloadIconStyle: React.CSSProperties = {
 
 export interface MediaPreviewProps {
   effect: EffectEntry;
-  /** Card hover state: true runs the shared live GPU preview at 30 fps. */
+  /** Card hover state: true plays the pre-made preview (or fallback kernel at 30 fps). */
   previewing?: boolean;
-  /** Optional content rendered when the effect has no registry kernel. */
+  /** Optional content rendered when neither pre-made preview nor kernel exists. */
   fallback?: React.ReactNode;
 }
 
 export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing = false, fallback }) => {
+  const [premade, setPremade] = useState<ResolvedPreviewAsset | null>(() =>
+    resolvePreviewAsset(effect.id, effect.previewUrl)
+  );
+  const [premadeFailed, setPremadeFailed] = useState(false);
+
   const spec = resolveThumbSpec(effect.id);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [thumb, setThumb] = useState<string | null>(() => effect.previewUrl ?? thumbnailUrl(effect.id));
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [kernelReady, setKernelReady] = useState(() => isKernelRendererReady());
   const [readyTick, setReadyTick] = useState(0);
 
-  // Ask for the resting thumbnail + kernel/scene readiness (lazy, bounded).
+  // Sync with Drop-In Preview Registry (`preview_manifest.json` + local cache).
   useEffect(() => {
-    if (!spec) return;
+    let alive = true;
+    setPremadeFailed(false);
+    setPremade(resolvePreviewAsset(effect.id, effect.previewUrl));
+    void ensurePreviewManifestLoaded().then(() => {
+      if (!alive) return;
+      const found = resolvePreviewAsset(effect.id, effect.previewUrl);
+      setPremade(found);
+      if (found && /^https?:\/\//i.test(found.url)) {
+        warmRemotePreview(effect.id);
+      }
+    });
+    const offManifest = onPreviewManifestChange(() => {
+      if (!alive) return;
+      setPremadeFailed(false);
+      setPremade(resolvePreviewAsset(effect.id, effect.previewUrl));
+    });
+    return () => {
+      alive = false;
+      offManifest();
+    };
+  }, [effect.id, effect.previewUrl]);
+
+  const usePremade = Boolean(premade && !premadeFailed);
+
+  // Play/pause pre-made video purely on hover (zero decode work at rest).
+  useEffect(() => {
+    if (!usePremade || !premade || premade.kind === "gif") return;
+    const video = videoRef.current;
+    if (!video) return;
+    if (previewing) {
+      video.currentTime = 0;
+      const p = video.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          /* autoplay policy fallback */
+        });
+      }
+    } else {
+      video.pause();
+      try {
+        if (video.readyState >= 1) video.currentTime = 0.25;
+      } catch {
+        /* ignore seek before metadata */
+      }
+    }
+  }, [usePremade, premade, previewing]);
+
+  // Optional PixiJS fallback ONLY when no pre-made preview exists.
+  useEffect(() => {
+    if (usePremade || !spec) return;
     let alive = true;
     setThumb(effect.previewUrl ?? thumbnailUrl(effect.id));
     setSceneFailed(false);
@@ -141,8 +204,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
     if (!isSceneLoaded(spec.scene)) void ensureScenes([spec.scene]);
 
     const offThumb = onThumbnailChange(() => {
-      if (!alive) return;
-      if (!effect.previewUrl) setThumb(thumbnailUrl(effect.id));
+      if (alive && !effect.previewUrl) setThumb(thumbnailUrl(effect.id));
     });
     const offKernel = onKernelReady(() => {
       if (!alive) return;
@@ -160,11 +222,11 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
       offKernel();
       offScene();
     };
-  }, [effect.id, spec, effect.previewUrl]);
+  }, [usePremade, effect.id, spec, effect.previewUrl]);
 
-  // Hover-only live preview: capped at 30 fps and fully torn down on leave.
+  // Fallback PixiJS hover canvas ONLY when no pre-made preview exists.
   useEffect(() => {
-    if (!previewing || !spec) return;
+    if (usePremade || !previewing || !spec) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -199,7 +261,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [previewing, spec, kernelReady, readyTick]);
+  }, [usePremade, previewing, spec, kernelReady, readyTick]);
 
   const sceneSrc = spec && !sceneFailed ? sceneUrl(spec.scene) : null;
 
@@ -207,10 +269,66 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
     <div
       data-preview-wrap="media"
       data-preview-effect={effect.id}
+      data-preview-mode={usePremade ? "premade" : "fallback-kernel"}
       data-preview-slug={spec?.scene}
       style={wrapStyle}
     >
-      {spec ? (
+      {usePremade && premade ? (
+        premade.kind === "gif" ? (
+          <img
+            data-preview="premade-gif"
+            src={!previewing && premade.posterUrl ? premade.posterUrl : premade.url}
+            alt=""
+            draggable={false}
+            style={mediaFillStyle}
+            onLoad={(e) => logPreviewOnce("info", "premade-gif", effect.id, e.currentTarget.src)}
+            onError={(e) => {
+              logPreviewOnce("warn", "premade-gif-error", effect.id, e.currentTarget.src, "fallback -> kernel");
+              setPremadeFailed(true);
+            }}
+          />
+        ) : (
+          <>
+            {!previewing && premade.posterUrl && (
+              <img
+                data-preview="premade-poster"
+                src={premade.posterUrl}
+                alt=""
+                draggable={false}
+                style={mediaFillStyle}
+              />
+            )}
+            <video
+              ref={videoRef}
+              data-preview={previewing ? "premade-video" : "premade-video-idle"}
+              src={premade.url}
+              poster={premade.posterUrl}
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              draggable={false}
+              style={{
+                ...mediaFillStyle,
+                opacity: !previewing && premade.posterUrl ? 0 : 1,
+              }}
+              onLoadedData={(e) =>
+                logPreviewOnce("info", `premade-${premade.kind}`, effect.id, e.currentTarget.currentSrc || premade.url)
+              }
+              onError={(e) => {
+                logPreviewOnce(
+                  "warn",
+                  `premade-${premade.kind}-error`,
+                  effect.id,
+                  e.currentTarget.currentSrc || premade.url,
+                  "fallback -> kernel"
+                );
+                setPremadeFailed(true);
+              }}
+            />
+          </>
+        )
+      ) : spec ? (
         thumb ? (
           <img
             data-preview="thumb"
@@ -221,17 +339,9 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
             style={mediaFillStyle}
             onLoad={(e) => logPreviewOnce("info", "load", effect.id, e.currentTarget.src)}
             onError={(e) => {
-              // Broken external previewUrl or baked thumbnail: fall back to
-              // scene source or offline badge instead of showing a broken icon.
               const failedUrl = e.currentTarget.src;
               const fallbackTo = !effect.previewUrl && sceneSrc ? "scene" : "offline badge";
-              logPreviewOnce(
-                "warn",
-                "onError",
-                effect.id,
-                failedUrl,
-                `fallback -> ${fallbackTo}`
-              );
+              logPreviewOnce("warn", "onError", effect.id, failedUrl, `fallback -> ${fallbackTo}`);
               e.currentTarget.src = "";
               if (!effect.previewUrl && sceneSrc) {
                 setThumb(sceneSrc);
@@ -251,24 +361,14 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
             draggable={false}
             onLoad={(e) => logPreviewOnce("info", "scene", effect.id, e.currentTarget.src)}
             onError={(e) => {
-              logPreviewOnce(
-                "warn",
-                "scene onError",
-                effect.id,
-                e.currentTarget.src,
-                "fallback -> offline badge"
-              );
+              logPreviewOnce("warn", "scene onError", effect.id, e.currentTarget.src, "fallback -> offline badge");
               setSceneFailed(true);
               setThumb(null);
             }}
             style={mediaFillStyle}
           />
         ) : (
-          <div
-            data-preview-badge="offline"
-            style={badgeStyle}
-            title="No preview scene available for this effect yet."
-          >
+          <div data-preview-badge="offline" style={badgeStyle} title="No preview available yet.">
             <span aria-hidden style={downloadIconStyle}>
               &#8595;
             </span>
@@ -278,11 +378,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
       ) : fallback ? (
         <>{fallback}</>
       ) : (
-        <div
-          data-preview-badge="offline"
-          style={badgeStyle}
-          title="No preview scene available for this effect yet."
-        >
+        <div data-preview-badge="offline" style={badgeStyle} title="No preview available yet.">
           <span aria-hidden style={downloadIconStyle}>
             &#8595;
           </span>
@@ -290,7 +386,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ effect, previewing =
         </div>
       )}
 
-      {previewing && spec && (
+      {!usePremade && previewing && spec && (
         <canvas
           ref={canvasRef}
           width={320}

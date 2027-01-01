@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-01T05:58:35.242Z",
+  "previews": {
+    "viral_whip_pan_left": {
+      "src": "viral_whip_pan_left.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_whip_pan_right": {
+      "src": "viral_whip_pan_right.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_whip_pan_up": {
+      "src": "viral_whip_pan_up.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_whip_pan_down": {
+      "src": "viral_whip_pan_down.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_smooth_zoom_in": {
+      "src": "ae_smooth_zoom_in.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_smooth_zoom_out": {
+      "src": "ae_smooth_zoom_out.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_cross_zoom": {
+      "src": "viral_cross_zoom.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_zoom_blur": {
+      "src": "viral_zoom_blur.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_swish_rotation": {
+      "src": "ae_swish_rotation.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_spin_zoom": {
+      "src": "viral_spin_zoom.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_exposure_dip": {
+      "src": "ae_exposure_dip.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_white_flash": {
+      "src": "viral_white_flash.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_luma_fade": {
+      "src": "viral_luma_fade.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_film_burn": {
+      "src": "viral_film_burn.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_match_cut_slide": {
+      "src": "ae_match_cut_slide.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_smooth_slide": {
+      "src": "viral_smooth_slide.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_lens_distortion_warp": {
+      "src": "ae_lens_distortion_warp.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_prism_warp": {
+      "src": "viral_prism_warp.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_beat_camera_shake": {
+      "src": "ae_beat_camera_shake.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_impact_shake": {
+      "src": "viral_impact_shake.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_handheld_drift": {
+      "src": "viral_handheld_drift.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_speed_ramp_expo_out": {
+      "src": "ae_speed_ramp_expo_out.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_speed_ramp_overshoot": {
+      "src": "ae_speed_ramp_overshoot.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_speed_ramp_snappy": {
+      "src": "ae_speed_ramp_snappy.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_parallax_zoom": {
+      "src": "ae_parallax_zoom.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_deep_glow": {
+      "src": "ae_deep_glow.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_pro_mist": {
+      "src": "viral_pro_mist.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_chromatic": {
+      "src": "viral_chromatic.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_halation": {
+      "src": "ae_halation.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_vhs": {
+      "src": "viral_vhs.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "viral_crt": {
+      "src": "viral_crt.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_film_grain_vignette": {
+      "src": "ae_film_grain_vignette.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_focus_pull": {
+      "src": "ae_focus_pull.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_twitch_strobe": {
+      "src": "ae_twitch_strobe.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_turbulent_heat_displace": {
+      "src": "ae_turbulent_heat_displace.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_kinetic_slam": {
+      "src": "ae_kinetic_slam.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_typewriter_glitch": {
+      "src": "ae_typewriter_glitch.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_tracking_expand": {
+      "src": "ae_tracking_expand.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    },
+    "ae_glow_flicker": {
+      "src": "ae_glow_flicker.webm",
+      "kind": "webm",
+      "source": "cc0-scene-pack"
+    }
+  }
+}

@@ -30,9 +30,9 @@
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "$LOCALDATA/INSANE-FX/preview-cache/**",
-          "$LOCALDATA/INSANE-FX/drag-cache/**",
-          "$APPCACHE/exports/**"
+          "$LOCALDATA/INSANE-FX/**",
+          "$APPCACHE/exports/**",
+          "$RESOURCE/**"
         ]
       }
     }
