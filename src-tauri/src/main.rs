@@ -3,6 +3,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ae_bridge;
 mod app_log;
 mod cache;
 mod drag_out;
@@ -1234,6 +1235,7 @@ fn materialize_nle_artifact(
 fn nle_capabilities() -> Vec<nle_matrix::NleCapability> {
     use nle_matrix::{capability_for, TargetNle};
     vec![
+        capability_for(TargetNle::AfterEffects),
         capability_for(TargetNle::Universal),
         capability_for(TargetNle::FilmForth),
         capability_for(TargetNle::Kdenlive),
@@ -1241,6 +1243,189 @@ fn nle_capabilities() -> Vec<nle_matrix::NleCapability> {
         capability_for(TargetNle::CapCut),
         capability_for(TargetNle::FilmCraft),
     ]
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DropinPreviewItem {
+    effect_id: String,
+    path: String,
+    kind: String,
+    poster_path: Option<String>,
+}
+
+fn preview_cache_dir() -> PathBuf {
+    let dir = cache::cache_base().join("preview-cache");
+    let _ = std::fs::create_dir_all(&dir);
+    dir
+}
+
+fn scan_preview_dir(dir: &Path, mirror_to_cache: bool, out: &mut HashMap<String, DropinPreviewItem>) {
+    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let cache_dir = preview_cache_dir();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() { continue; }
+        let Some(ext) = path.extension().and_then(|e| e.to_str()).map(|s| s.to_ascii_lowercase()) else { continue };
+        if !matches!(ext.as_str(), "webm" | "mp4" | "gif") { continue; }
+        let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else { continue };
+        let effect_id = stem.to_string();
+        let served_path = if mirror_to_cache && dir != cache_dir {
+            let dest = cache_dir.join(format!("{}.{}", effect_id, ext));
+            if !dest.exists() {
+                let _ = std::fs::copy(&path, &dest);
+            }
+            if dest.exists() { dest } else { path.clone() }
+        } else {
+            path.clone()
+        };
+        let poster_path = ["webp", "png", "jpg"]
+            .iter()
+            .map(|pe| dir.join(format!("{}.{}", effect_id, pe)))
+            .find(|pp| pp.is_file())
+            .map(|pp| pp.to_string_lossy().into_owned());
+        out.insert(
+            effect_id.clone(),
+            DropinPreviewItem {
+                effect_id,
+                path: served_path.to_string_lossy().into_owned(),
+                kind: ext,
+                poster_path,
+            },
+        );
+    }
+}
+
+#[tauri::command]
+fn resolve_dropin_previews() -> Vec<DropinPreviewItem> {
+    let mut found = HashMap::new();
+    if let Ok(cwd) = std::env::current_dir() {
+        scan_preview_dir(&cwd.join("public").join("previews"), true, &mut found);
+        scan_preview_dir(&cwd.join("previews"), true, &mut found);
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(exe_dir) = exe.parent() {
+            scan_preview_dir(&exe_dir.join("previews"), true, &mut found);
+        }
+    }
+    scan_preview_dir(&preview_cache_dir(), false, &mut found);
+    found.into_values().collect()
+}
+
+#[tauri::command]
+fn read_dropin_preview_manifest() -> Option<String> {
+    let mut candidates = vec![preview_cache_dir().join("preview_manifest.json")];
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(exe_dir) = exe.parent() {
+            candidates.push(exe_dir.join("previews").join("preview_manifest.json"));
+        }
+    }
+    for p in candidates {
+        if p.is_file() {
+            if let Ok(txt) = std::fs::read_to_string(&p) {
+                return Some(txt);
+            }
+        }
+    }
+    None
+}
+
+#[tauri::command]
+fn cache_remote_preview(effect_id: String, url: String, ext: Option<String>) -> Result<String, String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("cache_remote_preview: only http/https URLs supported".to_string());
+    }
+    let clean_ext = match ext.as_deref().unwrap_or("webm") {
+        "mp4" => "mp4",
+        "gif" => "gif",
+        _ => "webm",
+    };
+    let dest = preview_cache_dir().join(format!("{}.{}", sanitize(&effect_id), clean_ext));
+    if dest.is_file() && std::fs::metadata(&dest).map(|m| m.len() > 256).unwrap_or(false) {
+        return Ok(path_string(&dest));
+    }
+    let dest_str = path_string(&dest);
+    let out = hidden_command("curl.exe")
+        .args(["-fsSL", "--max-time", "15", "-o", &dest_str, &url])
+        .output()
+        .map_err(|e| format!("curl failed: {}", e))?;
+    if !out.status.success() || !dest.is_file() {
+        let _ = std::fs::remove_file(&dest);
+        return Err(format!("download failed for {}", url));
+    }
+    Ok(dest_str)
+}
+
+#[tauri::command]
+fn ae_status() -> ae_bridge::AeStatus {
+    ae_bridge::detect_after_effects()
+}
+
+#[tauri::command]
+fn ae_generate_jsx(
+    effect_id: String,
+    effect_name: Option<String>,
+    sliders: Sliders,
+    duration_sec: Option<f64>,
+    fps: Option<f64>,
+    overlay_media_path: Option<String>,
+    blend_mode: Option<String>,
+) -> String {
+    ae_bridge::generate_extendscript_jsx(
+        &effect_id,
+        effect_name.as_deref().unwrap_or(&effect_id),
+        &sliders,
+        duration_sec.unwrap_or_else(|| clamped_duration(&sliders) as f64),
+        fps.unwrap_or(30.0),
+        overlay_media_path.as_deref(),
+        blend_mode.as_deref(),
+    )
+}
+
+#[tauri::command]
+fn ae_apply_effect(
+    effect_id: String,
+    effect_name: Option<String>,
+    sliders: Sliders,
+    duration_sec: Option<f64>,
+    fps: Option<f64>,
+    overlay_media_path: Option<String>,
+    blend_mode: Option<String>,
+) -> Result<ae_bridge::AeApplyResult, String> {
+    ae_bridge::apply_to_after_effects(
+        &effect_id,
+        effect_name.as_deref().unwrap_or(&effect_id),
+        &sliders,
+        duration_sec.unwrap_or_else(|| clamped_duration(&sliders) as f64),
+        fps.unwrap_or(30.0),
+        overlay_media_path.as_deref(),
+        blend_mode.as_deref(),
+    )
+}
+
+#[tauri::command]
+fn ae_materialize_preset(
+    app: tauri::AppHandle,
+    effect_id: String,
+    effect_name: Option<String>,
+    sliders: Sliders,
+    duration_sec: Option<f64>,
+    fps: Option<f64>,
+    blend_mode: Option<String>,
+) -> Result<String, String> {
+    let dir = resolve_exports_dir(&app)?;
+    let path = ae_bridge::materialize_ae_preset(
+        &dir,
+        &effect_id,
+        effect_name.as_deref().unwrap_or(&effect_id),
+        &sliders,
+        duration_sec.unwrap_or_else(|| clamped_duration(&sliders) as f64),
+        fps.unwrap_or(30.0),
+        blend_mode.as_deref(),
+    )?;
+    drag_out::verify_file_ready(&path)?;
+    prune_exports(&dir, EXPORTS_CAP_BYTES, Some(&path));
+    Ok(path_string(&path))
 }
 
 /// Materialize a real file for any delivery tier and return its absolute path.
@@ -1932,6 +2117,13 @@ fn main() {
             extras::save_fx_preferences,
             extras::save_user_preset,
             extras::list_user_presets,
+            resolve_dropin_previews,
+            read_dropin_preview_manifest,
+            cache_remote_preview,
+            ae_status,
+            ae_generate_jsx,
+            ae_apply_effect,
+            ae_materialize_preset,
         ])
         .run(tauri::generate_context!())
         .expect("error running tauri application");

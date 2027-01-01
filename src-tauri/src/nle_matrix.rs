@@ -10,7 +10,7 @@
 //!   - `blur_gaussian_30fps_NORMAL.prfpset`
 //!   - `blur_gaussian_30fps_NORMAL.mlt`
 
-use crate::{lut_gen, mlt_gen, overlay_gen, prfpset_gen};
+use crate::{ae_bridge, lut_gen, mlt_gen, overlay_gen, prfpset_gen};
 use overlay_gen::TrueAlphaFormat;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -18,6 +18,7 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum TargetNle {
+    AfterEffects,
     FilmForth,
     Kdenlive,
     Premiere,
@@ -29,6 +30,7 @@ pub enum TargetNle {
 impl TargetNle {
     pub fn parse(raw: Option<&str>) -> Self {
         match raw.unwrap_or("Universal").trim().to_ascii_lowercase().as_str() {
+            "aftereffects" | "after_effects" | "after effects" | "ae" => Self::AfterEffects,
             "filmforth" | "film_forth" => Self::FilmForth,
             "kdenlive" | "shotcut" | "mlt" => Self::Kdenlive,
             "premiere" | "premiere_pro" | "premierepro" => Self::Premiere,
@@ -40,6 +42,7 @@ impl TargetNle {
 
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::AfterEffects => "AfterEffects",
             Self::FilmForth => "FilmForth",
             Self::Kdenlive => "Kdenlive",
             Self::Premiere => "Premiere",
@@ -59,6 +62,7 @@ pub enum ArtifactKind {
     CubeLut,
     PrfpsetXml,
     MltXml,
+    ExtendScriptJsx,
 }
 
 impl ArtifactKind {
@@ -70,6 +74,7 @@ impl ArtifactKind {
             Self::CubeLut => "cube",
             Self::PrfpsetXml => "prfpset",
             Self::MltXml => "mlt",
+            Self::ExtendScriptJsx => "jsx",
         }
     }
 }
@@ -85,6 +90,13 @@ pub struct NleCapability {
 
 pub fn capability_for(nle: TargetNle) -> NleCapability {
     match nle {
+        TargetNle::AfterEffects => NleCapability {
+            nle: "AfterEffects",
+            primary: vec!["jsx", "ffx", "mov"],
+            fallback: vec!["mp4", "cube"],
+            supports_straight_alpha: true,
+            preferred_alpha_container: "mov",
+        },
         TargetNle::FilmForth => NleCapability {
             nle: "FilmForth",
             primary: vec!["mp4", "green"],
@@ -181,7 +193,9 @@ pub fn deterministic_filename(
             let tag = normalize_blend_tag(blend_mode, effect_id);
             if tag == "NORMAL" { "SCREEN".to_string() } else { tag }
         }
-        ArtifactKind::PrfpsetXml | ArtifactKind::MltXml => normalize_blend_tag(blend_mode, effect_id),
+        ArtifactKind::PrfpsetXml | ArtifactKind::MltXml | ArtifactKind::ExtendScriptJsx => {
+            normalize_blend_tag(blend_mode, effect_id)
+        }
     };
     format!("{}_{}fps_{}.{}", safe, fps, blend_tag, kind.extension())
 }
@@ -206,6 +220,7 @@ pub fn resolve_artifact_kind(
                 "lut" | "cube" => Ok(ArtifactKind::CubeLut),
                 "prfpset" | "xml" => Ok(ArtifactKind::PrfpsetXml),
                 "mlt" => Ok(ArtifactKind::MltXml),
+                "jsx" | "extendscript" => Ok(ArtifactKind::ExtendScriptJsx),
                 other => Err(format!("unsupported materialize format '{}'", other)),
             };
         }
@@ -215,6 +230,17 @@ pub fn resolve_artifact_kind(
     let is_color = effect_id.starts_with("color_") || matches!(tier_l.as_str(), "lute" | "lut" | "cube");
 
     match nle {
+        TargetNle::AfterEffects => {
+            if is_color {
+                Ok(ArtifactKind::CubeLut)
+            } else if tier_l == "blend_mp4" {
+                Ok(ArtifactKind::BlackBlendMp4)
+            } else if tier_l == "alpha_mov" {
+                Ok(ArtifactKind::AlphaMov)
+            } else {
+                Ok(ArtifactKind::ExtendScriptJsx)
+            }
+        }
         TargetNle::FilmForth => {
             if is_color {
                 Ok(ArtifactKind::CubeLut)
@@ -365,6 +391,19 @@ pub fn materialize_matrix_artifact(
                 std::fs::copy(&res.output_path, &out_path)
                     .map_err(|e| format!("matrix copy green mp4 failed: {}", e))?;
             }
+        }
+        ArtifactKind::ExtendScriptJsx => {
+            let jsx = ae_bridge::generate_extendscript_jsx(
+                effect_id,
+                effect_id,
+                sliders,
+                duration as f64,
+                fps as f64,
+                None,
+                blend_mode,
+            );
+            std::fs::write(&out_path, jsx.as_bytes())
+                .map_err(|e| format!("matrix write jsx failed: {}", e))?;
         }
     }
 

@@ -58,6 +58,7 @@ const favoriteStyle: React.CSSProperties = {
 };
 
 const BADGE_COLORS: Record<string, { border: string; text: string }> = {
+  AE: { border: "rgba(167,139,250,0.75)", text: "#ddd6fe" },
   Keyframe: { border: "rgba(192,132,252,0.7)", text: "#e9d5ff" },
   Native: { border: "rgba(34,197,94,0.7)", text: "#86efac" },
   Transition: { border: "rgba(76,141,255,0.7)", text: "#93c5fd" },
@@ -327,7 +328,13 @@ export const EffectCard = memo(function EffectCard({
         )}
         {isHovered && (canDragFile || filmcraftLive) && (
           <span
-            title={canDragFile ? "Drag playable overlay/LUT to editor" : "Drag card directly onto FilmCraft"}
+            title={
+              activeMode === "AfterEffects"
+                ? "Drag .jsx preset or overlay clip into After Effects"
+                : canDragFile
+                  ? "Drag playable overlay/LUT to editor"
+                  : "Drag card directly onto FilmCraft"
+            }
             aria-label="Drag to editor"
             style={{
               position: "absolute",
@@ -344,7 +351,15 @@ export const EffectCard = memo(function EffectCard({
               cursor: "grab",
             }}
           >
-            {dragPending ? "Rendering…" : canDragFile ? "✋ Drag .mov" : "✋ Drag to FC"}
+            {dragPending
+              ? "Rendering…"
+              : activeMode === "AfterEffects"
+                ? effect.delivery_tier === "alpha_mov" || effect.delivery_tier === "blend_mp4"
+                  ? "✋ Drag Overlay"
+                  : "✋ Drag .jsx"
+                : canDragFile
+                  ? "✋ Drag .mov"
+                  : "✋ Drag to FC"}
           </span>
         )}
       </div>

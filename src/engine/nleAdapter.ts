@@ -6,6 +6,7 @@
 
 // Supported NLE modes
 export type NleMode =
+  | "AfterEffects"
   | "Universal"
   | "FilmForth"
   | "Kdenlive"
@@ -23,6 +24,14 @@ export interface NleCapabilityInfo {
 }
 
 export const NLE_CAPABILITIES: Record<NleMode, NleCapabilityInfo> = {
+  AfterEffects: {
+    mode: "AfterEffects",
+    label: "After Effects",
+    primaryFormats: ["ExtendScript (.jsx)", "Preset (.ffx)", "ProRes 4444 (.mov)"],
+    fallbackFormats: ["H.264 Screen/Add (.mp4)", "33³ LUT (.cube)"],
+    supportsStraightAlpha: true,
+    note: "Direct AfterFX.exe -r .jsx playhead apply, .ffx/.jsx drag-out & Screen/Add overlays.",
+  },
   Universal: {
     mode: "Universal",
     label: "Universal",
@@ -78,7 +87,7 @@ export function getNleCapability(mode: NleMode = currentMode): NleCapabilityInfo
 }
 
 // Current NLE mode setting
-let currentMode: NleMode = "Universal";
+let currentMode: NleMode = "AfterEffects";
 
 // NLE mode switcher
 export function setNleMode(mode: NleMode): void {
@@ -148,11 +157,12 @@ export const universalMappings: Record<string, string> = {
  */
 export function getCategoryName(category: string, mode: NleMode = currentMode): string {
   switch (mode) {
+    case "AfterEffects":
+    case "Premiere":
+      return premiereMappings[category] || category;
     case "FilmCraft":
     case "FilmForth":
       return filmCraftMappings[category] || category;
-    case "Premiere":
-      return premiereMappings[category] || category;
     case "Kdenlive":
     case "CapCut":
     case "Universal":

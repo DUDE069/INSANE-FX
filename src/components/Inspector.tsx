@@ -802,22 +802,28 @@ export const Inspector: React.FC<InspectorProps> = ({
           <button
             type="button"
             data-action="target-apply-clip"
-            disabled={filmcraftLive && !selectedClipId && !selectedClipName}
+            disabled={nleMode === "FilmCraft" && filmcraftLive && !selectedClipId && !selectedClipName}
             onClick={() => onApplyToClipTarget?.(effect)}
             style={{
               width: "100%",
               height: 36,
               borderRadius: 8,
               border: "none",
-              background: filmcraftLive
-                ? "linear-gradient(135deg, #2563EB, #06B6D4)"
-                : "linear-gradient(135deg, #D97706, #F59E0B)",
-              color: filmcraftLive ? "#FFFFFF" : "#111827",
+              background:
+                nleMode === "AfterEffects"
+                  ? "linear-gradient(135deg, #7C3AED, #2563EB)"
+                  : filmcraftLive
+                    ? "linear-gradient(135deg, #2563EB, #06B6D4)"
+                    : "linear-gradient(135deg, #D97706, #F59E0B)",
+              color: nleMode === "AfterEffects" || filmcraftLive ? "#FFFFFF" : "#111827",
               fontSize: 11.5,
               fontWeight: 800,
               letterSpacing: "0.02em",
-              cursor: filmcraftLive && !selectedClipId && !selectedClipName ? "not-allowed" : "pointer",
-              opacity: filmcraftLive && !selectedClipId && !selectedClipName ? 0.55 : 1,
+              cursor:
+                nleMode === "FilmCraft" && filmcraftLive && !selectedClipId && !selectedClipName
+                  ? "not-allowed"
+                  : "pointer",
+              opacity: nleMode === "FilmCraft" && filmcraftLive && !selectedClipId && !selectedClipName ? 0.55 : 1,
               boxShadow: "0 4px 14px rgba(37,99,235,0.28)",
               whiteSpace: "nowrap",
               overflow: "hidden",
@@ -825,17 +831,19 @@ export const Inspector: React.FC<InspectorProps> = ({
               padding: "0 10px",
             }}
           >
-            {filmcraftLive
-              ? !selectedClipId && !selectedClipName
-                ? "Select a clip in FilmCraft first"
-                : `⚡ Apply to Clip "${selectedClipName ?? `clip ${selectedClipId}`}" (${
-                    applyPosition === "playhead"
-                      ? `at ${fmtTimeSec(playheadSec)}`
-                      : applyPosition === "start"
-                        ? "at Clip Start"
-                        : "at Clip End"
-                  })`
-              : capCheck?.primaryActionLabel ?? "Apply to Clip (bake)"}
+            {nleMode === "AfterEffects"
+              ? capCheck?.primaryActionLabel ?? "⚡ Apply to After Effects (.jsx)"
+              : filmcraftLive
+                ? !selectedClipId && !selectedClipName
+                  ? "Select a clip in FilmCraft first"
+                  : `⚡ Apply to Clip "${selectedClipName ?? `clip ${selectedClipId}`}" (${
+                      applyPosition === "playhead"
+                        ? `at ${fmtTimeSec(playheadSec)}`
+                        : applyPosition === "start"
+                          ? "at Clip Start"
+                          : "at Clip End"
+                    })`
+                : capCheck?.primaryActionLabel ?? "Apply to Clip (bake)"}
           </button>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 5 }}>

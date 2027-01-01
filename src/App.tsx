@@ -47,6 +47,8 @@ import {
   exportLut as bridgeExportLut,
   exportMlt as bridgeExportMlt,
   materializeNleArtifact,
+  aeApplyEffect,
+  recommendedBlendMode,
   isDesktop,
   copyFilePath,
   revealInExplorer,
@@ -332,6 +334,7 @@ export const App: React.FC = () => {
           setRailTab(savedWs.activeTab as RailTab);
         }
         if (
+          savedWs.nleMode === "AfterEffects" ||
           savedWs.nleMode === "Universal" ||
           savedWs.nleMode === "FilmForth" ||
           savedWs.nleMode === "Kdenlive" ||
@@ -740,6 +743,29 @@ export const App: React.FC = () => {
 
   const handleApplyToClipTarget = useCallback(
     (effect: EffectEntry) => {
+      if (nleMode === "AfterEffects") {
+        const resolved = resolvePresetApplyConfig(
+          effect,
+          perPresetOverridesRef.current,
+          reducedFlash,
+          applyPosition
+        );
+        const blend = recommendedBlendMode(effect);
+        void aeApplyEffect(effect, resolved.sliders, resolved.durationSec, fps)
+          .then((res) => {
+            const msg = res.executed
+              ? `✓ Applied ${effect.name} in After Effects (Blend: ${res.blendMode})`
+              : `✓ AE .jsx ready (Blend: ${blend}) -> ${res.scriptPath}`;
+            setStatus(msg);
+            showToast(msg, "ok");
+          })
+          .catch((err) => {
+            const msg = err instanceof Error ? err.message : String(err);
+            setStatus(msg);
+            showToast(msg, "error");
+          });
+        return;
+      }
       if (filmcraftLive) {
         void handleApplyToFilmCraft(effect);
       } else if (isPlayableFileDraggable(effect, nleMode) && isDesktop()) {
@@ -753,7 +779,7 @@ export const App: React.FC = () => {
         void handleBakeToClip(effect);
       }
     },
-    [filmcraftLive, nleMode, handleApplyToFilmCraft, handleBakeToClip, buildCurrentSliders, refreshCacheStats, showToast]
+    [nleMode, fps, reducedFlash, applyPosition, filmcraftLive, handleApplyToFilmCraft, handleBakeToClip, buildCurrentSliders, refreshCacheStats, showToast]
   );
 
   const handleApplyToCutTarget = useCallback(
@@ -1319,7 +1345,7 @@ export const App: React.FC = () => {
             gap: 2,
           }}
         >
-          {(["FilmCraft", "Universal", "FilmForth", "Kdenlive", "Premiere", "CapCut"] as const).map((m) => {
+          {(["AfterEffects", "Universal", "FilmCraft", "FilmForth", "Kdenlive", "Premiere", "CapCut"] as const).map((m) => {
             const active = nleMode === m;
             return (
               <button
@@ -1342,7 +1368,7 @@ export const App: React.FC = () => {
                   whiteSpace: "nowrap",
                 }}
               >
-                {m === "FilmCraft" ? "FilmCraft Live" : m === "Universal" ? "Export" : m}
+                {m === "AfterEffects" ? "After Effects" : m === "FilmCraft" ? "FilmCraft Live" : m === "Universal" ? "Export" : m}
               </button>
             );
           })}
@@ -1591,7 +1617,7 @@ export const App: React.FC = () => {
                 onSearchQueryChange={setSearchQuery}
                 onToggleFavorite={toggleFavorite}
                 onHover={handleHover}
-                onApply={(eff) => void handleApplyToFilmCraft(eff)}
+                onApply={(eff) => handleApplyToClipTarget(eff)}
                 onOpenTweak={openTweak}
                 onCopyFile={handleCopyFile}
                 onRevealFile={handleRevealFile}

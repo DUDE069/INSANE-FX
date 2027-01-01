@@ -89,8 +89,97 @@ export type MaterializeFormat =
   | "lut"
   | "prfpset"
   | "mlt"
+  | "jsx"
   | "mov"
   | "black";
+
+export interface AeStatus {
+  installed: boolean;
+  exePath: string | null;
+  version: string | null;
+  scriptsDir: string;
+  ffxDir: string;
+}
+
+export interface AeApplyResult {
+  executed: boolean;
+  scriptPath: string;
+  exePath: string | null;
+  blendMode: string;
+  message: string;
+}
+
+export function recommendedBlendMode(effect: EffectEntry): "Screen" | "Add" | "Overlay" | "Multiply" | "Normal" {
+  const b = (effect.blend_mode ?? "").toLowerCase();
+  if (b === "screen") return "Screen";
+  if (b === "add" || b === "color_dodge") return "Add";
+  if (b === "overlay" || b === "hard_light") return "Overlay";
+  if (b === "multiply") return "Multiply";
+  const id = effect.id.toLowerCase();
+  if (id.includes("glow") || id.includes("flare") || id.includes("leak") || id.includes("burn") || id.includes("halation")) return "Screen";
+  if (id.includes("grain") || id.includes("noise") || id.includes("vhs") || id.includes("crt")) return "Overlay";
+  if (id.includes("shadow") || id.includes("vignette")) return "Multiply";
+  return "Normal";
+}
+
+export async function aeStatus(): Promise<AeStatus> {
+  if (!isDesktop()) {
+    return { installed: false, exePath: null, version: null, scriptsDir: "", ffxDir: "" };
+  }
+  return invoke<AeStatus>("ae_status");
+}
+
+export async function aeGenerateJsx(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  durationSec?: number,
+  fps = 30,
+  overlayMediaPath?: string
+): Promise<string> {
+  return invoke<string>("ae_generate_jsx", {
+    effectId: effect.id,
+    effectName: effect.name,
+    sliders,
+    durationSec,
+    fps,
+    overlayMediaPath,
+    blendMode: recommendedBlendMode(effect),
+  });
+}
+
+export async function aeApplyEffect(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  durationSec?: number,
+  fps = 30,
+  overlayMediaPath?: string
+): Promise<AeApplyResult> {
+  return invoke<AeApplyResult>("ae_apply_effect", {
+    effectId: effect.id,
+    effectName: effect.name,
+    sliders,
+    durationSec,
+    fps,
+    overlayMediaPath,
+    blendMode: recommendedBlendMode(effect),
+  });
+}
+
+export async function aeMaterializePreset(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  durationSec?: number,
+  fps = 30
+): Promise<string> {
+  return invoke<string>("ae_materialize_preset", {
+    effectId: effect.id,
+    effectName: effect.name,
+    sliders,
+    durationSec,
+    fps,
+    blendMode: recommendedBlendMode(effect),
+  });
+}
 
 export type CacheNamespace = "preview" | "drag";
 
@@ -138,6 +227,13 @@ export async function exportEffect(
   format?: MaterializeFormat
 ): Promise<string> {
   const mode = getNleMode();
+  if (!format && mode === "AfterEffects") {
+    if (effect.delivery_tier === "lute") return exportLut(effect, sliders);
+    if (effect.delivery_tier === "alpha_mov" || effect.delivery_tier === "blend_mp4") {
+      return materializeNleArtifact(effect, sliders, "AfterEffects", format);
+    }
+    return aeMaterializePreset(effect, sliders);
+  }
   if (!format && mode === "Premiere") {
     switch (effect.delivery_tier) {
       case "prfpset":
@@ -225,7 +321,11 @@ export async function startNativeDrag(
   sliders: SliderMap,
   format?: MaterializeFormat
 ): Promise<string> {
-  const path = await materializeEffect(effect, sliders, format);
+  const mode = getNleMode();
+  const path =
+    mode === "AfterEffects" && !format && effect.delivery_tier !== "alpha_mov" && effect.delivery_tier !== "blend_mp4" && effect.delivery_tier !== "lute"
+      ? await aeMaterializePreset(effect, sliders)
+      : await materializeEffect(effect, sliders, format);
   // Never pass a .json receipt file to OS startDrag — dropping a receipt
   // onto an NLE timeline does nothing and appears as a vanished effect.
   if (path.toLowerCase().endsWith(".json")) {
