@@ -1483,6 +1483,43 @@ fn apply_to_clip(
     Ok(path_string(&out))
 }
 
+#[tauri::command]
+fn prepare_drag_overlay(
+    app: tauri::AppHandle,
+    effect_id: String,
+    sliders: Sliders,
+    format: Option<String>,
+) -> Result<String, String> {
+    let dir = resolve_exports_dir(&app)?;
+    let path = drag_materialize_at(&dir, &effect_id, &sliders, format.as_deref()).map_err(|e| {
+        app_log::error("main", format!("prepare_drag_overlay failed ({}): {}", effect_id, e));
+        e
+    })?;
+    drag_out::verify_file_ready(&path)?;
+    prune_exports(&dir, EXPORTS_CAP_BYTES, Some(&path));
+    Ok(path_string(&path))
+}
+
+#[tauri::command]
+fn start_native_effect_drag(
+    app: tauri::AppHandle,
+    effect_id: String,
+    sliders: Option<HashMap<String, f64>>,
+    duration_sec: Option<f64>,
+    include_sfx: Option<bool>,
+) -> Result<(), String> {
+    let sfx_dir = resolve_exports_dir(&app)?.join("sfx");
+    drag_out::start_cross_window_drag_tracker(
+        app,
+        sfx_dir,
+        effect_id,
+        sliders.unwrap_or_default(),
+        duration_sec,
+        include_sfx.unwrap_or(false),
+    );
+    Ok(())
+}
+
 /// Pure zero-disk prewarm no-op.
 /// Hovering over effect cards MUST NEVER run FFmpeg or write `.mov` files to disk,
 /// nor touch FilmCraft `:9886`. Hover strictly updates the instant `320x180` WebGL
@@ -1761,12 +1798,26 @@ fn reveal_in_explorer(path: String) -> Result<(), String> {
 #[tauri::command]
 fn filmcraft_status() -> Result<serde_json::Value, String> {
     let live = filmcraft_bridge::is_filmcraft_live();
+    let pid = drag_out::find_running_process_pid(&["filmcraft.exe"]);
+    let process_running = pid.is_some() || live;
     let port = filmcraft_bridge::configured_port();
+    let endpoint = format!("127.0.0.1:{port}");
+    let reason = if live {
+        "FilmCraft control port reachable".to_string()
+    } else if process_running {
+        format!("FilmCraft is running (PID {}), start with --control {port} (and FILMCRAFT_CONTROL_TOKEN)", pid.unwrap_or(0))
+    } else {
+        format!("FilmCraft is not running — launch FilmCraft with --control {port}")
+    };
     Ok(serde_json::json!({
         "live": live,
-        "endpoint": format!("127.0.0.1:{port}"),
+        "bridgeLive": live,
+        "processRunning": process_running,
+        "pid": pid,
+        "endpoint": endpoint,
         "protocol": "engine.execute",
-        "reason": if live { "FilmCraft control port reachable" } else { "FilmCraft control port not responding" },
+        "configPathChecked": format!("127.0.0.1:{port} (FILMCRAFT_CONTROL_TOKEN)"),
+        "reason": reason,
     }))
 }
 
@@ -1848,12 +1899,16 @@ fn set_window_dock_mode(app: tauri::AppHandle, mode: String) -> Result<(), Strin
     use tauri::Manager;
     let win = app.get_webview_window("main").ok_or_else(|| "main window not found".to_string())?;
     let (w, h) = match mode.as_str() {
-        "pill" => (196.0_f64, 46.0_f64),
+        "pill" => (210.0_f64, 44.0_f64),
         "compact" => (340.0_f64, 720.0_f64),
-        _ => (960.0_f64, 720.0_f64),
+        "studio" => (1180.0_f64, 760.0_f64),
+        _ => (440.0_f64, 740.0_f64),
     };
     if mode == "pill" {
         let _ = win.set_min_size(Some(tauri::LogicalSize::new(180.0, 40.0)));
+        let _ = win.set_always_on_top(true);
+    } else if mode == "studio" {
+        let _ = win.set_min_size(Some(tauri::LogicalSize::new(840.0, 580.0)));
     } else {
         let _ = win.set_min_size(Some(tauri::LogicalSize::new(280.0, 420.0)));
     }
@@ -1885,7 +1940,7 @@ fn snap_window_edge(app: tauri::AppHandle, side: String) -> Result<(), String> {
         .map_err(|e| format!("set_position failed: {}", e))
 }
 
-fn generate_transition_sfx_at(dir: &Path, kind: &str) -> Result<PathBuf, String> {
+pub(crate) fn generate_transition_sfx_at(dir: &Path, kind: &str) -> Result<PathBuf, String> {
     std::fs::create_dir_all(dir).map_err(|e| format!("cannot create sfx dir: {}", e))?;
     let safe_kind = match kind.trim().to_ascii_lowercase().as_str() {
         "riser" => "riser",
@@ -2211,6 +2266,8 @@ fn main() {
             export_overlay,
             export_clip,
             drag_materialize,
+            prepare_drag_overlay,
+            start_native_effect_drag,
             cache::cache_put,
             cache::cache_get,
             cache::cache_list,

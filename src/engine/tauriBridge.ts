@@ -124,11 +124,26 @@ export function recommendedBlendMode(effect: EffectEntry): "Screen" | "Add" | "O
 
 export interface ConcatStatus {
   live: boolean;
+  bridgeLive: boolean;
+  processRunning: boolean;
+  pid: number | null;
   address: string | null;
   version: string | null;
   apiVersion: string | null;
   activeProject: string | null;
   discoveryPath: string | null;
+  configPathChecked: string;
+  reason: string;
+}
+
+export interface FilmCraftStatusInfo {
+  live: boolean;
+  bridgeLive: boolean;
+  processRunning: boolean;
+  pid: number | null;
+  endpoint: string;
+  protocol: string;
+  configPathChecked: string;
   reason: string;
 }
 
@@ -143,15 +158,35 @@ export async function concatStatus(): Promise<ConcatStatus> {
   if (!isDesktop()) {
     return {
       live: false,
+      bridgeLive: false,
+      processRunning: false,
+      pid: null,
       address: null,
       version: null,
       apiVersion: null,
       activeProject: null,
       discoveryPath: null,
+      configPathChecked: "%APPDATA%\\app.concat.editor\\automation.json",
       reason: "Desktop Tauri host offline",
     };
   }
   return invoke<ConcatStatus>("concat_status");
+}
+
+export async function filmcraftStatus(): Promise<FilmCraftStatusInfo> {
+  if (!isDesktop()) {
+    return {
+      live: false,
+      bridgeLive: false,
+      processRunning: false,
+      pid: null,
+      endpoint: "127.0.0.1:9886",
+      protocol: "engine.execute",
+      configPathChecked: "127.0.0.1:9886 (FILMCRAFT_CONTROL_TOKEN)",
+      reason: "Desktop Tauri host offline",
+    };
+  }
+  return invoke<FilmCraftStatusInfo>("filmcraft_status");
 }
 
 export interface ConcatApplyResult {
@@ -219,9 +254,57 @@ export async function setWindowAlwaysOnTop(on: boolean): Promise<void> {
   await invoke<void>("set_window_always_on_top", { on });
 }
 
-export async function setWindowDockMode(mode: "pill" | "compact" | "normal"): Promise<void> {
+export async function setWindowDockMode(mode: "pill" | "compact" | "studio" | "normal"): Promise<void> {
   if (!isDesktop()) return;
   await invoke<void>("set_window_dock_mode", { mode });
+}
+
+export interface NativeDragHoverEvent {
+  status: "over_concat" | "over_filmcraft" | "over_self" | "outside";
+  x: number;
+  y: number;
+  targetLabel: string;
+  bridgeLive: boolean;
+  reason: string;
+  effectId: string;
+}
+
+export interface NativeDragResultEvent {
+  ok: boolean;
+  offline?: boolean;
+  cancelled?: boolean;
+  target: string;
+  effectId: string;
+  message: string;
+}
+
+export async function startNativeEffectDrag(
+  effectId: string,
+  sliders?: SliderMap,
+  durationSec?: number,
+  includeSfx = false
+): Promise<void> {
+  if (!isDesktop()) return;
+  await invoke<void>("start_native_effect_drag", {
+    effectId,
+    sliders,
+    durationSec,
+    includeSfx,
+  });
+}
+
+export async function subscribeNativeDragEvents(
+  onHover: (ev: NativeDragHoverEvent) => void,
+  onResult: (ev: NativeDragResultEvent) => void
+): Promise<() => void> {
+  if (!isDesktop()) return () => undefined;
+  const { listen } = await import("@tauri-apps/api/event");
+  const unHover = await listen<NativeDragHoverEvent>("native-drag-hover", (e) => onHover(e.payload));
+  const unResult = await listen<NativeDragResultEvent>("native-drag-result", (e) => onResult(e.payload));
+  return () => {
+    unHover();
+    unResult();
+  };
 }
 
 export async function snapWindowEdge(side: "left" | "right"): Promise<void> {
@@ -436,16 +519,57 @@ export async function revealInExplorer(path: string): Promise<void> {
  * Caller signature unchanged from 005: startNativeDrag(effect, sliders);
  * Spec 007 adds an optional format so animation drags can request WebM alpha.
  */
+const preparedOverlayPromises = new Map<string, Promise<string>>();
+
+function overlayDragCacheKey(effectId: string, sliders: SliderMap, format?: MaterializeFormat): string {
+  const keys = Object.keys(sliders).sort();
+  const s = keys.map((k) => `${k}=${Number(sliders[k]).toFixed(3)}`).join(",");
+  return `${effectId}|${format ?? ""}|${s}`;
+}
+
+/**
+ * Pre-materialize an Overlay file into `drag-cache` on pointerdown so
+ * crossing the 6px drag threshold hands an already-ready file path to OLE drag.
+ */
+export function prepareOverlayForDrag(
+  effect: EffectEntry,
+  sliders: SliderMap,
+  format?: MaterializeFormat
+): Promise<string> {
+  if (!isDesktop()) return Promise.resolve("");
+  const key = overlayDragCacheKey(effect.id, sliders, format);
+  const existing = preparedOverlayPromises.get(key);
+  if (existing) return existing;
+  const p = invoke<string>("prepare_drag_overlay", {
+    effectId: effect.id,
+    sliders,
+    format: format && format !== "black" ? format : format === "black" ? "mp4" : undefined,
+  }).catch((err) => {
+    preparedOverlayPromises.delete(key);
+    throw err;
+  });
+  preparedOverlayPromises.set(key, p);
+  if (preparedOverlayPromises.size > 40) {
+    const oldest = preparedOverlayPromises.keys().next().value;
+    if (oldest) preparedOverlayPromises.delete(oldest);
+  }
+  return p;
+}
+
 export async function startNativeDrag(
   effect: EffectEntry,
   sliders: SliderMap,
   format?: MaterializeFormat
 ): Promise<string> {
   const mode = getNleMode();
+  const key = overlayDragCacheKey(effect.id, sliders, format);
+  const prepared = preparedOverlayPromises.get(key);
   const path =
     mode === "AfterEffects" && !format && effect.delivery_tier !== "alpha_mov" && effect.delivery_tier !== "blend_mp4" && effect.delivery_tier !== "lute"
       ? await aeMaterializePreset(effect, sliders)
-      : await materializeEffect(effect, sliders, format);
+      : prepared
+        ? await prepared
+        : await materializeEffect(effect, sliders, format);
   // Never pass a .json receipt file to OS startDrag — dropping a receipt
   // onto an NLE timeline does nothing and appears as a vanished effect.
   if (path.toLowerCase().endsWith(".json")) {

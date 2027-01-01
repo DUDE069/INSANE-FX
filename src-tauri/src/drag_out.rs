@@ -696,6 +696,330 @@ pub fn check_cursor_over_concat() -> serde_json::Value {
     })
 }
 
+/// Enumerate running Windows processes via CreateToolhelp32Snapshot to distinguish
+/// "editor closed" from "editor open with automation/bridge disabled".
+#[cfg(target_os = "windows")]
+pub fn find_running_process_pid(target_names: &[&str]) -> Option<u32> {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
+        TH32CS_SNAPPROCESS,
+    };
+
+    let targets: Vec<String> = target_names.iter().map(|s| s.to_ascii_lowercase()).collect();
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE || snap.is_null() {
+            return None;
+        }
+        let mut entry: PROCESSENTRY32W = std::mem::zeroed();
+        entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut found = None;
+        if Process32FirstW(snap, &mut entry) != 0 {
+            loop {
+                let len = entry
+                    .szExeFile
+                    .iter()
+                    .position(|&c| c == 0)
+                    .unwrap_or(entry.szExeFile.len());
+                let exe = String::from_utf16_lossy(&entry.szExeFile[..len]).to_ascii_lowercase();
+                if targets.iter().any(|t| exe == *t) {
+                    found = Some(entry.th32ProcessID);
+                    break;
+                }
+                if Process32NextW(snap, &mut entry) == 0 {
+                    break;
+                }
+            }
+        }
+        let _ = CloseHandle(snap);
+        found
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn find_running_process_pid(_target_names: &[&str]) -> Option<u32> {
+    None
+}
+
+pub fn classify_window_target(exe_path: &str, window_title: &str) -> &'static str {
+    let file_name = Path::new(exe_path)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if file_name == "insane-effects.exe" || file_name == "insane-fx.exe" {
+        return "over_self";
+    }
+    if is_concat_process_name(exe_path, window_title) {
+        return "over_concat";
+    }
+    if is_filmcraft_process_name(exe_path, window_title) {
+        return "over_filmcraft";
+    }
+    "outside"
+}
+
+fn sfx_kind_for_effect(effect_id: &str) -> &'static str {
+    let id = effect_id.to_ascii_lowercase();
+    if id.contains("glitch") || id.contains("rgb") || id.contains("crt") || id.contains("vhs") {
+        "glitch"
+    } else if id.contains("hit") || id.contains("impact") || id.contains("slam") || id.contains("shake") || id.contains("quake") {
+        "impact"
+    } else if id.contains("zoom_in") || id.contains("riser") || id.contains("build") {
+        "riser"
+    } else {
+        "whoosh"
+    }
+}
+
+static NATIVE_DRAG_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Path 2 Win32 cross-window drag tracker (`GetAsyncKeyState(VK_LBUTTON)` +
+/// `GetCursorPos` + `WindowFromPoint` + `GetWindowThreadProcessId` every 16ms,
+/// max 15s timeout). Emits live `"native-drag-hover"` updates and executes native
+/// Concat / FilmCraft RPC apply on release over an editor window.
+pub fn start_cross_window_drag_tracker(
+    app: tauri::AppHandle,
+    sfx_dir: PathBuf,
+    effect_id: String,
+    sliders: HashMap<String, f64>,
+    duration_sec: Option<f64>,
+    include_sfx: bool,
+) {
+    use std::sync::atomic::Ordering;
+    use tauri::Emitter;
+
+    let my_seq = NATIVE_DRAG_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
+
+    std::thread::spawn(move || {
+        #[cfg(target_os = "windows")]
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+
+        let concat_live = crate::concat_bridge::is_concat_live();
+        let fc_live = filmcraft_bridge::is_filmcraft_live();
+        let mut last_status = String::new();
+        let mut saw_button_down = false;
+
+        for tick in 0..937u32 {
+            if NATIVE_DRAG_SEQ.load(Ordering::SeqCst) != my_seq {
+                return;
+            }
+
+            #[cfg(target_os = "windows")]
+            let (lbutton_down, x, y, status_str) = {
+                let down = unsafe { (GetAsyncKeyState(VK_LBUTTON as i32) as u16 & 0x8000) != 0 };
+                let (cx, cy, title, exe) = probe_cursor_window().unwrap_or((0, 0, String::new(), String::new()));
+                let st = classify_window_target(&exe, &title).to_string();
+                (down, cx, cy, st)
+            };
+
+            #[cfg(not(target_os = "windows"))]
+            let (lbutton_down, x, y, status_str) = (false, 0i32, 0i32, "outside".to_string());
+
+            if lbutton_down {
+                saw_button_down = true;
+            }
+
+            let (target_label, bridge_live, reason) = match status_str.as_str() {
+                "over_concat" => (
+                    "Concat",
+                    concat_live,
+                    if concat_live {
+                        "Release to apply in Concat"
+                    } else {
+                        "Enable Automation in Concat Settings to drop directly"
+                    },
+                ),
+                "over_filmcraft" => (
+                    "FilmCraft",
+                    fc_live,
+                    if fc_live {
+                        "Release to apply in FilmCraft"
+                    } else {
+                        "Start FilmCraft with --control 9886 to drop directly"
+                    },
+                ),
+                "over_self" => ("Panel", true, "Drag onto Concat or FilmCraft window"),
+                _ => ("Desktop", false, "Move over Concat or FilmCraft window…"),
+            };
+
+            if status_str != last_status || tick % 3 == 0 {
+                last_status = status_str.clone();
+                let _ = app.emit(
+                    "native-drag-hover",
+                    serde_json::json!({
+                        "status": status_str,
+                        "x": x,
+                        "y": y,
+                        "targetLabel": target_label,
+                        "bridgeLive": bridge_live,
+                        "reason": reason,
+                        "effectId": effect_id,
+                    }),
+                );
+            }
+
+            // Wait up to 32ms at start in case synthetic pointer press released rapidly;
+            // if already up over an editor window, drop immediately!
+            let released = !lbutton_down && (saw_button_down || tick >= 2 || status_str == "over_concat" || status_str == "over_filmcraft");
+            if released {
+                if status_str == "over_concat" {
+                    let is_live = concat_live || crate::concat_bridge::is_concat_live();
+                    if is_live {
+                        match crate::concat_bridge::concat_apply_effect(
+                            effect_id.clone(),
+                            Some(sliders.clone()),
+                            duration_sec,
+                            None,
+                            None,
+                        ) {
+                            Ok(res) => {
+                                let mut sfx_note = String::new();
+                                if include_sfx {
+                                    if let Ok(wav) = crate::generate_transition_sfx_at(&sfx_dir, sfx_kind_for_effect(&effect_id)) {
+                                        if let Ok(imp) = crate::concat_bridge::concat_import_media(wav.to_string_lossy().into_owned(), res.project_path.clone()) {
+                                            if imp.imported {
+                                                sfx_note = " + SFX".to_string();
+                                            }
+                                        }
+                                    }
+                                }
+                                let _ = app.emit(
+                                    "native-drag-result",
+                                    serde_json::json!({
+                                        "ok": true,
+                                        "offline": false,
+                                        "cancelled": false,
+                                        "target": "Concat",
+                                        "effectId": effect_id,
+                                        "message": format!("{} ({}){}", res.message, res.concat_id, sfx_note),
+                                    }),
+                                );
+                            }
+                            Err(err) => {
+                                let _ = app.emit(
+                                    "native-drag-result",
+                                    serde_json::json!({
+                                        "ok": false,
+                                        "offline": false,
+                                        "cancelled": false,
+                                        "target": "Concat",
+                                        "effectId": effect_id,
+                                        "message": err,
+                                    }),
+                                );
+                            }
+                        }
+                    } else {
+                        let _ = app.emit(
+                            "native-drag-result",
+                            serde_json::json!({
+                                "ok": false,
+                                "offline": true,
+                                "cancelled": false,
+                                "target": "Concat",
+                                "effectId": effect_id,
+                                "message": "Enable Automation in Concat Settings (Settings > Automation > Scripts and apps) to drop transitions directly",
+                            }),
+                        );
+                    }
+                } else if status_str == "over_filmcraft" {
+                    let is_live = fc_live || filmcraft_bridge::is_filmcraft_live();
+                    if is_live {
+                        let mut bridge = filmcraft_bridge::default_bridge();
+                        let dur = duration_sec.unwrap_or(0.45);
+                        let apply_res = bridge
+                            .apply_filmcraft_recipe(&effect_id, None, dur, "bezier", 1.0, false, "playhead", &sliders)
+                            .or_else(|_| {
+                                if filmcraft_bridge::map_to_filmcraft_transition(&effect_id).is_some() {
+                                    bridge.apply_filmcraft_transition(&effect_id, None, dur, "in")
+                                } else {
+                                    bridge.effects_apply_with_sliders(&effect_id, None, &sliders)
+                                }
+                            });
+                        match apply_res {
+                            Ok(_) => {
+                                let mut sfx_note = String::new();
+                                if include_sfx {
+                                    if let Ok(wav) = crate::generate_transition_sfx_at(&sfx_dir, sfx_kind_for_effect(&effect_id)) {
+                                        if bridge.file_import(vec![wav.to_string_lossy().into_owned()]).is_ok() {
+                                            sfx_note = " + SFX".to_string();
+                                        }
+                                    }
+                                }
+                                let _ = app.emit(
+                                    "native-drag-result",
+                                    serde_json::json!({
+                                        "ok": true,
+                                        "offline": false,
+                                        "cancelled": false,
+                                        "target": "FilmCraft",
+                                        "effectId": effect_id,
+                                        "message": format!("✓ Dropped {} onto FilmCraft{}", effect_id, sfx_note),
+                                    }),
+                                );
+                            }
+                            Err(err) => {
+                                let _ = app.emit(
+                                    "native-drag-result",
+                                    serde_json::json!({
+                                        "ok": false,
+                                        "offline": false,
+                                        "cancelled": false,
+                                        "target": "FilmCraft",
+                                        "effectId": effect_id,
+                                        "message": err,
+                                    }),
+                                );
+                            }
+                        }
+                    } else {
+                        let _ = app.emit(
+                            "native-drag-result",
+                            serde_json::json!({
+                                "ok": false,
+                                "offline": true,
+                                "cancelled": false,
+                                "target": "FilmCraft",
+                                "effectId": effect_id,
+                                "message": "Start FilmCraft with --control 9886 to drop transitions directly",
+                            }),
+                        );
+                    }
+                } else {
+                    let _ = app.emit(
+                        "native-drag-result",
+                        serde_json::json!({
+                            "ok": false,
+                            "offline": false,
+                            "cancelled": true,
+                            "target": status_str,
+                            "effectId": effect_id,
+                            "message": "",
+                        }),
+                    );
+                }
+                return;
+            }
+
+            std::thread::sleep(std::time::Duration::from_millis(16));
+        }
+
+        let _ = app.emit(
+            "native-drag-result",
+            serde_json::json!({
+                "ok": false,
+                "offline": false,
+                "cancelled": true,
+                "target": "timeout",
+                "effectId": effect_id,
+                "message": "Drag timed out",
+            }),
+        );
+    });
+}
+
 #[cfg(test)]
 mod fc_concat_tests {
     use super::*;
@@ -704,6 +1028,15 @@ mod fc_concat_tests {
     fn test_is_concat_process_match() {
         assert!(is_concat_process_name("C:\\Program Files\\Concat\\concat.exe", "Concat"));
         assert!(!is_concat_process_name("D:\\INSANE-APPS\\DESKTOP-READY\\INSANE-EFFECTS.exe", "INSANE-EFFECTS"));
+    }
+
+    #[test]
+    fn cross_window_drag_classifier_and_process_probe_work() {
+        assert_eq!(classify_window_target("C:\\Concat\\concat.exe", "Concat"), "over_concat");
+        assert_eq!(classify_window_target("D:\\ArtCraft\\filmcraft.exe", "FilmCraft"), "over_filmcraft");
+        assert_eq!(classify_window_target("D:\\INSANE-APPS\\INSANE-EFFECTS.exe", "INSANE-EFFECTS"), "over_self");
+        assert_eq!(classify_window_target("C:\\Windows\\explorer.exe", "Desktop"), "outside");
+        assert!(find_running_process_pid(&["definitely_missing_process_99999.exe"]).is_none());
     }
 
     #[test]

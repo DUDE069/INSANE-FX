@@ -31,11 +31,15 @@ pub struct AutomationListing {
 #[serde(rename_all = "camelCase")]
 pub struct ConcatStatus {
     pub live: bool,
+    pub bridge_live: bool,
+    pub process_running: bool,
+    pub pid: Option<u32>,
     pub address: Option<String>,
     pub version: Option<String>,
     pub api_version: Option<String>,
     pub active_project: Option<String>,
     pub discovery_path: Option<String>,
+    pub config_path_checked: String,
     pub reason: String,
 }
 
@@ -222,25 +226,61 @@ pub fn map_to_concat_op(effect_id: &str) -> Option<ConcatMappedOp> {
 pub fn candidate_discovery_paths() -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Ok(explicit) = std::env::var("CONCAT_AUTOMATION_JSON") {
-        let p = PathBuf::from(explicit.trim());
-        if !explicit.trim().is_empty() {
-            out.push(p);
+        let trimmed = explicit.trim();
+        if !trimmed.is_empty() {
+            out.push(PathBuf::from(trimmed));
         }
     }
     if let Some(appdata) = std::env::var_os("APPDATA") {
-        out.push(PathBuf::from(appdata).join("concat").join("automation.json"));
+        let base = PathBuf::from(appdata);
+        // Official Windows AppDirs::locate() path in jub0t/Concat (`IDENTIFIER = "app.concat.editor"`)
+        out.push(base.join("app.concat.editor").join("automation.json"));
+        out.push(base.join("org.standalones.concat").join("automation.json"));
+        out.push(base.join("concat").join("automation.json"));
+        out.push(base.join("Concat").join("automation.json"));
+        out.push(base.join("concat").join("config").join("automation.json"));
     }
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
-        out.push(PathBuf::from(local).join("concat").join("automation.json"));
+        let base = PathBuf::from(local);
+        out.push(base.join("app.concat.editor").join("automation.json"));
+        out.push(base.join("concat").join("automation.json"));
     }
     if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")) {
-        out.push(PathBuf::from(&home).join(".config").join("concat").join("automation.json"));
+        let cfg = PathBuf::from(&home).join(".config");
+        out.push(cfg.join("app.concat.editor").join("automation.json"));
+        out.push(cfg.join("concat").join("automation.json"));
     }
     out
 }
 
-pub fn read_discovery_listing() -> Option<(PathBuf, AutomationListing)> {
-    for path in candidate_discovery_paths() {
+pub fn format_checked_paths(paths: &[PathBuf]) -> String {
+    paths
+        .iter()
+        .take(4)
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+pub fn read_discovery_listing_from(paths: &[PathBuf]) -> Option<(PathBuf, AutomationListing)> {
+    if let (Ok(addr), Ok(token)) = (std::env::var("CONCAT_API_ADDRESS"), std::env::var("CONCAT_API_TOKEN")) {
+        let a = addr.trim();
+        let t = token.trim();
+        if !a.is_empty() && !t.is_empty() {
+            return Some((
+                PathBuf::from("env:CONCAT_API_ADDRESS"),
+                AutomationListing {
+                    version: 1,
+                    address: a.to_string(),
+                    token: t.to_string(),
+                    pid: 0,
+                    concat: String::new(),
+                    api_version: String::new(),
+                },
+            ));
+        }
+    }
+    for path in paths {
         if !path.is_file() {
             continue;
         }
@@ -251,10 +291,14 @@ pub fn read_discovery_listing() -> Option<(PathBuf, AutomationListing)> {
             continue;
         };
         if listing.version == 1 && !listing.address.trim().is_empty() {
-            return Some((path, listing));
+            return Some((path.clone(), listing));
         }
     }
     None
+}
+
+pub fn read_discovery_listing() -> Option<(PathBuf, AutomationListing)> {
+    read_discovery_listing_from(&candidate_discovery_paths())
 }
 
 pub fn is_concat_live() -> bool {
@@ -320,10 +364,11 @@ fn connect_authenticated(listing: &AutomationListing) -> Result<(BufReader<TcpSt
     if !addr.ip().is_loopback() {
         return Err(format!("Refusing non-loopback Concat address: {}", addr));
     }
-    let stream = TcpStream::connect_timeout(&addr, Duration::from_millis(800))
+    let stream = TcpStream::connect_timeout(&addr, Duration::from_millis(80))
         .map_err(|e| format!("Concat offline at {}: {}", addr, e))?;
     let _ = stream.set_nodelay(true);
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(4)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(4)));
     let mut writer = stream.try_clone().map_err(|e| e.to_string())?;
     let mut reader = BufReader::new(stream);
     let _ = rpc_exchange(&mut reader, &mut writer, 1, "auth", json!({ "token": listing.token }))?;
@@ -426,18 +471,32 @@ pub fn build_edit_apply_command(
 
 #[tauri::command]
 pub fn concat_status() -> ConcatStatus {
-    let Some((path, listing)) = read_discovery_listing() else {
+    let candidates = candidate_discovery_paths();
+    let checked = format_checked_paths(&candidates);
+    let detected_pid = crate::drag_out::find_running_process_pid(&["concat.exe", "concat-studio.exe"]);
+    let Some((path, listing)) = read_discovery_listing_from(&candidates) else {
+        let proc_running = detected_pid.is_some();
+        let reason = if proc_running {
+            "Concat is running, but automation.json was not found — enable Settings > Automation > Scripts and apps in Concat".to_string()
+        } else {
+            "Concat is not running — open Concat or drop a Visual Overlay card".to_string()
+        };
         return ConcatStatus {
             live: false,
+            bridge_live: false,
+            process_running: proc_running,
+            pid: detected_pid,
             address: None,
             version: None,
             api_version: None,
             active_project: None,
             discovery_path: None,
-            reason: "Concat offline — open Concat or drop a Visual Overlay card".to_string(),
+            config_path_checked: checked,
+            reason,
         };
     };
     let disc_str = path.to_string_lossy().into_owned();
+    let listing_pid = if listing.pid > 0 { Some(listing.pid) } else { detected_pid };
     match connect_authenticated(&listing) {
         Ok((mut reader, mut writer)) => {
             let projects = rpc_exchange(&mut reader, &mut writer, 2, "project.list", json!({})).ok();
@@ -449,23 +508,38 @@ pub fn concat_status() -> ConcatStatus {
                 .map(|s| s.to_string());
             ConcatStatus {
                 live: true,
+                bridge_live: true,
+                process_running: true,
+                pid: listing_pid,
                 address: Some(listing.address),
                 version: if listing.concat.is_empty() { None } else { Some(listing.concat) },
                 api_version: if listing.api_version.is_empty() { None } else { Some(listing.api_version) },
                 active_project,
-                discovery_path: Some(disc_str),
+                discovery_path: Some(disc_str.clone()),
+                config_path_checked: disc_str,
                 reason: "Concat JSON-RPC bridge connected".to_string(),
             }
         }
-        Err(reason) => ConcatStatus {
-            live: false,
-            address: Some(listing.address),
-            version: if listing.concat.is_empty() { None } else { Some(listing.concat) },
-            api_version: if listing.api_version.is_empty() { None } else { Some(listing.api_version) },
-            active_project: None,
-            discovery_path: Some(disc_str),
-            reason,
-        },
+        Err(reason) => {
+            let msg = if detected_pid.is_some() {
+                format!("Concat is running (PID {}), bridge unreachable ({}) — enable Automation Server in Concat Settings", detected_pid.unwrap(), reason)
+            } else {
+                format!("Stale automation.json ({}); open Concat to reconnect", reason)
+            };
+            ConcatStatus {
+                live: false,
+                bridge_live: false,
+                process_running: detected_pid.is_some(),
+                pid: detected_pid.or(listing_pid),
+                address: Some(listing.address),
+                version: if listing.concat.is_empty() { None } else { Some(listing.concat) },
+                api_version: if listing.api_version.is_empty() { None } else { Some(listing.api_version) },
+                active_project: None,
+                discovery_path: Some(disc_str.clone()),
+                config_path_checked: disc_str,
+                reason: msg,
+            }
+        }
     }
 }
 
@@ -606,6 +680,37 @@ mod tests {
         assert_eq!(fx_kind, "effect_layer");
         assert_eq!(fx_cmd["op"], "addLayerClip");
         assert_eq!(fx_cmd["effectId"], "concat.beat-shake");
+    }
+
+    #[test]
+    fn concat_candidate_paths_include_app_concat_editor_appdata() {
+        let paths = candidate_discovery_paths();
+        let joined: Vec<String> = paths.iter().map(|p| p.to_string_lossy().to_ascii_lowercase()).collect();
+        if std::env::var_os("APPDATA").is_some() {
+            assert!(
+                joined.iter().any(|p| p.ends_with("app.concat.editor\\automation.json") || p.ends_with("app.concat.editor/automation.json")),
+                "Must inspect %APPDATA%\\app.concat.editor\\automation.json, got: {:?}",
+                joined
+            );
+        }
+    }
+
+    #[test]
+    fn concat_status_offline_completes_under_150ms() {
+        // Bind & close an ephemeral loopback port so we have a guaranteed closed address
+        let closed_port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let tmp = std::env::temp_dir().join(format!("insane-fx-concat-closed-{}.json", std::process::id()));
+        let _ = std::fs::write(
+            &tmp,
+            format!(r#"{{"version":1,"address":"127.0.0.1:{}","token":"x","pid":999999}}"#, closed_port),
+        );
+        let listing: AutomationListing = serde_json::from_str(&std::fs::read_to_string(&tmp).unwrap()).unwrap();
+        let t0 = std::time::Instant::now();
+        let res = connect_authenticated(&listing);
+        let elapsed_ms = t0.elapsed().as_millis();
+        let _ = std::fs::remove_file(&tmp);
+        assert!(res.is_err());
+        assert!(elapsed_ms < 150, "Offline Concat probe took {}ms (>= 150ms)", elapsed_ms);
     }
 
     #[test]

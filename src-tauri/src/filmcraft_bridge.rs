@@ -264,7 +264,8 @@ impl FilmCraftBridge {
         }
 
         let mut stream = if let Ok(sock_addr) = url.parse::<SocketAddr>() {
-            TcpStream::connect_timeout(&sock_addr, Duration::from_millis(400))
+            let connect_ms = if quiet { 80 } else { 150 };
+            TcpStream::connect_timeout(&sock_addr, Duration::from_millis(connect_ms))
         } else {
             TcpStream::connect(&url)
         }
@@ -1539,11 +1540,11 @@ pub fn probe_port_live(port: u16) -> bool {
         token: resolve_token(),
         host: "127.0.0.1".to_string(),
         port,
-        timeout: 2,
+        timeout: 1,
         auto_install: false,
     });
     let live = bridge
-        .engine_execute_opts("state.inspect", serde_json::json!({}), 2, true)
+        .engine_execute_opts("state.inspect", serde_json::json!({}), 1, true)
         .is_ok();
     if record_probe_state(port, live) {
         if live {
